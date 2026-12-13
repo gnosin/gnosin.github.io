@@ -2,12 +2,10 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-// Αν το repo λέγεται "gnosin" μέσα στο org "gnosin", το site βγαίνει στο
-// https://gnosin.github.io/gnosin/  (γι' αυτό υπάρχει το base).
+// https://gnosin.github.io/
 // Αν μετονομάσεις το repo σε "gnosin.github.io", σβήσε τη γραμμή base.
 export default defineConfig({
   site: 'https://gnosin.github.io',
-  base: '/gnosin',
   integrations: [
     starlight({
       title: { el: 'Gnosin', en: 'Gnosin' },
@@ -19,9 +17,9 @@ export default defineConfig({
         en: { label: 'English', lang: 'en' },
       },
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://github.com/gnosin/gnosin' },
+        { icon: 'github', label: 'GitHub', href: 'github.com/gnosin/gnosin.github.io' },
       ],
-      editLink: { baseUrl: 'https://github.com/gnosin/gnosin/edit/main/' },
+      editLink: { baseUrl: 'github.com/gnosin/gnosin.github.io' },
       lastUpdated: true,
       sidebar: [
         {
