@@ -17,9 +17,9 @@ export default defineConfig({
         en: { label: 'English', lang: 'en' },
       },
       social: [
-        { icon: 'github', label: 'GitHub', href: 'github.com/gnosin/gnosin.github.io' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/gnosin/gnosin.github.io' },
       ],
-      editLink: { baseUrl: 'github.com/gnosin/gnosin.github.io' },
+      editLink: { baseUrl: 'https://github.com/gnosin/gnosin.github.io/edit/main/' },
       lastUpdated: true,
       sidebar: [
         {
