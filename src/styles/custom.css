@@ -1,0 +1,380 @@
+/* =========================================================
+   Gnosin — Paper + Copper design system
+   Adapted for Astro Starlight
+   ========================================================= */
+
+:root {
+  /* Core palette (light) */
+  --gn-paper: #f4ede0;
+  --gn-paper-2: #ebe3d4;
+  --gn-cream: #fbf6ec;
+  --gn-ink: #1a1714;
+  --gn-ink-soft: #3d3830;
+  --gn-muted: #6a6358;
+  --gn-line: #d9ccb6;
+  --gn-copper: #c45c26;
+  --gn-copper-dim: #9a471c;
+  --gn-board: #1e2a22;
+  --gn-chalk: #e6e0d0;
+
+  --gn-shadow-paper: 0 0 0 1px rgb(26 23 20 / 0.06), 0 10px 24px -12px rgb(26 23 20 / 0.18);
+
+  --gn-font-serif: "EB Garamond", "Noto Serif", "Times New Roman", Palatino, serif;
+  --gn-font-sans: "Source Sans 3", "Segoe UI", Calibri, system-ui, sans-serif;
+
+  /* Map to Starlight tokens */
+  --sl-color-accent: var(--gn-copper);
+  --sl-color-accent-high: var(--gn-copper-dim);
+  --sl-color-accent-low: #e8a07a;
+
+  --sl-color-text: var(--gn-ink);
+  --sl-color-text-accent: var(--gn-copper);
+  --sl-color-gray-1: #fbf6ec;
+  --sl-color-gray-2: #f4ede0;
+  --sl-color-gray-3: #ebe3d4;
+  --sl-color-gray-4: #d9ccb6;
+  --sl-color-gray-5: #6a6358;
+  --sl-color-gray-6: #3d3830;
+  --sl-color-black: #1a1714;
+
+  --sl-color-bg: var(--gn-paper);
+  --sl-color-bg-nav: rgb(251 246 236 / 0.92);
+  --sl-color-bg-sidebar: var(--gn-cream);
+  --sl-color-hairline: var(--gn-line);
+
+  --sl-font: var(--gn-font-sans);
+  --sl-font-system: var(--gn-font-sans);
+}
+
+/* Dark mode overrides */
+:root[data-theme="dark"] {
+  --gn-paper: #1c1814;
+  --gn-paper-2: #14110d;
+  --gn-cream: #26211b;
+  --gn-ink: #f4efe4;
+  --gn-ink-soft: #d8d0c1;
+  --gn-muted: #b0a797;
+  --gn-line: #3a352c;
+  --gn-shadow-paper: 0 0 0 1px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
+
+  --sl-color-accent: #e07a45;
+  --sl-color-accent-high: #f0a070;
+  --sl-color-text: var(--gn-ink);
+  --sl-color-bg: var(--gn-paper);
+  --sl-color-bg-nav: rgb(28 24 20 / 0.92);
+  --sl-color-bg-sidebar: #1f1b16;
+  --sl-color-hairline: var(--gn-line);
+  --sl-color-gray-1: #2a2520;
+  --sl-color-gray-2: #1c1814;
+  --sl-color-gray-3: #26211b;
+  --sl-color-gray-4: #3a352c;
+  --sl-color-gray-5: #b0a797;
+  --sl-color-gray-6: #d8d0c1;
+  --sl-color-black: #f4efe4;
+}
+
+/* ---------- Global ---------- */
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--gn-paper);
+  background-image:
+    radial-gradient(rgb(26 23 20 / 0.035) 0.6px, transparent 0.6px),
+    linear-gradient(180deg, rgb(251 246 236 / 0.45), transparent 40%);
+  background-size: 7px 7px, auto;
+  color: var(--gn-ink);
+  font-family: var(--gn-font-sans);
+}
+
+:root[data-theme="dark"] body {
+  background-image: none;
+}
+
+/* Headings */
+h1, h2, h3, h4, .sl-heading {
+  font-family: var(--gn-font-serif);
+  font-weight: 600;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+/* Copper kicker style */
+.kicker,
+.sl-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gn-copper);
+}
+
+/* ---------- Sidebar / Nav ---------- */
+.sidebar-content,
+nav.sidebar {
+  font-size: 0.95rem;
+}
+
+.sidebar-content a,
+.sidebar a {
+  border-radius: 0.65rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-content a[aria-current="page"],
+.sidebar a[aria-current="page"] {
+  background: rgb(196 92 38 / 0.12);
+  color: var(--gn-copper);
+  font-weight: 600;
+}
+
+.sidebar-content a:hover,
+.sidebar a:hover {
+  background: rgb(26 23 20 / 0.05);
+}
+
+:root[data-theme="dark"] .sidebar-content a:hover,
+:root[data-theme="dark"] .sidebar a:hover {
+  background: rgb(230 224 208 / 0.08);
+}
+
+/* Group labels in sidebar */
+.sidebar-content .group-label,
+.sidebar .group-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gn-copper);
+  margin-top: 1rem;
+}
+
+/* ---------- Cards (homepage + content) ---------- */
+.gn-card-grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: 1fr;
+  margin: 1.75rem 0 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .gn-card-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 960px) {
+  .gn-card-grid.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .gn-card-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.gn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem 1.35rem;
+  background: var(--gn-cream);
+  border: 1px solid var(--gn-line);
+  border-radius: 1.1rem;
+  box-shadow: var(--gn-shadow-paper);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gn-card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(196 92 38 / 0.45);
+  box-shadow: 0 14px 28px -10px rgb(26 23 20 / 0.2);
+}
+
+:root[data-theme="dark"] .gn-card {
+  background: var(--gn-cream);
+  border-color: var(--gn-line);
+}
+
+.gn-card .gn-card-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gn-copper);
+}
+
+.gn-card h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-family: var(--gn-font-serif);
+}
+
+.gn-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--gn-ink-soft);
+  flex: 1;
+}
+
+.gn-card .gn-card-arrow {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gn-copper);
+  opacity: 0.85;
+}
+
+.gn-card:hover .gn-card-arrow {
+  opacity: 1;
+}
+
+/* ---------- Hero (splash) ---------- */
+.gn-hero {
+  padding: 2.5rem 0 1.5rem;
+  max-width: 42rem;
+}
+
+.gn-hero .kicker {
+  margin-bottom: 0.6rem;
+  display: block;
+}
+
+.gn-hero h1 {
+  font-size: clamp(2.4rem, 5.5vw, 3.4rem);
+  line-height: 1.12;
+  margin: 0 0 1rem;
+  font-family: var(--gn-font-serif);
+}
+
+.gn-hero .lead {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--gn-ink-soft);
+  margin: 0 0 1.75rem;
+  max-width: 36rem;
+}
+
+.gn-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Buttons */
+.gn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.85rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gn-btn:hover {
+  transform: translateY(-1px);
+}
+
+.gn-btn-copper {
+  background: var(--gn-copper);
+  color: #fffaf5;
+  box-shadow: 0 4px 14px -4px rgb(196 92 38 / 0.45);
+}
+
+.gn-btn-copper:hover {
+  background: var(--gn-copper-dim);
+  color: #fffaf5;
+}
+
+.gn-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--gn-line);
+  color: var(--gn-ink);
+}
+
+.gn-btn-ghost:hover {
+  border-color: var(--gn-copper);
+  color: var(--gn-copper);
+}
+
+/* ---------- Section title ---------- */
+.gn-section-title {
+  font-family: var(--gn-font-serif);
+  font-size: 1.65rem;
+  margin: 2.5rem 0 0.35rem;
+}
+
+.gn-section-sub {
+  color: var(--gn-muted);
+  font-size: 1rem;
+  margin: 0 0 1.25rem;
+  max-width: 36rem;
+}
+
+/* ---------- Callout / note ---------- */
+.gn-callout {
+  border-radius: 1rem;
+  padding: 1rem 1.15rem;
+  margin: 1.5rem 0;
+  border: 1px solid rgb(196 92 38 / 0.3);
+  background: rgb(196 92 38 / 0.06);
+}
+
+.gn-callout .lab {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gn-copper);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* ---------- Starlight component polish ---------- */
+.sl-markdown-content {
+  line-height: 1.65;
+}
+
+.sl-markdown-content a {
+  color: var(--gn-copper);
+  text-underline-offset: 0.15em;
+}
+
+/* Make the site title more distinctive */
+site-title,
+.site-title {
+  font-family: var(--gn-font-serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+
+/* Mobile menu polish */
+.mobile-menu-toggle {
+  border-radius: 999px;
+}
+
+/* Footer slight softening */
+footer {
+  border-top: 1px solid var(--gn-line);
+  color: var(--gn-muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Utility ---------- */
+.gn-muted {
+  color: var(--gn-muted);
+}
+
+.gn-copper {
+  color: var(--gn-copper);
+}
