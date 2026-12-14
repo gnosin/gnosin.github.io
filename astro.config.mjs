@@ -45,75 +45,10 @@ export default defineConfig({
           },
         },
       ],
-      sidebar: [
-        {
-          label: 'Βασικά',
-          translations: { en: 'Basics' },
-          items: [{ autogenerate: { directory: 'vasika' } }],
-        },
-        {
-          label: 'Για developers',
-          translations: { en: 'For developers' },
-          items: [{ autogenerate: { directory: 'developers' } }],
-        },
-        {
-          label: 'Γνώση',
-          translations: { en: 'Knowledge' },
-          items: [{ autogenerate: { directory: 'gnosi' } }],
-        },
-        {
-          label: 'Νέα',
-          translations: { en: 'News' },
-          items: [{ autogenerate: { directory: 'nea' } }],
-        },
-        {
-          label: 'Από το παλιό Gnosin',
-          translations: { en: 'From earlier Gnosin' },
-          collapsed: true,
-          items: [
-            {
-              label: 'Θεμελιώδη AI',
-              translations: { en: 'AI foundations' },
-              items: [{ autogenerate: { directory: 'themelia' } }],
-            },
-            {
-              label: 'Πρακτική χρήση',
-              translations: { en: 'Using AI well' },
-              items: [{ autogenerate: { directory: 'praktiki' } }],
-            },
-            {
-              label: 'Εργαλεία',
-              translations: { en: 'Dev tools' },
-              items: [{ autogenerate: { directory: 'ergaleia' } }],
-            },
-            {
-              label: 'AI για ερευνητές',
-              translations: { en: 'AI for researchers' },
-              items: [{ autogenerate: { directory: 'ereunites' } }],
-            },
-            {
-              label: 'Εκπαίδευση μοντέλου',
-              translations: { en: 'Build a model' },
-              items: [{ autogenerate: { directory: 'ekpaideusi' } }],
-            },
-            {
-              label: 'Ενημέρωση',
-              translations: { en: 'Updates' },
-              items: [{ autogenerate: { directory: 'enimerosi' } }],
-            },
-          ],
-        },
-        {
-          label: 'Γενικά',
-          translations: { en: 'General' },
-          items: [
-            { slug: 'glossario' },
-            { slug: 'piges' },
-            { slug: 'sxetika' },
-            { slug: 'symvolh' },
-          ],
-        },
-      ],
+      components: {
+        Header: './src/components/Header.astro',
+      },
+      routeMiddleware: './src/routeData.ts',
     }),
   ],
 });

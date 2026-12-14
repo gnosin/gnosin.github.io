@@ -1,0 +1,355 @@
+---
+import { getCollection } from 'astro:content';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { menuSections } from '../data/menu';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isEn = path === '/en' || path.startsWith('/en/');
+const lang = isEn ? 'en' : 'el';
+const prefix = isEn ? '/en/' : '/';
+
+const toSlug = (id: string) => id.replace(/\.mdx?$/, '').replace(/\/?index$/, '');
+
+const all = await getCollection('docs');
+const greek = all.filter((e) => !e.id.startsWith('en/') && e.id !== 'en');
+const enById = new Map(all.filter((e) => e.id.startsWith('en/')).map((e) => [toSlug(e.id).slice(3), e]));
+
+const sections = menuSections.map((s) => {
+  const dirs = s.dirs ?? [];
+  const pages = s.pages ?? [];
+  const items = greek
+    .map((e) => ({ e, slug: toSlug(e.id) }))
+    .filter(({ slug }) => slug && (dirs.includes(slug.split('/')[0]) || pages.includes(slug)))
+    .sort((a, b) => {
+      const order = (slug: string) => {
+        const d = dirs.indexOf(slug.split('/')[0]);
+        if (d >= 0) return d;
+        return 100 + pages.indexOf(slug);
+      };
+      const diff = order(a.slug) - order(b.slug);
+      if (diff) return diff;
+      const aIdx = !a.slug.includes('/') ? 0 : 1;
+      const bIdx = !b.slug.includes('/') ? 0 : 1;
+      return aIdx - bIdx || a.slug.localeCompare(b.slug);
+    })
+    .map(({ e, slug }) => {
+      const t = (isEn && enById.get(slug)) || e;
+      return {
+        title: t.data.title as string,
+        description: (t.data.description as string | undefined) ?? '',
+        href: `${prefix}${slug}/`,
+      };
+    });
+  const isCurrent = items.some((i) => i.href.replace(/\/$/, '') === path);
+  const cols = items.length <= 2 ? Math.max(items.length, 1) : items.length <= 4 ? 2 : 3;
+  return { id: s.id, label: s.label[lang], items, isCurrent, cols };
+}).filter((s) => s.items.length > 0);
+---
+
+<div class="gn-header">
+  <div class="gn-title sl-flex"><SiteTitle /></div>
+
+  <nav class="gn-nav" aria-label={isEn ? 'Main navigation' : 'Κύρια πλοήγηση'} id="gn-nav">
+    <ul class="gn-list">
+      {sections.map((s) => (
+        <li class:list={['gn-item', { 'is-current': s.isCurrent }]}>
+          <button type="button" class="gn-trigger" aria-expanded="false" aria-controls={`gn-panel-${s.id}`}>
+            <span>{s.label}</span>
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="gn-panel" id={`gn-panel-${s.id}`} style={`--cols:${s.cols}`}>
+            <ul class="gn-cards">
+              {s.items.map((i) => (
+                <li>
+                  <a class="gn-mini" href={i.href} aria-current={i.href.replace(/\/$/, '') === path ? 'page' : undefined}>
+                    <span class="gn-mini-title">{i.title}</span>
+                    {i.description && <span class="gn-mini-desc">{i.description}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="gn-tools sl-flex print:hidden">
+    <Search />
+    <div class="gn-social sl-hidden md:sl-flex"><SocialIcons /></div>
+    <ThemeSelect />
+    <LanguageSelect />
+    <button type="button" class="gn-burger" id="gn-burger" aria-expanded="false" aria-controls="gn-nav" aria-label={isEn ? 'Menu' : 'Μενού'}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.gn-header');
+  const nav = document.getElementById('gn-nav');
+  const burger = document.getElementById('gn-burger');
+
+  if (header && nav && burger) {
+    const items = Array.from(nav.querySelectorAll<HTMLElement>('.gn-item'));
+    const setLocked = (item: HTMLElement, locked: boolean) => {
+      item.classList.toggle('is-locked', locked);
+      item.querySelector('.gn-trigger')?.setAttribute('aria-expanded', String(locked));
+    };
+    const unlockAll = () => items.forEach((i) => setLocked(i, false));
+
+    // Κλικ = κλειδώνει το μενού (δεύτερο κλικ το ξεκλειδώνει).
+    items.forEach((item) => {
+      item.querySelector('.gn-trigger')?.addEventListener('click', () => {
+        const wasLocked = item.classList.contains('is-locked');
+        unlockAll();
+        if (!wasLocked) setLocked(item, true);
+      });
+    });
+
+    // Κλικ έξω από τη μπάρα ή Escape ξεκλειδώνει.
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof Node) || !nav.contains(e.target)) unlockAll();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const open = items.find((i) => i.classList.contains('is-locked'));
+        unlockAll();
+        if (header.classList.contains('is-open')) {
+          header.classList.remove('is-open');
+          burger.setAttribute('aria-expanded', 'false');
+        }
+        (open?.querySelector('.gn-trigger') as HTMLElement | null)?.focus();
+      }
+    });
+
+    // Κινητά: κουμπί-χάμπουργκερ.
+    burger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = header.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', String(open));
+      if (!open) unlockAll();
+    });
+  }
+</script>
+
+<style>
+  .gn-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+  }
+  .gn-title {
+    flex: none;
+    min-width: 0;
+  }
+
+  /* ---------- Μπάρα ---------- */
+  .gn-nav {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .gn-list {
+    display: flex;
+    align-items: stretch;
+    gap: 0.15rem;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gn-item {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+  }
+  .gn-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.8rem;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .gn-trigger svg {
+    transition: transform 0.2s ease;
+  }
+  .gn-item.is-current .gn-trigger {
+    color: var(--gn-copper);
+    border-bottom-color: var(--gn-copper);
+  }
+  .gn-trigger:hover,
+  .gn-item.is-locked .gn-trigger {
+    color: var(--gn-copper);
+  }
+  .gn-item.is-locked .gn-trigger svg {
+    transform: rotate(180deg);
+  }
+
+  /* ---------- Dropdown ---------- */
+  .gn-panel {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 5;
+    width: min(calc(var(--cols) * 14rem + 1.5rem), 92vw);
+    padding: 0.6rem;
+    background: var(--gn-cream);
+    border: 1px solid var(--gn-line);
+    border-top: 2px solid var(--gn-copper);
+    border-radius: 0 0 0.8rem 0.8rem;
+    box-shadow: 0 18px 32px -14px rgb(26 23 20 / 0.28);
+  }
+  /* Τα δύο τελευταία μενού ανοίγουν προς τα αριστερά για να μη βγαίνουν εκτός οθόνης. */
+  .gn-item:nth-last-child(-n + 2) .gn-panel {
+    left: auto;
+    right: 0;
+  }
+  .gn-item.is-locked .gn-panel {
+    display: block;
+  }
+  @media (hover: hover) and (min-width: 50rem) {
+    .gn-item:hover .gn-panel,
+    .gn-item:focus-within .gn-panel {
+      display: block;
+    }
+    /* Όταν περνάς πάνω από άλλο μενού, κρύβεται προσωρινά το κλειδωμένο. */
+    .gn-list:has(.gn-item:hover:not(.is-locked)) .gn-item.is-locked:not(:hover) .gn-panel {
+      display: none;
+    }
+    .gn-list:has(.gn-item:hover:not(.is-locked)) .gn-item.is-locked:not(:hover) .gn-trigger {
+      color: var(--sl-color-gray-2);
+    }
+  }
+
+  .gn-cards {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gn-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--gn-line);
+    border-radius: 0.6rem;
+    background: var(--gn-paper);
+    color: var(--gn-ink);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .gn-mini:hover,
+  .gn-mini:focus-visible {
+    border-color: var(--gn-copper);
+    background: rgb(196 92 38 / 0.08);
+  }
+  .gn-mini[aria-current='page'] {
+    border-color: var(--gn-copper);
+  }
+  .gn-mini-title {
+    font-family: var(--gn-font-serif);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .gn-mini-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--gn-muted);
+  }
+
+  /* ---------- Εργαλεία δεξιά ---------- */
+  .gn-tools {
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    margin-inline-start: auto;
+  }
+  .gn-social {
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .gn-burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--gn-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+
+  /* ---------- Κινητά ---------- */
+  @media (max-width: 49.99rem) {
+    .gn-burger {
+      display: inline-flex;
+    }
+    .gn-nav {
+      display: none;
+      position: fixed;
+      inset: var(--sl-nav-height) 0 0 0;
+      z-index: 4;
+      padding: 0.5rem 1rem 2rem;
+      overflow-y: auto;
+      background: var(--gn-paper);
+    }
+    .gn-header.is-open .gn-nav {
+      display: block;
+    }
+    .gn-list {
+      flex-direction: column;
+      gap: 0;
+    }
+    .gn-item {
+      flex-direction: column;
+      border-bottom: 1px solid var(--gn-line);
+    }
+    .gn-trigger {
+      justify-content: space-between;
+      width: 100%;
+      min-height: 3rem;
+      padding: 0 0.25rem;
+      border-bottom: 0;
+      font-size: 1.05rem;
+    }
+    .gn-panel,
+    .gn-item:nth-last-child(-n + 2) .gn-panel {
+      position: static;
+      width: 100%;
+      padding: 0 0 0.75rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .gn-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
