@@ -35,19 +35,13 @@ const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(
   // «Γραφομηχανή»: πρώτα αναβοσβήνει ο κέρσορας, μετά γράφεται το κείμενο σαν σε terminal.
   const box = document.querySelector<HTMLElement>('[data-type]');
   if (box) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seen = false;
-    try { seen = sessionStorage.getItem('gn-typed') === '1'; } catch { /* ιδιωτική περιήγηση */ }
-
     const ps = Array.from(box.querySelectorAll('p'));
     const texts = ps.map((p) => p.textContent || '');
     const cursor = document.createElement('span');
     cursor.className = 'gn-cursor';
     cursor.setAttribute('aria-hidden', 'true');
 
-    if (reduce || seen) {
-      ps[ps.length - 1]?.append(cursor);
-    } else {
+    {
       const parts = ps.map((p, i) => {
         p.textContent = '';
         const sr = document.createElement('span');
@@ -59,16 +53,22 @@ const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(
         off.setAttribute('aria-hidden', 'true');
         off.className = 'gn-off';
         off.textContent = texts[i];
-        p.append(sr, on, off);
-        return { on, off };
+        const prompt = document.createElement('span');
+        prompt.className = 'gn-prompt';
+        prompt.setAttribute('aria-hidden', 'true');
+        prompt.textContent = '›';
+        if (i > 0) prompt.style.visibility = 'hidden';
+        p.append(sr, prompt, on, off);
+        return { on, off, prompt };
       });
       parts[0].on.after(cursor);
 
       const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
       (async () => {
-        await sleep(1500); // ο κέρσορας αναβοσβήνει μόνος του
+        await sleep(2000); // 2 δευτερόλεπτα: φαίνεται μόνο ο τίτλος και ο κέρσορας αναβοσβήνει
         for (let k = 0; k < parts.length; k++) {
-          const { on, off } = parts[k];
+          const { on, off, prompt } = parts[k];
+          prompt.style.visibility = '';
           on.after(cursor);
           cursor.classList.add('is-typing');
           const t = texts[k];
@@ -76,12 +76,11 @@ const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(
             on.textContent = t.slice(0, i);
             off.textContent = t.slice(i);
             const c = t[i - 1];
-            await sleep(c === '.' ? 170 : c === ',' || c === ':' ? 80 : 14 + Math.random() * 14);
+            await sleep(c === '.' ? 170 : c === ',' || c === ':' ? 80 : 10 + Math.random() * 12);
           }
           cursor.classList.remove('is-typing');
           if (k < parts.length - 1) await sleep(500);
         }
-        try { sessionStorage.setItem('gn-typed', '1'); } catch { /* τίποτα */ }
       })();
     }
   }
@@ -123,6 +122,11 @@ const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(
   .gnh-type p {
     margin: 0 0 0.7rem;
   }
+  .gnh-type :global(.gn-prompt) {
+    margin-inline-end: 0.55em;
+    color: var(--gn-copper);
+    font-weight: 700;
+  }
   .gnh-type :global(.gn-off) {
     visibility: hidden;
   }
@@ -157,11 +161,6 @@ const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(
   @keyframes gn-blink {
     50% {
       opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .gnh-type :global(.gn-cursor)::after {
-      animation: none;
     }
   }
   .gnh-actions {

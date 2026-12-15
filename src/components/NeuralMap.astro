@@ -18,6 +18,7 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
 
 <div class="gn-neural not-content" data-nodes={JSON.stringify(nodes)}>
   <canvas role="img" aria-label={aria}></canvas>
+  <button type="button" class="gn-motion" aria-pressed="false" data-pause={lang === 'en' ? 'Pause motion' : 'Παύση κίνησης'} data-play={lang === 'en' ? 'Play motion' : 'Συνέχιση κίνησης'}>❚❚</button>
   <ul class="gn-neural-fallback">
     {nodes.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
   </ul>
@@ -29,7 +30,10 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
   if (root && canvas) {
     const ctx = canvas.getContext('2d')!;
     const cats: { id: string; label: string; href: string }[] = JSON.parse(root.dataset.nodes || '[]');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Η κίνηση παίζει πάντα, εκτός αν ο επισκέπτης πατήσει «Παύση» (το θυμόμαστε τοπικά).
+    let reduce = false;
+    try { reduce = localStorage.getItem('gn-motion') === 'off'; } catch { /* τίποτα */ }
+    const toggle = root.querySelector<HTMLButtonElement>('.gn-motion');
     root.classList.add('is-ready');
 
     // ---------- Σχήμα εγκεφάλου (πλάγια όψη): ελλειψοειδές + παρεγκεφαλίδα ----------
@@ -77,7 +81,7 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
       nodes = [];
       cats.forEach((c, i) => {
         const [hx, hy] = catHome[c.id] ?? [0, 0];
-        nodes.push({ hx, hy, x: hx, y: hy, px: rnd() * 6, py: rnd() * 6, ax: 0.045, ay: 0.04, sp: 0.22 + rnd() * 0.12, r: 6.5, glow: 0, cat: i });
+        nodes.push({ hx, hy, x: hx, y: hy, px: rnd() * 6, py: rnd() * 6, ax: 0.07, ay: 0.06, sp: 0.45 + rnd() * 0.2, r: 6.5, glow: 0, cat: i });
       });
       const target = W < 480 ? 44 : 70;
       let guard = 0;
@@ -85,7 +89,7 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
         const hx = rnd() * 2 - 1, hy = rnd() * 1.4 - 0.78;
         if (!inside(hx, hy)) continue;
         if (nodes.some((n) => (n.hx - hx) ** 2 + (n.hy - hy) ** 2 < (n.cat !== undefined ? 0.03 : 0.012))) continue;
-        nodes.push({ hx, hy, x: hx, y: hy, px: rnd() * 6, py: rnd() * 6, ax: 0.035 + rnd() * 0.04, ay: 0.035 + rnd() * 0.04, sp: 0.2 + rnd() * 0.3, r: 1.5 + rnd() * 1.6, glow: 0 });
+        nodes.push({ hx, hy, x: hx, y: hy, px: rnd() * 6, py: rnd() * 6, ax: 0.05 + rnd() * 0.06, ay: 0.05 + rnd() * 0.06, sp: 0.4 + rnd() * 0.5, r: 1.5 + rnd() * 1.6, glow: 0 });
       }
       pulses = [];
       adj = nodes.map(() => []);
@@ -150,7 +154,7 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
           const lim = nodes[i].cat !== undefined || nodes[j].cat !== undefined ? maxD * 1.45 : maxD;
           if (d >= lim) continue;
           const near = 1 - d / lim;
-          const flick = reduce ? 1 : smooth(-0.15, 0.45, Math.sin(t * 0.32 + phase(i, j)));
+          const flick = reduce ? 1 : smooth(-0.15, 0.45, Math.sin(t * 0.8 + phase(i, j)));
           const f = flick * (0.35 + near * 0.65);
           if (f < 0.04) continue;
           const active = hover >= 0 && (i === hover || j === hover);
@@ -170,7 +174,7 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
 
       // Παλμοί: ξεκινούν συχνότερα από τις κατηγορίες και «μεταδίδονται» από νευρώνα σε νευρώνα.
       if (!reduce && dt > 0) {
-        if (pulses.length < 6 && Math.random() < 0.09) {
+        if (pulses.length < 8 && Math.random() < 0.14) {
           const src = Math.random() < 0.55 ? Math.floor(Math.random() * cats.length) : Math.floor(Math.random() * nodes.length);
           const nb = adj[src];
           if (nb.length) spawn(src, nb[Math.floor(Math.random() * nb.length)], 0);
@@ -288,7 +292,22 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
     new MutationObserver(() => { readColors(); if (reduce) draw(0, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     new ResizeObserver(resize).observe(canvas);
 
+    const sync = () => {
+      if (!toggle) return;
+      toggle.setAttribute('aria-pressed', String(reduce));
+      toggle.textContent = reduce ? '▶' : '❚❚';
+      toggle.title = toggle.getAttribute(reduce ? 'data-play' : 'data-pause') || '';
+      toggle.setAttribute('aria-label', toggle.title);
+    };
+    toggle?.addEventListener('click', () => {
+      reduce = !reduce;
+      try { localStorage.setItem('gn-motion', reduce ? 'off' : 'on'); } catch { /* τίποτα */ }
+      sync();
+      if (reduce) { stop(); draw(0, 0); } else start();
+    });
+
     readColors();
+    sync();
     resize();
     start();
   }
@@ -309,6 +328,32 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
     canvas {
       height: clamp(240px, 62vw, 380px);
     }
+  }
+  .gn-motion {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    border: 1px solid var(--gn-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gn-muted);
+    font-size: 0.6rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .gn-motion:hover,
+  .gn-motion:focus-visible {
+    opacity: 1;
+    color: var(--gn-copper);
+    border-color: var(--gn-copper);
+  }
+  .gn-neural:not(.is-ready) .gn-motion {
+    display: none;
   }
   .gn-neural-fallback {
     display: flex;
