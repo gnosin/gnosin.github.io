@@ -34,7 +34,9 @@ const sections = menuSections.map((s) => {
       if (diff) return diff;
       const aIdx = !a.slug.includes('/') ? 0 : 1;
       const bIdx = !b.slug.includes('/') ? 0 : 1;
-      return aIdx - bIdx || a.slug.localeCompare(b.slug);
+      const ao = (a.e.data.sidebar?.order as number | undefined) ?? 999;
+      const bo = (b.e.data.sidebar?.order as number | undefined) ?? 999;
+      return aIdx - bIdx || ao - bo || a.slug.localeCompare(b.slug);
     })
     .map(({ e, slug }) => {
       const t = (isEn && enById.get(slug)) || e;
@@ -110,6 +112,26 @@ const sections = menuSections.map((s) => {
         if (!wasLocked) setLocked(item, true);
       });
     });
+
+    // Κρατά το πάνελ μέσα στα όρια της οθόνης (δεν κόβεται ούτε αριστερά ούτε δεξιά).
+    const place = (item: HTMLElement) => {
+      const panel = item.querySelector<HTMLElement>('.gn-panel');
+      if (!panel || window.innerWidth < 800) return;
+      panel.style.setProperty('--shift', '0px');
+      const r = panel.getBoundingClientRect();
+      if (!r.width) return;
+      const margin = 12;
+      let shift = 0;
+      if (r.right > window.innerWidth - margin) shift = window.innerWidth - margin - r.right;
+      if (r.left + shift < margin) shift = margin - r.left;
+      panel.style.setProperty('--shift', `${Math.round(shift)}px`);
+    };
+    items.forEach((item) => {
+      item.addEventListener('mouseenter', () => place(item));
+      item.addEventListener('focusin', () => place(item));
+      item.querySelector('.gn-trigger')?.addEventListener('click', () => requestAnimationFrame(() => place(item)));
+    });
+    window.addEventListener('resize', () => items.forEach(place));
 
     // Κλικ έξω από τη μπάρα ή Escape ξεκλειδώνει.
     document.addEventListener('click', (e) => {
@@ -206,7 +228,7 @@ const sections = menuSections.map((s) => {
     top: 100%;
     left: 0;
     z-index: 5;
-    width: min(calc(var(--cols) * 14rem + 1.5rem), 92vw);
+    width: min(calc(var(--cols) * 14rem + 1.5rem), calc(100vw - 1.5rem));
     padding: 0.6rem;
     background: var(--gn-cream);
     border: 1px solid var(--gn-line);
@@ -214,10 +236,10 @@ const sections = menuSections.map((s) => {
     border-radius: 0 0 0.8rem 0.8rem;
     box-shadow: 0 18px 32px -14px rgb(26 23 20 / 0.28);
   }
-  /* Τα δύο τελευταία μενού ανοίγουν προς τα αριστερά για να μη βγαίνουν εκτός οθόνης. */
-  .gn-item:nth-last-child(-n + 2) .gn-panel {
-    left: auto;
-    right: 0;
+  /* Η οριζόντια μετατόπιση υπολογίζεται από το script ώστε το πάνελ να μένει πάντα μέσα στην οθόνη. */
+  .gn-panel {
+    max-width: calc(100vw - 1.5rem);
+    transform: translateX(var(--shift, 0px));
   }
   .gn-item.is-locked .gn-panel {
     display: block;
@@ -338,9 +360,10 @@ const sections = menuSections.map((s) => {
       border-bottom: 0;
       font-size: 1.05rem;
     }
-    .gn-panel,
-    .gn-item:nth-last-child(-n + 2) .gn-panel {
+    .gn-panel {
       position: static;
+      max-width: none;
+      transform: none;
       width: 100%;
       padding: 0 0 0.75rem;
       border: 0;

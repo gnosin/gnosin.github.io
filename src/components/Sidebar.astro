@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import { findSection } from '../data/menu';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isEn = path === '/en' || path.startsWith('/en/');
+const lang = isEn ? 'en' : 'el';
+const prefix = isEn ? '/en/' : '/';
+const toSlug = (id: string) => id.replace(/\.mdx?$/, '').replace(/\/?index$/, '');
+
+const curSlug = path.replace(/^\/en(?=\/|$)/, '').replace(/^\//, '');
+const section = findSection(curSlug);
+const toc = (Astro.locals as any).gnToc as
+  | { items: { slug: string; text: string; children: { slug: string; text: string }[] }[] }
+  | undefined;
+
+type Item = { slug: string; title: string; href: string; current: boolean; order: number };
+type Group = { head?: Item; items: Item[] };
+
+let groups: Group[] = [];
+let sectionLabel = '';
+let sectionHref: string | undefined;
+
+if (section) {
+  const all = await getCollection('docs');
+  const greek = all.filter((e) => !e.id.startsWith('en/') && e.id !== 'en');
+  const enById = new Map(all.filter((e) => e.id.startsWith('en/')).map((e) => [toSlug(e.id).slice(3), e]));
+  const mk = (e: (typeof all)[number], slug: string): Item => {
+    const t = (isEn && enById.get(slug)) || e;
+    const href = `${prefix}${slug}/`;
+    return {
+      slug,
+      title: t.data.title as string,
+      href,
+      current: href.replace(/\/$/, '') === path,
+      order: ((e.data.sidebar as any)?.order as number | undefined) ?? 999,
+    };
+  };
+  const entries = greek.map((e) => mk(e, toSlug(e.id))).filter((i) => i.slug);
+  const bySlug = new Map(entries.map((i) => [i.slug, i]));
+  const sortItems = (a: Item, b: Item) => a.order - b.order || a.slug.localeCompare(b.slug);
+
+  sectionLabel = section.label[lang];
+  const dirs = section.dirs ?? [];
+  if (dirs.length === 1) {
+    // Μία κατηγορία: ο τίτλος της ενότητας οδηγεί στην εισαγωγή και από κάτω οι υποκατηγορίες.
+    const d = dirs[0];
+    sectionHref = bySlug.get(d)?.href;
+    groups = [{ items: entries.filter((i) => i.slug.startsWith(d + '/')).sort(sortItems) }];
+  } else if (dirs.length > 1) {
+    groups = dirs
+      .map((d) => ({
+        head: bySlug.get(d),
+        items: entries.filter((i) => i.slug.startsWith(d + '/')).sort(sortItems),
+      }))
+      .filter((g) => g.head || g.items.length);
+  } else {
+    groups = [{ items: (section.pages ?? []).map((p) => bySlug.get(p)).filter(Boolean) as Item[] }];
+  }
+}
+const sectionCurrent = sectionHref && sectionHref.replace(/\/$/, '') === path;
+const navLabel = isEn ? 'Section pages' : 'Σελίδες της ενότητας';
+---
+
+{section && (
+  <div class="gn-side" aria-label={navLabel}>
+    <p class="gn-side-title">
+      {sectionHref ? (
+        <a href={sectionHref} aria-current={sectionCurrent ? 'page' : undefined}>{sectionLabel}</a>
+      ) : (
+        <span>{sectionLabel}</span>
+      )}
+    </p>
+    {sectionCurrent && toc && toc.items.length > 0 && (
+      <ul class="gn-toc gn-toc-top">
+        {toc.items.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+            {h.children.length > 0 && (
+              <ul>{h.children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+    {groups.map((g) => (
+      <div class="gn-side-group">
+        {g.head && (
+          <a class="gn-side-head" href={g.head.href} aria-current={g.head.current ? 'page' : undefined}>
+            {g.head.title}
+          </a>
+        )}
+        {g.head?.current && toc && toc.items.length > 0 && (
+          <ul class="gn-toc">
+            {toc.items.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+                {h.children.length > 0 && (
+                  <ul>{h.children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {g.items.length > 0 && (
+          <ul class:list={['gn-side-list', { nested: Boolean(g.head) }]}>
+            {g.items.map((i) => (
+              <li>
+                <a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.title}</a>
+                {i.current && toc && toc.items.length > 0 && (
+                  <ul class="gn-toc">
+                    {toc.items.map((h) => (
+                      <li>
+                        <a href={`#${h.slug}`}>{h.text}</a>
+                        {h.children.length > 0 && (
+                          <ul>{h.children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ul>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
+  </div>
+)}
+
+<script>
+  // Επισημαίνει στα περιεχόμενα την ενότητα της σελίδας που διαβάζεις.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gn-toc a'));
+  const pairs = links
+    .map((a) => ({ a, h: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
+    .filter((p): p is { a: HTMLAnchorElement; h: HTMLElement } => Boolean(p.h));
+  if (pairs.length) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let active = pairs[0];
+      for (const p of pairs) if (p.h.getBoundingClientRect().top < 140) active = p;
+      pairs.forEach((p) => (p.a.toggleAttribute('data-active', p === active)));
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  .gn-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-size: 0.92rem;
+  }
+  .gn-side-title {
+    margin: 0;
+    font-family: var(--gn-font-serif);
+    padding-inline: 0.6rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .gn-side-title a,
+  .gn-side-title span {
+    color: var(--gn-copper);
+    text-decoration: none;
+  }
+  .gn-side ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gn-side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .gn-side a {
+    display: block;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.5rem;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .gn-side a:hover {
+    background: rgb(196 92 38 / 0.08);
+    color: var(--gn-copper);
+  }
+  .gn-side a[aria-current='page'] {
+    background: rgb(196 92 38 / 0.12);
+    color: var(--gn-copper);
+    font-weight: 600;
+  }
+  .gn-side-head {
+    font-family: var(--gn-font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--sl-color-white) !important;
+  }
+  .gn-side-head[aria-current='page'] {
+    color: var(--gn-copper) !important;
+  }
+  .gn-side-list.nested {
+    margin-inline-start: 0.6rem;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid var(--gn-line);
+  }
+
+  /* Περιεχόμενα της τρέχουσας σελίδας, κάτω από τον τίτλο της */
+  .gn-toc {
+    margin: 0.15rem 0 0.4rem 0.6rem !important;
+    padding-inline-start: 0.6rem !important;
+    border-inline-start: 1px solid var(--gn-copper);
+  }
+  .gn-toc a {
+    padding: 0.18rem 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 400;
+    color: var(--gn-muted);
+    background: none;
+  }
+  .gn-toc a:hover {
+    background: none;
+    color: var(--gn-copper);
+  }
+  .gn-toc a[data-active] {
+    color: var(--gn-copper);
+    font-weight: 600;
+  }
+  .gn-toc ul {
+    margin-inline-start: 0.7rem !important;
+  }
+  .gn-toc ul a {
+    font-size: 0.8rem;
+  }
+</style>

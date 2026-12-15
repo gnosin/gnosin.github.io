@@ -1,0 +1,176 @@
+---
+import NeuralMap from './NeuralMap.astro';
+
+const route = Astro.locals.starlightRoute;
+const { data } = route.entry;
+const { title = data.title, tagline = '', actions = [] } = data.hero || {};
+const lang = route.lang?.startsWith('en') ? 'en' : 'el';
+// Η ετυμολογία γράφεται στο frontmatter ως απλό κείμενο· οι κενές γραμμές χωρίζουν τις παραγράφους.
+const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
+---
+
+<div class="gnh">
+  <div class="gnh-copy">
+    <h1 id="_top" data-page-title set:html={title} />
+    <div class="gnh-type" data-type>
+      {paragraphs.map((p: string) => <p>{p}</p>)}
+    </div>
+    {actions.length > 0 && (
+      <div class="gnh-actions">
+        {actions.map((a: any, i: number) => (
+          <a class:list={['gn-btn', i === 0 ? 'gn-btn-copper' : 'gn-btn-ghost']} href={a.link}>
+            {a.text}
+            {a.icon === 'right-arrow' && (
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            )}
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+  <div class="gnh-art"><NeuralMap lang={lang} /></div>
+</div>
+
+<script>
+  // «Γραφομηχανή»: πρώτα αναβοσβήνει ο κέρσορας, μετά γράφεται το κείμενο σαν σε terminal.
+  const box = document.querySelector<HTMLElement>('[data-type]');
+  if (box) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem('gn-typed') === '1'; } catch { /* ιδιωτική περιήγηση */ }
+
+    const ps = Array.from(box.querySelectorAll('p'));
+    const texts = ps.map((p) => p.textContent || '');
+    const cursor = document.createElement('span');
+    cursor.className = 'gn-cursor';
+    cursor.setAttribute('aria-hidden', 'true');
+
+    if (reduce || seen) {
+      ps[ps.length - 1]?.append(cursor);
+    } else {
+      const parts = ps.map((p, i) => {
+        p.textContent = '';
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = texts[i];
+        const on = document.createElement('span');
+        const off = document.createElement('span');
+        on.setAttribute('aria-hidden', 'true');
+        off.setAttribute('aria-hidden', 'true');
+        off.className = 'gn-off';
+        off.textContent = texts[i];
+        p.append(sr, on, off);
+        return { on, off };
+      });
+      parts[0].on.after(cursor);
+
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      (async () => {
+        await sleep(1500); // ο κέρσορας αναβοσβήνει μόνος του
+        for (let k = 0; k < parts.length; k++) {
+          const { on, off } = parts[k];
+          on.after(cursor);
+          cursor.classList.add('is-typing');
+          const t = texts[k];
+          for (let i = 1; i <= t.length; i++) {
+            on.textContent = t.slice(0, i);
+            off.textContent = t.slice(i);
+            const c = t[i - 1];
+            await sleep(c === '.' ? 170 : c === ',' || c === ':' ? 80 : 14 + Math.random() * 14);
+          }
+          cursor.classList.remove('is-typing');
+          if (k < parts.length - 1) await sleep(500);
+        }
+        try { sessionStorage.setItem('gn-typed', '1'); } catch { /* τίποτα */ }
+      })();
+    }
+  }
+</script>
+
+<style>
+  .gnh {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+    padding-block: 0.5rem 1rem;
+  }
+  @media (min-width: 64rem) {
+    .gnh {
+      grid-template-columns: minmax(0, 33rem) minmax(0, 1fr);
+      min-height: calc(100vh - var(--sl-nav-height) - 7rem);
+      padding-block: 0;
+    }
+  }
+  .gnh-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--gn-font-serif);
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--sl-color-white);
+  }
+  .gnh-type {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--gn-ink-soft);
+    max-width: 34rem;
+  }
+  .gnh-type p {
+    margin: 0 0 0.7rem;
+  }
+  .gnh-type :global(.gn-off) {
+    visibility: hidden;
+  }
+  .gnh-type :global(.sr-only) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .gnh-type :global(.gn-cursor) {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 1em;
+    vertical-align: -0.14em;
+  }
+  .gnh-type :global(.gn-cursor)::after {
+    content: '';
+    position: absolute;
+    left: 0.08em;
+    top: 0;
+    width: 0.55em;
+    height: 100%;
+    background: var(--gn-copper);
+    animation: gn-blink 1.05s steps(1) infinite;
+  }
+  .gnh-type :global(.gn-cursor.is-typing)::after {
+    animation: none;
+  }
+  @keyframes gn-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gnh-type :global(.gn-cursor)::after {
+      animation: none;
+    }
+  }
+  .gnh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.25rem;
+  }
+  .gnh-art {
+    min-width: 0;
+  }
+</style>

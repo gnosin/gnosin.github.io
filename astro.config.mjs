@@ -5,9 +5,11 @@ import starlight from '@astrojs/starlight';
 // https://gnosin.github.io/
 export default defineConfig({
   site: 'https://gnosin.github.io',
+  // Η μπάρα εργαλείων του Astro εμφανίζεται μόνο στο `npm run dev`· δεν υπάρχει ποτέ στο site που ανεβαίνει.
+  devToolbar: { enabled: false },
   integrations: [
     starlight({
-      title: { el: 'Gnosin', en: 'Gnosin' },
+      title: { el: 'Γνῶσιν', en: 'Gnosin' },
       description:
         'Ο απόλυτος οδηγός επιβίωσης στον ψηφιακό κόσμο — από τα βασικά μέχρι AI, open source και ανάπτυξη.',
       defaultLocale: 'root',
@@ -47,6 +49,9 @@ export default defineConfig({
       ],
       components: {
         Header: './src/components/Header.astro',
+        Hero: './src/components/Hero.astro',
+        Sidebar: './src/components/Sidebar.astro',
+        MobileMenuToggle: './src/components/Empty.astro',
       },
       routeMiddleware: './src/routeData.ts',
     }),

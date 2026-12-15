@@ -1,0 +1,136 @@
+---
+// Κουμπί δίπλα στο κείμενο που ανοίγει βίντεο σε πλωτό παράθυρο δίπλα του.
+// Μένει στην οθόνη στο scroll και σέρνεται από τη μπάρα του τίτλου.
+interface Props {
+  id: string;
+  title: string;
+  src: string;
+  poster?: string;
+}
+const { id, title, src, poster } = Astro.props;
+const popupId = `vp-${id}`;
+---
+
+<span class="vp not-content">
+  <button type="button" class="vp-open" popovertarget={popupId}>▶ βίντεο</button>
+  <span class="vp-window" id={popupId} popover="manual" role="dialog" aria-label={title}>
+    <span class="vp-bar">
+      <span class="vp-title">{title}</span>
+      <button type="button" class="vp-close" popovertarget={popupId} popovertargetaction="hide" aria-label="Κλείσιμο">✕</button>
+    </span>
+    <video src={src} poster={poster} muted loop playsinline controls preload="none"></video>
+  </span>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.vp-window').forEach((popup) => {
+    const video = popup.querySelector('video')!;
+    const opener = document.querySelector<HTMLElement>(`.vp-open[popovertarget="${popup.id}"]`)!;
+
+    // Δεξιά από το κουμπί· αν δεν χωράει (κινητό), από κάτω του.
+    const place = () => {
+      const button = opener.getBoundingClientRect();
+      const { offsetWidth: width } = popup;
+      const viewport = document.documentElement.clientWidth;
+      const fitsRight = button.right + 12 + width <= viewport - 8;
+      const left = fitsRight ? button.right + 12 : Math.max(8, (viewport - width) / 2);
+      const top = fitsRight ? button.top - 8 : button.bottom + 8;
+      move(left, top);
+    };
+
+    // Το παράθυρο δεν βγαίνει ποτέ έξω από την οθόνη.
+    const move = (left: number, top: number) => {
+      const { clientWidth, clientHeight } = document.documentElement;
+      popup.style.left = `${Math.max(8, Math.min(left, clientWidth - popup.offsetWidth - 8))}px`;
+      popup.style.top = `${Math.max(8, Math.min(top, clientHeight - popup.offsetHeight - 8))}px`;
+    };
+
+    // Σύρσιμο από τη μπάρα του τίτλου (ποντίκι ή δάχτυλο).
+    const bar = popup.querySelector<HTMLElement>('.vp-bar')!;
+    let grab: { x: number; y: number } | null = null;
+    bar.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || (event.target as Element).closest('button')) return;
+      const box = popup.getBoundingClientRect();
+      grab = { x: event.clientX - box.left, y: event.clientY - box.top };
+      bar.setPointerCapture(event.pointerId);
+    });
+    bar.addEventListener('pointermove', (event) => {
+      if (grab) move(event.clientX - grab.x, event.clientY - grab.y);
+    });
+    bar.addEventListener('lostpointercapture', () => (grab = null));
+
+    window.addEventListener('resize', () => {
+      if (!popup.matches(':popover-open')) return;
+      const box = popup.getBoundingClientRect();
+      move(box.left, box.top);
+    });
+    popup.addEventListener('toggle', (event) => {
+      if ((event as ToggleEvent).newState === 'open') {
+        // Ένα παράθυρο κάθε φορά.
+        document.querySelectorAll<HTMLElement>('.vp-window:popover-open').forEach((other) => {
+          if (other !== popup) other.hidePopover();
+        });
+        place();
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  });
+</script>
+
+<style>
+  .vp-open {
+    margin-inline-start: 0.4rem;
+    padding: 0.05rem 0.6rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sl-color-accent);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .vp-open:hover {
+    background: var(--sl-color-accent);
+    color: #fffaf5;
+  }
+  .vp-window {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    width: min(24rem, calc(100vw - 1rem));
+    overflow: hidden;
+    border: 1px solid var(--gn-line);
+    border-radius: 0.9rem;
+    background: var(--gn-cream);
+    color: var(--gn-ink);
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
+  }
+  .vp-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+  }
+  .vp-close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+  }
+  video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+</style>
