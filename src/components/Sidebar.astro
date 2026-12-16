@@ -105,7 +105,7 @@ const navLabel = isEn ? 'Section pages' : 'Σελίδες της ενότητα�
         {g.items.length > 0 && (
           <ul class:list={['gn-side-list', { nested: Boolean(g.head) }]}>
             {g.items.map((i) => (
-              <li>
+              <li class={i.slug.split('/').length > 2 ? 'gn-sub' : undefined}>
                 <a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.title}</a>
                 {i.current && toc && toc.items.length > 0 && (
                   <ul class="gn-toc">
@@ -193,6 +193,9 @@ const navLabel = isEn ? 'Section pages' : 'Σελίδες της ενότητα�
     background: rgb(196 92 38 / 0.12);
     color: var(--gn-copper);
     font-weight: 600;
+  }
+  .gn-side li.gn-sub {
+    margin-inline-start: 1rem;
   }
   .gn-side-head {
     font-family: var(--gn-font-serif);
