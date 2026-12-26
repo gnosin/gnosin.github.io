@@ -1,0 +1,109 @@
+---
+// Τα μαθήματα μιας ενότητας με τη σειρά που διαβάζονται, από το src/data/curriculum.ts.
+// Χρήση: <CourseList section="mathematics" />
+import { curriculum, findCourse, type Course } from '../data/curriculum';
+import { getPages, langOf } from '../data/pages';
+
+interface Props {
+  section: string;
+}
+const { section } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const pages = await getPages(lang);
+const text =
+  lang === 'el'
+    ? { planned: 'ετοιμάζεται', needs: 'Χρειάζεται πρώτα:', count: (n: number, all: number) => `${n} από ${all} κεφάλαια` }
+    : { planned: 'in preparation', needs: 'Needs first:', count: (n: number, all: number) => `${n} of ${all} chapters` };
+
+const view = (course: Course) => {
+  const path = `${section}/${course.slug}`;
+  const page = pages.get(path);
+  const ready = course.chapters?.filter((c) => pages.has(`${path}/${c.slug}`)).length ?? 0;
+  return {
+    href: page?.href,
+    // Όταν υπάρχει σελίδα, ο τίτλος και η περιγραφή της υπερισχύουν.
+    title: page?.title ?? course.title[lang],
+    summary: page?.description || course.summary[lang],
+    status: !page || (course.chapters && !ready) ? text.planned : course.chapters && text.count(ready, course.chapters.length),
+    needs: course.needs?.map((need) => pages.get(need)?.title ?? findCourse(need).title[lang]).join(', '),
+  };
+};
+---
+
+<div class="gn-courses not-content">
+  {curriculum[section].map((stage) => (
+    <section>
+      {stage.title && <h2>{stage.title[lang]}</h2>}
+      <ul>
+        {stage.courses.map(view).map((c) => (
+          <li class:list={{ planned: !c.href }}>
+            <span class="title">{c.href ? <a href={c.href}>{c.title}</a> : c.title}</span>
+            {c.status && <span class="status">{c.status}</span>}
+            <span class="summary">{c.summary}</span>
+            {c.needs && <span class="needs">{text.needs} {c.needs}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .gn-courses {
+    margin-block: 2rem;
+  }
+  section + section {
+    margin-block-start: 2.25rem;
+  }
+  h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--sl-color-white);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--gn-line);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    align-items: baseline;
+    padding-block: 0.8rem;
+    border-block-end: 1px solid var(--gn-line);
+  }
+  .title {
+    font-family: var(--gn-font-serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .title a {
+    color: var(--gn-copper);
+    text-underline-offset: 0.15em;
+  }
+  .planned .title {
+    font-weight: 500;
+    color: var(--gn-ink-soft);
+  }
+  .status {
+    font-size: 0.875rem;
+    color: var(--gn-muted);
+  }
+  .summary,
+  .needs {
+    grid-column: 1 / -1;
+    max-width: 38rem;
+    line-height: 1.5;
+  }
+  .summary {
+    color: var(--gn-ink-soft);
+  }
+  .needs {
+    font-size: 0.875rem;
+    color: var(--gn-muted);
+  }
+</style>

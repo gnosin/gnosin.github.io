@@ -1,0 +1,78 @@
+---
+// Τα περιεχόμενα της σελίδας που διαβάζεις, μέσα στο sidebar.
+// Το πρώτο στοιχείο είναι πάντα η «Επισκόπηση»· μόνο του δεν βοηθά κανέναν, οπότε δεν εμφανίζεται.
+interface Heading {
+  slug: string;
+  text: string;
+  children: Heading[];
+}
+const toc = (Astro.locals as any).gnToc as { items: Heading[] } | undefined;
+---
+
+{toc && toc.items.length > 1 && (
+  <ul class="gn-toc">
+    {toc.items.map((h) => (
+      <li>
+        <a href={`#${h.slug}`}>{h.text}</a>
+        {h.children.length > 0 && (
+          <ul>{h.children.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ul>
+        )}
+      </li>
+    ))}
+  </ul>
+)}
+
+<script>
+  // Επισημαίνει στα περιεχόμενα την ενότητα της σελίδας που διαβάζεις.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gn-toc a'));
+  const pairs = links
+    .map((a) => ({ a, h: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
+    .filter((p): p is { a: HTMLAnchorElement; h: HTMLElement } => Boolean(p.h));
+  if (pairs.length) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let active = pairs[0];
+      for (const p of pairs) if (p.h.getBoundingClientRect().top < 140) active = p;
+      pairs.forEach((p) => (p.a.toggleAttribute('data-active', p === active)));
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  .gn-toc,
+  .gn-toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gn-toc {
+    margin: 0.15rem 0 0.4rem 0.6rem;
+    padding-inline-start: 0.6rem;
+    border-inline-start: 1px solid var(--gn-copper);
+  }
+  .gn-toc ul {
+    margin-inline-start: 0.7rem;
+  }
+  .gn-toc a {
+    display: block;
+    padding: 0.18rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    color: var(--gn-muted);
+    text-decoration: none;
+  }
+  .gn-toc ul a {
+    font-size: 0.8rem;
+  }
+  .gn-toc a:hover {
+    color: var(--gn-copper);
+  }
+  .gn-toc a[data-active] {
+    color: var(--gn-copper);
+    font-weight: 600;
+  }
+</style>

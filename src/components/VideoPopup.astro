@@ -1,6 +1,8 @@
 ---
 // Κουμπί δίπλα στο κείμενο που ανοίγει βίντεο σε πλωτό παράθυρο δίπλα του.
 // Μένει στην οθόνη στο scroll και σέρνεται από τη μπάρα του τίτλου.
+import { langOf } from '../data/pages';
+
 interface Props {
   id: string;
   title: string;
@@ -9,14 +11,16 @@ interface Props {
 }
 const { id, title, src, poster } = Astro.props;
 const popupId = `vp-${id}`;
+const text =
+  langOf(Astro.url.pathname) === 'el' ? { open: 'βίντεο', close: 'Κλείσιμο' } : { open: 'video', close: 'Close' };
 ---
 
 <span class="vp not-content">
-  <button type="button" class="vp-open" popovertarget={popupId}>▶ βίντεο</button>
+  <button type="button" class="vp-open" popovertarget={popupId}>▶ {text.open}</button>
   <span class="vp-window" id={popupId} popover="manual" role="dialog" aria-label={title}>
     <span class="vp-bar">
       <span class="vp-title">{title}</span>
-      <button type="button" class="vp-close" popovertarget={popupId} popovertargetaction="hide" aria-label="Κλείσιμο">✕</button>
+      <button type="button" class="vp-close" popovertarget={popupId} popovertargetaction="hide" aria-label={text.close}>✕</button>
     </span>
     <video src={src} poster={poster} muted loop playsinline controls preload="none"></video>
   </span>

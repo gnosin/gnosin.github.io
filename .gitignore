@@ -30,3 +30,7 @@ Thumbs.db
 *.local
 .cache/
 coverage/
+
+# προσωπικές ρυθμίσεις του Claude Code (οι κοινές, στον φάκελο .claude, ανεβαίνουν)
+.claude/settings.local.json
+CLAUDE.local.md

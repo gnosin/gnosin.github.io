@@ -1,0 +1,170 @@
+---
+// Ερώτηση πολλαπλής επιλογής με άμεση απάντηση. Γράφεται σαν απλή λίστα Markdown:
+//
+//   <Question>
+//   Πόσο κάνει $2 + 2$;
+//
+//   - [ ] $3$
+//     - Τόσο κάνει $2 + 1$.
+//   - [x] $4$
+//
+//   Εξήγηση που εμφανίζεται μετά τη σωστή απάντηση.
+//   </Question>
+//
+// Το [x] είναι η σωστή (ακριβώς μία). Η εσωτερική γραμμή εξηγεί γιατί μια λάθος επιλογή είναι λάθος.
+import { langOf } from '../data/pages';
+
+const text =
+  langOf(Astro.url.pathname) === 'el'
+    ? { right: 'Σωστά.', wrong: 'Όχι ακριβώς.', again: 'Δοκίμασε ξανά.' }
+    : { right: 'Correct.', wrong: 'Not quite.', again: 'Try again.' };
+
+const html = await Astro.slots.render('default');
+const fail = (why: string) => {
+  throw new Error(`<Question> στη σελίδα ${Astro.url.pathname}: ${why}`);
+};
+
+/** Από τη θέση ενός ανοίγματος `<tag` βρίσκει πού κλείνει, μετρώντας και τα εσωτερικά. */
+const endOf = (source: string, tag: string, start: number) => {
+  const tags = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g');
+  tags.lastIndex = start;
+  for (let depth = 0, m; (m = tags.exec(source)); ) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return tags.lastIndex;
+  }
+  return fail(`δεν κλείνει το <${tag}>`);
+};
+const inner = (element: string) => element.slice(element.indexOf('>') + 1, element.lastIndexOf('<'));
+
+const box = html.indexOf('type="checkbox"');
+if (box < 0) fail('δεν έχει επιλογές. Γράψε τες ως «- [ ]» και τη σωστή ως «- [x]».');
+const listStart = html.lastIndexOf('<ul', box);
+const listEnd = endOf(html, 'ul', listStart);
+const list = inner(html.slice(listStart, listEnd));
+
+const options: { html: string; why?: string; right: boolean }[] = [];
+for (let at = list.indexOf('<li'); at >= 0; at = list.indexOf('<li', at)) {
+  const end = endOf(list, 'li', at);
+  const item = inner(list.slice(at, end));
+  const input = /<input\b[^>]*type="checkbox"[^>]*>/.exec(item)?.[0] ?? fail('κάθε επιλογή θέλει [ ] ή [x]');
+  const nested = item.indexOf('<ul');
+  const label = (nested < 0 ? item : item.slice(0, nested)).replace(input, '').replace(/<\/?p>/g, '');
+  const why = nested < 0 ? undefined : inner(inner(item.slice(nested, endOf(item, 'ul', nested))).trim());
+  options.push({ html: label.trim(), why, right: /\bchecked\b/.test(input) });
+  at = end;
+}
+if (options.filter((o) => o.right).length !== 1) fail('πρέπει να έχει ακριβώς μία σωστή επιλογή [x].');
+const question = html.slice(0, listStart);
+const explanation = html.slice(listEnd).trim();
+---
+
+<div class="gn-question">
+  <Fragment set:html={question} />
+  <ul class="options not-content">
+    {options.map((o) => (
+      <li>
+        <button type="button" data-right={o.right ? '' : undefined}>
+          <span class="mark" aria-hidden="true"></span>
+          <span set:html={o.html} />
+        </button>
+        <div class="reply" role="status">
+          <template><strong>{o.right ? text.right : text.wrong}</strong> <Fragment set:html={o.why ?? (o.right ? '' : text.again)} /></template>
+        </div>
+      </li>
+    ))}
+  </ul>
+  {explanation && <div class="after" hidden set:html={explanation} />}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.gn-question').forEach((question) => {
+    const buttons = Array.from(question.querySelectorAll<HTMLButtonElement>('.options button'));
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const right = button.hasAttribute('data-right');
+        // Η απάντηση μπαίνει τώρα στη σελίδα, ώστε να την πει αμέσως και ο αναγνώστης οθόνης.
+        const reply = button.nextElementSibling!;
+        const template = reply.querySelector('template');
+        if (template) reply.replaceChildren(template.content);
+        button.classList.add(right ? 'is-right' : 'is-wrong');
+        button.disabled = true;
+        if (!right) return;
+        buttons.forEach((b) => (b.disabled = true));
+        const after = question.querySelector<HTMLElement>('.after');
+        if (after) after.hidden = false;
+      }));
+  });
+</script>
+
+<style>
+  .gn-question {
+    margin-block: 1.75rem;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 3px solid var(--gn-copper);
+  }
+  .options {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  button {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--gn-line);
+    border-radius: 0.6rem;
+    background: var(--gn-cream);
+    color: var(--gn-ink);
+    font: inherit;
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--gn-copper);
+  }
+  button:disabled {
+    cursor: default;
+  }
+  /* Το σύμβολο λέει το αποτέλεσμα· δεν βασιζόμαστε μόνο στο χρώμα. */
+  .mark {
+    flex: none;
+    width: 1.1em;
+    text-align: center;
+    font-weight: 700;
+  }
+  .mark::before {
+    content: '○';
+    color: var(--gn-muted);
+  }
+  .is-right {
+    border-color: var(--gn-ink);
+    font-weight: 600;
+  }
+  .is-right .mark::before {
+    content: '✓';
+    color: var(--gn-ink);
+  }
+  .is-wrong {
+    background: transparent;
+    color: var(--gn-muted);
+  }
+  .is-wrong .mark::before {
+    content: '✕';
+  }
+  .reply {
+    padding-inline-start: 2.6rem;
+    line-height: 1.55;
+  }
+  .reply:not(:has(template)) {
+    padding-block: 0.4rem 0.25rem;
+  }
+  .after > :global(:first-child) {
+    margin-block-start: 0;
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+// Βίντεο από το YouTube που φορτώνει μόνο όταν το ζητήσεις. Πριν το πάτημα δεν φεύγει τίποτα προς τη Google.
+//
+//   <Video youtube="9vKqVkMQHKk" title="The paradox of the derivative" by="3Blue1Brown" minutes={17} />
+import { langOf } from '../data/pages';
+
+interface Props {
+  /** Ο κωδικός μετά το `v=` στη διεύθυνση του βίντεο. */
+  youtube: string;
+  title: string;
+  by: string;
+  minutes: number;
+  /** Γλώσσα του βίντεο, όταν δεν είναι τα αγγλικά. */
+  language?: 'el';
+}
+const { youtube, title, by, minutes, language } = Astro.props;
+const greekPage = langOf(Astro.url.pathname) === 'el';
+const about = greekPage
+  ? [by, `${minutes} λεπτά`, language === 'el' ? 'στα ελληνικά' : 'στα αγγλικά'].join(', ')
+  : [by, `${minutes} minutes`, language === 'el' ? 'in Greek' : 'in English'].join(', ');
+const play = greekPage ? 'Παίξε το βίντεο από το YouTube' : 'Play the video from YouTube';
+---
+
+<div class="gn-video not-content" data-youtube={youtube} data-title={title}>
+  <button type="button" aria-label={`${play}: ${title}`}>
+    <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="31" /><path d="M26 20v24l20-12z" />
+    </svg>
+    <span class="title" lang={language ?? 'en'}>{title}</span>
+    <span class="about">{about}</span>
+    <span class="play">{play}</span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.gn-video').forEach((box) => {
+    box.querySelector('button')!.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.youtube}?autoplay=1&rel=0`;
+      frame.title = box.dataset.title!;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      // Το YouTube αρνείται να παίξει αν δεν ξέρει σε ποιο site βρίσκεται.
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.replaceChildren(frame);
+      frame.focus();
+    });
+  });
+</script>
+
+<style>
+  .gn-video {
+    margin-block: 1.5rem;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: var(--gn-board);
+  }
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    height: 100%;
+    padding: 1rem;
+    border: 0;
+    background: none;
+    color: var(--gn-chalk);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--gn-copper);
+    outline-offset: -6px;
+    border-radius: 0.9rem;
+  }
+  circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  path {
+    fill: currentColor;
+  }
+  button:hover svg {
+    color: #fff;
+  }
+  .title {
+    margin-block-start: 0.5rem;
+    font-family: var(--gn-font-serif);
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .play {
+    font-size: 0.875rem;
+    opacity: 0.8;
+  }
+  .gn-video :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

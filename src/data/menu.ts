@@ -1,37 +1,38 @@
 // Δομή του μενού πάνω-πάνω. Οι σελίδες κάθε ενότητας προκύπτουν αυτόματα
 // από τα αρχεία στο src/content/docs, οπότε μια νέα σελίδα εμφανίζεται μόνη της.
+import type { Lang } from './pages';
+
 export interface MenuSection {
   id: string;
-  label: { el: string; en: string };
-  /** Φάκελοι (πρώτο τμήμα του slug) που ανήκουν στην ενότητα. */
-  dirs?: string[];
-  /** Μεμονωμένες σελίδες που ανήκουν στην ενότητα. */
+  label: Record<Lang, string>;
+  /** Φάκελος της ενότητας: η εισαγωγή της, τα μαθήματα και τα κεφάλαιά τους. */
+  dir?: string;
+  /** Ή, αντί για φάκελο, μεμονωμένες σελίδες. */
   pages?: string[];
   /** Σελίδα στην οποία οδηγεί ο κόμβος του animation στην αρχική. */
-  home?: string;
+  home: string;
 }
 
 export const menuSections: MenuSection[] = [
-  { id: 'vasika', label: { el: 'Βασικά', en: 'Basics' }, dirs: ['vasika'], home: 'vasika' },
-  { id: 'developers', label: { el: 'Για developers', en: 'For developers' }, dirs: ['developers'], home: 'developers' },
-  { id: 'gnosi', label: { el: 'Γνώση', en: 'Knowledge' }, dirs: ['gnosi'], home: 'gnosi' },
-  { id: 'nea', label: { el: 'Νέα', en: 'News' }, dirs: ['nea'], home: 'nea' },
+  { id: 'basics', label: { en: 'Computer basics', el: 'Χρήση υπολογιστή' }, dir: 'basics', home: 'basics' },
+  { id: 'mathematics', label: { en: 'Mathematics', el: 'Μαθηματικά' }, dir: 'mathematics', home: 'mathematics' },
   {
-    id: 'ai',
-    label: { el: 'AI', en: 'AI' },
-    dirs: ['themelia', 'praktiki', 'ergaleia', 'ereunites', 'ekpaideusi', 'enimerosi'],
-    home: 'themelia',
+    id: 'computer-science',
+    label: { en: 'Computer science', el: 'Πληροφορική' },
+    dir: 'computer-science',
+    home: 'computer-science',
   },
+  { id: 'ai', label: { en: 'AI', el: 'AI' }, dir: 'ai', home: 'ai' },
   {
-    id: 'geniko',
-    label: { el: 'Γενικά', en: 'General' },
-    pages: ['glossario', 'piges', 'sxetika', 'symvolh'],
-    home: 'glossario',
+    id: 'general',
+    label: { en: 'General', el: 'Γενικά' },
+    pages: ['glossary', 'sources', 'about', 'contributing'],
+    home: 'glossary',
   },
 ];
 
 /** Βρίσκει την ενότητα του μενού στην οποία ανήκει μια σελίδα (slug χωρίς γλώσσα). */
 export function findSection(slug: string): MenuSection | undefined {
   const first = slug.split('/')[0];
-  return menuSections.find((s) => s.dirs?.includes(first) || s.pages?.includes(slug));
+  return menuSections.find((s) => s.dir === first || s.pages?.includes(slug));
 }

@@ -1,0 +1,385 @@
+---
+title: The derivative
+description: From average speed to the speed at one instant. What the derivative means, how it looks on a graph and how to find it.
+sidebar:
+  order: 5
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import DerivativeExplorer from '@components/DerivativeExplorer.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+import Video from '@components/Video.astro';
+
+After this chapter you will be able to:
+
+- explain what speed at a single instant means,
+- find a derivative from its definition,
+- see on a graph where a function has no derivative,
+- say where computers and AI use derivatives.
+
+You need the slope of a line: through the points $(x_1,y_1)$ and $(x_2,y_2)$ it is $\frac{y_2-y_1}{x_2-x_1}$. It also helps to have met limits. If you haven't, the short reminder before the definition is enough.
+
+## The problem
+
+A ball starts rolling down a slope. After $t$ seconds it has travelled $s(t)=t^2$ metres. How fast is it moving exactly at $t=1$?
+
+Speed is distance divided by time. At a single instant, though, the ball covers no distance and no time passes, so the division gives $\frac{0}{0}$. We need another way.
+
+Let's measure over a short time instead, from $t=1$ to $t=1+h$. In that time the ball covers $s(1+h)-s(1)$ metres.
+
+| Time $h$ (s) | Distance (m) | Average speed (m/s) |
+|---|---|---|
+| 1 | 3 | 3 |
+| 0.5 | 1.25 | 2.5 |
+| 0.1 | 0.21 | 2.1 |
+| 0.01 | 0.0201 | 2.01 |
+| 0.001 | 0.002001 | 2.001 |
+
+Before you read on, guess: which number are the average speeds approaching?
+
+A little algebra shows why. For every $h\neq 0$,
+
+$$
+\begin{aligned}
+\frac{s(1+h)-s(1)}{h}&=\frac{(1+h)^2-1}{h}\\[2ex]
+&=\frac{2h+h^2}{h}=2+h.
+\end{aligned}
+$$
+
+The closer $h$ is to $0$, the closer the average speed is to $2$. So we say that at $t=1$ the ball is moving at exactly $2$ metres per second.
+
+## The picture
+
+On the graph, the average speed is the slope of the line through two points of the curve. That line is called a **secant**.
+
+Guess first, then try it: what will the copper line do as $h$ gets smaller? You can also drag the two points.
+
+<DerivativeExplorer />
+
+As $h$ shrinks, the secant turns and settles on one line. That line is the **tangent**, and its slope is what we were looking for.
+
+Now try these three:
+
+1. Choose $x^2$ and show the tangent. What is its slope at $a=-1$? And at $a=0$?
+2. Choose $x^3-3x$. For which values of $a$ is the tangent horizontal?
+3. Choose $|x|$ with $a=0$. Make $h$ small, first from the positive side and then from the negative side. What do you notice?
+
+<details>
+<summary>Answers</summary>
+
+1. The slope is $-2$ at $a=-1$ and $0$ at $a=0$. Where the curve goes down, the slope is negative.
+2. For $a=1$ and $a=-1$. These are the bottom of the valley and the top of the hill.
+3. The slope stays $1$ when $h>0$ and $-1$ when $h<0$. The two sides never agree, so there is no tangent at $0$.
+
+</details>
+
+## The definition
+
+A reminder about limits: we write $\lim_{h\to 0}g(h)=L$ when $g(h)$ gets as close to $L$ as we like, as long as $h$ is close enough to $0$ but not equal to $0$.
+
+:::note[Definition]
+Let $f$ be a function defined on an open interval that contains $a$. If the limit
+
+$$
+f'(a)=\lim_{h\to 0}\frac{f(a+h)-f(a)}{h}
+$$
+
+exists and is a real number, we say that $f$ is **differentiable** at $a$. The number $f'(a)$ is the **derivative** of $f$ at $a$.
+:::
+
+The fraction is called the **difference quotient**. The step $h$ can be positive or negative, and the limit must be the same from both sides.
+
+If we write $x=a+h$, the same limit takes the form
+
+$$
+f'(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}.
+$$
+
+You can read the number $f'(a)$ in two ways:
+
+- **As a slope.** It is the slope of the tangent to the graph at $a$.
+- **As a rate of change.** It says how fast $f$ is changing at $a$. If $f$ is distance and $x$ is time, it is speed.
+
+The tangent passes through the point $(a,f(a))$ with slope $f'(a)$, so its equation is
+
+$$
+y=f(a)+f'(a)\,(x-a).
+$$
+
+When $f$ is differentiable at every point of an interval, every point has its own slope, so $f'$ is a new function. You will also see it written as $\frac{df}{dx}$.
+
+## A worked example
+
+Let's find the derivative of $f(x)=x^2$ at any point $a$.
+
+**1. Write the difference quotient.**
+
+$$
+\frac{f(a+h)-f(a)}{h}=\frac{(a+h)^2-a^2}{h}
+$$
+
+**2. Simplify until the $h$ in the denominator goes away.** We may divide by $h$, because $h\neq 0$.
+
+$$
+\frac{a^2+2ah+h^2-a^2}{h}=\frac{2ah+h^2}{h}=2a+h
+$$
+
+**3. Take the limit.**
+
+$$
+f'(a)=\lim_{h\to 0}(2a+h)=2a
+$$
+
+So the derivative of $x^2$ is $2x$. At $a=1$ it gives $2$, the speed we found for the ball.
+
+## Your turn
+
+### With hints
+
+Find the derivative of $f(x)=x^3$ at $a$. Work on paper and open a hint only if you get stuck.
+
+<details>
+<summary>Hint 1: the difference quotient</summary>
+
+$$
+\frac{f(a+h)-f(a)}{h}=\frac{(a+h)^3-a^3}{h}
+$$
+
+</details>
+
+<details>
+<summary>Hint 2: expand and simplify</summary>
+
+Since $(a+h)^3=a^3+3a^2h+3ah^2+h^3$, the quotient becomes
+
+$$
+\frac{3a^2h+3ah^2+h^3}{h}=3a^2+3ah+h^2.
+$$
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+As $h\to 0$, the terms $3ah$ and $h^2$ tend to $0$. So $f'(a)=3a^2$.
+
+</details>
+
+### On your own
+
+Find the derivative of $f(x)=\frac{1}{x}$ at a point $a\neq 0$.
+
+<details>
+<summary>Solution</summary>
+
+We take $h$ small enough for $a+h$ not to be $0$. Then
+
+$$
+\begin{aligned}
+\frac{1}{h}\left(\frac{1}{a+h}-\frac{1}{a}\right)&=\frac{1}{h}\cdot\frac{a-(a+h)}{a(a+h)}\\[2ex]
+&=\frac{1}{h}\cdot\frac{-h}{a(a+h)}\\[2ex]
+&=-\frac{1}{a(a+h)}.
+\end{aligned}
+$$
+
+As $h\to 0$, the denominator tends to $a^2$. So
+
+$$
+f'(a)=-\frac{1}{a^2}.
+$$
+
+The result is always negative, which fits the graph: $\frac{1}{x}$ goes down on each side of $0$.
+
+</details>
+
+## When there is no derivative
+
+The limit in the definition does not always exist. Here are two ways in which it can fail.
+
+**A corner.** For $f(x)=|x|$ at $0$, the difference quotient is $\frac{|h|}{h}$. It equals $1$ when $h>0$ and $-1$ when $h<0$, so there is no single limit.
+
+<Plot
+  x={[-2, 2]}
+  y={[-0.5, 2]}
+  equal
+  yTicks={[1, 2]}
+  alt="Graph of y = |x|. Two straight lines with slopes −1 and 1 meet at a corner at 0."
+  curves={[{ f: Math.abs, label: 'y=|x|', at: 1.35, place: 'se' }]}
+  points={[{ at: [0, 0], color: 'copper' }]}
+/>
+
+**A vertical tangent.** Take $f(x)=\sqrt[3]{x}$, which is defined for negative numbers too: $\sqrt[3]{-8}=-2$, because $(-2)^3=-8$. At $0$ the difference quotient is
+
+$$
+\frac{\sqrt[3]{h}}{h}=\frac{1}{\sqrt[3]{h^2}},
+$$
+
+which grows without bound as $h\to 0$. The limit is not a real number.
+
+<Plot
+  x={[-2, 2]}
+  y={[-1.5, 1.5]}
+  height={280}
+  yTicks={[-1, 1]}
+  alt="Graph of the cube root of x. At 0 the curve is vertical for an instant."
+  curves={[{ f: Math.cbrt, label: 'y=\\sqrt[3]{x}', at: 1.3, place: 'se' }]}
+  lines={[{ from: [0, -1.4], to: [0, 1.4], color: 'blue', dashed: true }]}
+  points={[{ at: [0, 0], color: 'copper' }]}
+>
+The dashed line is the tangent at $0$. It is vertical, so it has no slope.
+</Plot>
+
+Both functions are continuous at $0$, so being continuous is not enough to have a derivative. It does work the other way round:
+
+:::note[Theorem]
+If $f$ is differentiable at $a$, then $f$ is continuous at $a$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+We must show that $f(a+h)$ tends to $f(a)$ as $h\to 0$. For $h\neq 0$ we write
+
+$$
+f(a+h)-f(a)=\frac{f(a+h)-f(a)}{h}\cdot h.
+$$
+
+As $h\to 0$, the first factor tends to the real number $f'(a)$ and the second tends to $0$. So the product tends to $f'(a)\cdot 0=0$. This means that $f(a+h)$ tends to $f(a)$, so $f$ is continuous at $a$.
+
+</details>
+
+So a function that jumps at $a$ has no derivative there either.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Putting $h=0$ too early.** You get $\frac{0}{0}$. First simplify until the $h$ in the denominator goes away, and then take the limit.
+- **Writing $f(a+h)=a^2+h$ for $f(x)=x^2$.** The whole of $a+h$ is squared: $(a+h)^2=a^2+2ah+h^2$.
+- **Believing that every continuous function has a derivative.** The function $|x|$ is continuous at $0$ and has no derivative there.
+:::
+
+## Check yourself
+
+<Question>
+For the ball with $s(t)=t^2$, what is the average speed from $t=1$ to $t=1.1$?
+
+- [ ] $0.21$ m/s
+  - That is the distance in metres. Divide it by the time, $0.1$ s.
+- [ ] $2$ m/s
+  - That is the speed exactly at $t=1$. The average speed over a time interval is a little different.
+- [x] $2.1$ m/s
+
+The ball covers $1.1^2-1^2=0.21$ metres in $0.1$ seconds, and $\frac{0.21}{0.1}=2.1$.
+</Question>
+
+<Question>
+From earlier material: what is the slope of the line through $(1,3)$ and $(4,9)$?
+
+- [ ] $\frac{1}{2}$
+  - You divided the change in $x$ by the change in $y$. It is the other way round.
+- [x] $2$
+- [ ] $6$
+  - That is the change in $y$. Divide it by the change in $x$.
+
+$\frac{9-3}{4-1}=\frac{6}{3}=2$. The difference quotient is this same calculation for two points of a curve.
+</Question>
+
+<Question>
+What is the derivative of $f(x)=x^2+1$ at $a$?
+
+- [ ] $2a+1$
+  - The $1$ is in both $f(a+h)$ and $f(a)$, so it cancels when you subtract.
+- [x] $2a$
+- [ ] $a^2+1$
+  - That is the value $f(a)$, not the slope.
+
+Adding $1$ moves the whole graph up without changing any slope, so the derivative is the same as for $x^2$.
+</Question>
+
+<Question>
+At which point does $f(x)=|x-2|$ have no derivative?
+
+- [ ] At $0$
+  - Near $0$ the graph is a straight line with slope $-1$, so the derivative there is $-1$.
+- [ ] At $-2$
+  - The corner is where $x-2$ becomes $0$. For which $x$ does that happen?
+- [x] At $2$
+
+The graph is that of $|x|$ moved $2$ units to the right, so its corner is at $2$.
+</Question>
+
+<Question>
+True or false: if $f$ is continuous at $a$, then it is differentiable at $a$.
+
+- [ ] True
+  - Think of $|x|$ at $0$.
+- [x] False
+
+The theorem goes the other way: differentiable means continuous. The function $|x|$ is continuous at $0$ without having a derivative there.
+</Question>
+
+## Where it is used
+
+### Training an AI model
+
+To train a model is to look for the values that make its error as small as possible. The derivative says which way is down. **Gradient descent** takes many small steps against the slope:
+
+$$
+x_{n+1}=x_n-\eta\,f'(x_n)
+$$
+
+Here $\eta$ is a small positive number that sets the size of the step. For $f(x)=x^2$ with $\eta=0.1$ and starting point $x_0=4$, we get $4\to 3.2\to 2.56\to 2.048\to\cdots$ and move towards the minimum at $0$.
+
+<Plot
+  x={[-1.2, 4.8]}
+  y={[-1.6, 18]}
+  height={300}
+  yTicks={[5, 10, 15]}
+  alt="Graph of y = x² with points that move down the curve from x = 4 towards the minimum at 0."
+  curves={[{ f: (x) => x * x, label: 'y=x^2', at: 1.2, place: 'nw' }]}
+  points={[
+    { at: [4, 16], label: 'x_0', color: 'copper', place: 'e' },
+    { at: [3.2, 10.24], label: 'x_1', color: 'copper', place: 'e' },
+    { at: [2.56, 6.5536], label: 'x_2', color: 'copper', place: 'e' },
+    { at: [2.048, 4.194304], label: 'x_3', color: 'copper', place: 'e' },
+  ]}
+>
+The steps get smaller, because the slope gets smaller near the minimum.
+</Plot>
+
+A real model has millions of such values or more, and a derivative for each one of them.
+
+### Calculating with a computer
+
+A program cannot take a limit, but it can use a small $h$:
+
+```python
+def f(x):
+    return x**2
+
+def slope(f, a, h):
+    return (f(a + h) - f(a)) / h
+
+print(slope(f, 1, 0.001))  # about 2.001
+print(slope(f, 1, 1e-16))  # 0.0
+```
+
+The second result is wrong. The computer keeps only about 16 digits, so it rounds $1+10^{-16}$ to $1$ and the difference becomes $0$. In practice, a smaller $h$ is not always better.
+
+## Summary
+
+- The difference quotient is the average rate of change, that is, the slope of a secant.
+- The derivative is the limit of the difference quotient as $h\to 0$, that is, the slope of the tangent.
+- To find it from the definition: write the quotient, simplify the $h$ away, take the limit.
+- Differentiable means continuous. The converse is not true.
+
+You don't have to go back to the definition every time. The next chapter, on differentiation rules, shows how to find derivatives in one line.
+
+## Watch and read more
+
+<Video youtube="9vKqVkMQHKk" title="The paradox of the derivative" by="3Blue1Brown" minutes={17} />
+
+- [Defining the Derivative](https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative), from the free textbook *Calculus Volume 1* by OpenStax, with many more exercises.
+- [Single Variable Calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/), a full MIT course with lectures and solved problems.

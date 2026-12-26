@@ -14,6 +14,8 @@
   --gn-line: #d9ccb6;
   --gn-copper: #c45c26;
   --gn-copper-dim: #9a471c;
+  /* Δεύτερο χρώμα στα γραφήματα. Ξεχωρίζει από τον χαλκό και με αχρωματοψία. */
+  --gn-blue: #2b6f9e;
   --gn-board: #1e2a22;
   --gn-chalk: #e6e0d0;
 
@@ -61,6 +63,7 @@
   --gn-line: #3a352c;
   --gn-copper: #e07a45;
   --gn-copper-dim: #f0a070;
+  --gn-blue: #5aa7d6;
   --gn-shadow-paper: 0 0 0 1px rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.5);
 
   --sl-color-accent: #e07a45;
@@ -427,6 +430,10 @@ starlight-theme-select select {
 :root {
   --sl-sidebar-width: 16.5rem;
 }
+/* Το Starlight κρατά εδώ θέση για το δικό του κουμπί μενού· το δικό μας είναι μέσα στην κεφαλίδα. */
+:root[data-has-sidebar] .header {
+  padding-inline-end: var(--sl-nav-pad-x);
+}
 /* Η αρχική χρησιμοποιεί περισσότερο πλάτος ώστε το δίκτυο να φαίνεται χωρίς scroll */
 :root[data-has-hero] {
   --sl-content-width: 80rem;
@@ -442,4 +449,23 @@ starlight-theme-select select {
   --sl-color-blue-low: #3a2416;
   --sl-color-blue: #e07a45;
   --sl-color-blue-high: #f0a070;
+}
+
+/* ---------- Τύποι (KaTeX) ---------- */
+.katex {
+  /* Τα πεζά γράμματα των τύπων στο ίδιο ύψος με του κειμένου. */
+  font-size: 1.13em;
+}
+/* Σύντομος τύπος: μένει ολόκληρος σε μία γραμμή, μαζί με τη στίξη που τον ακολουθεί. */
+.gn-math.is-short {
+  white-space: nowrap;
+}
+.gn-math-block {
+  /* Σε κινητό ένας μακρύς τύπος κυλά μόνος του, χωρίς να πλαταίνει τη σελίδα. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+.gn-math-block .katex-display {
+  margin: 0;
 }

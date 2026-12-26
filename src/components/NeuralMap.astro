@@ -2,16 +2,16 @@
 // Ελαφρύ animation: ένα νευρωνικό δίκτυο που θυμίζει και εγκέφαλο.
 // Οι κύριες κατηγορίες του site είναι οι μεγάλοι κόμβοι· είναι κλικαμπλ.
 import { menuSections } from '../data/menu';
+import { hrefOf, type Lang } from '../data/pages';
 
 interface Props {
-  lang?: 'el' | 'en';
+  lang: Lang;
 }
-const { lang = 'el' } = Astro.props;
-const prefix = lang === 'en' ? '/en/' : '/';
+const { lang } = Astro.props;
 const nodes = menuSections.map((s) => ({
   id: s.id,
   label: s.label[lang],
-  href: `${prefix}${s.home ?? s.dirs?.[0] ?? ''}/`,
+  href: hrefOf(lang, s.home),
 }));
 const aria = lang === 'en' ? 'Animated neural network of the site categories' : 'Κινούμενο νευρωνικό δίκτυο με τις κατηγορίες του site';
 ---
@@ -45,12 +45,11 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
     };
 
     const catHome: Record<string, [number, number]> = {
-      vasika: [-0.62, 0.12],
-      developers: [-0.2, -0.5],
-      gnosi: [0.3, -0.42],
-      nea: [0.7, -0.02],
-      ai: [0.02, 0.02],
-      geniko: [0.32, 0.5],
+      basics: [-0.62, 0.3],
+      mathematics: [-0.2, -0.5],
+      'computer-science': [0.62, -0.16],
+      ai: [-0.04, 0.06],
+      general: [0.52, 0.5],
     };
 
     type N = { hx: number; hy: number; x: number; y: number; px: number; py: number; ax: number; ay: number; sp: number; r: number; glow: number; cat?: number };
@@ -244,11 +243,18 @@ const aria = lang === 'en' ? 'Animated neural network of the site categories' : 
 
         const label = cats[n.cat].label;
         const w = ctx.measureText(label).width;
-        const right = x < cx;
+        // Η πλευρά βγαίνει από τη θέση ηρεμίας, ώστε η ετικέτα να μην πηδά δεξιά-αριστερά όσο κινείται ο κόμβος.
+        const right = n.hx < 0;
         const lx = right ? x + r + 10 : x - r - 10 - w;
+        const tx = Math.max(4, Math.min(W - w - 4, lx));
         ctx.textAlign = 'left';
+        // Περίγραμμα στο χρώμα του χαρτιού, για να διαβάζεται η ετικέτα πάνω από γραμμές και κόμβους.
+        ctx.strokeStyle = colors.paper;
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(label, tx, y);
         ctx.fillStyle = on ? colors.copper : colors.ink;
-        ctx.fillText(label, Math.max(4, Math.min(W - w - 4, lx)), y);
+        ctx.fillText(label, tx, y);
       });
     };
 

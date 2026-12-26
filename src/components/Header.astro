@@ -1,61 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import Search from 'virtual:starlight/components/Search';
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
-import { menuSections } from '../data/menu';
+import { findSection, menuSections } from '../data/menu';
+import { childrenOf, getPages, langOf, slugOf } from '../data/pages';
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isEn = path === '/en' || path.startsWith('/en/');
-const lang = isEn ? 'en' : 'el';
-const prefix = isEn ? '/en/' : '/';
-
-const toSlug = (id: string) => id.replace(/\.mdx?$/, '').replace(/\/?index$/, '');
-
-const all = await getCollection('docs');
-const greek = all.filter((e) => !e.id.startsWith('en/') && e.id !== 'en');
-const enById = new Map(all.filter((e) => e.id.startsWith('en/')).map((e) => [toSlug(e.id).slice(3), e]));
+const lang = langOf(Astro.url.pathname);
+const slug = slugOf(Astro.url.pathname);
+const pages = await getPages(lang);
+const current = findSection(slug);
 
 const sections = menuSections.map((s) => {
-  const dirs = s.dirs ?? [];
-  const pages = s.pages ?? [];
-  const items = greek
-    .map((e) => ({ e, slug: toSlug(e.id) }))
-    .filter(({ slug }) => slug && (dirs.includes(slug.split('/')[0]) || pages.includes(slug)))
-    .sort((a, b) => {
-      const order = (slug: string) => {
-        const d = dirs.indexOf(slug.split('/')[0]);
-        if (d >= 0) return d;
-        return 100 + pages.indexOf(slug);
-      };
-      const diff = order(a.slug) - order(b.slug);
-      if (diff) return diff;
-      const aIdx = !a.slug.includes('/') ? 0 : 1;
-      const bIdx = !b.slug.includes('/') ? 0 : 1;
-      const ao = (a.e.data.sidebar?.order as number | undefined) ?? 999;
-      const bo = (b.e.data.sidebar?.order as number | undefined) ?? 999;
-      return aIdx - bIdx || ao - bo || a.slug.localeCompare(b.slug);
-    })
-    .map(({ e, slug }) => {
-      const t = (isEn && enById.get(slug)) || e;
-      return {
-        title: t.data.title as string,
-        description: (t.data.description as string | undefined) ?? '',
-        href: `${prefix}${slug}/`,
-      };
-    });
-  const isCurrent = items.some((i) => i.href.replace(/\/$/, '') === path);
+  // Το μενού δείχνει την εισαγωγή της ενότητας και τα μαθήματά της· τα κεφάλαια φαίνονται στο sidebar.
+  const slugs = s.dir ? [s.dir, ...childrenOf(pages, s.dir).map((p) => p.slug)] : (s.pages ?? []);
+  const items = slugs.map((p) => pages.get(p)).filter((p) => p !== undefined);
   const cols = items.length <= 2 ? Math.max(items.length, 1) : items.length <= 4 ? 2 : 3;
-  return { id: s.id, label: s.label[lang], items, isCurrent, cols };
+  return { id: s.id, label: s.label[lang], items, isCurrent: s === current, cols };
 }).filter((s) => s.items.length > 0);
 ---
 
 <div class="gn-header">
   <div class="gn-title sl-flex"><SiteTitle /></div>
 
-  <nav class="gn-nav" aria-label={isEn ? 'Main navigation' : 'Κύρια πλοήγηση'} id="gn-nav">
+  <nav class="gn-nav" aria-label={lang === 'el' ? 'Κύρια πλοήγηση' : 'Main navigation'} id="gn-nav">
     <ul class="gn-list">
       {sections.map((s) => (
         <li class:list={['gn-item', { 'is-current': s.isCurrent }]}>
@@ -67,7 +36,7 @@ const sections = menuSections.map((s) => {
             <ul class="gn-cards">
               {s.items.map((i) => (
                 <li>
-                  <a class="gn-mini" href={i.href} aria-current={i.href.replace(/\/$/, '') === path ? 'page' : undefined}>
+                  <a class="gn-mini" href={i.href} aria-current={i.slug === slug ? 'page' : undefined}>
                     <span class="gn-mini-title">{i.title}</span>
                     {i.description && <span class="gn-mini-desc">{i.description}</span>}
                   </a>
@@ -78,14 +47,15 @@ const sections = menuSections.map((s) => {
         </li>
       ))}
     </ul>
+    <div class="gn-menu-theme"><ThemeSelect /></div>
   </nav>
 
   <div class="gn-tools sl-flex print:hidden">
     <Search />
     <div class="gn-social sl-hidden md:sl-flex"><SocialIcons /></div>
-    <ThemeSelect />
+    <div class="gn-theme"><ThemeSelect /></div>
     <LanguageSelect />
-    <button type="button" class="gn-burger" id="gn-burger" aria-expanded="false" aria-controls="gn-nav" aria-label={isEn ? 'Menu' : 'Μενού'}>
+    <button type="button" class="gn-burger" id="gn-burger" aria-expanded="false" aria-controls="gn-nav" aria-label={lang === 'el' ? 'Μενού' : 'Menu'}>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -116,7 +86,7 @@ const sections = menuSections.map((s) => {
     // Κρατά το πάνελ μέσα στα όρια της οθόνης (δεν κόβεται ούτε αριστερά ούτε δεξιά).
     const place = (item: HTMLElement) => {
       const panel = item.querySelector<HTMLElement>('.gn-panel');
-      if (!panel || window.innerWidth < 800) return;
+      if (!panel || window.innerWidth < 1152) return;
       panel.style.setProperty('--shift', '0px');
       const r = panel.getBoundingClientRect();
       if (!r.width) return;
@@ -202,6 +172,7 @@ const sections = menuSections.map((s) => {
     font: inherit;
     font-size: 0.95rem;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     border-bottom: 2px solid transparent;
     transition: color 0.15s ease, border-color 0.15s ease;
@@ -244,7 +215,7 @@ const sections = menuSections.map((s) => {
   .gn-item.is-locked .gn-panel {
     display: block;
   }
-  @media (hover: hover) and (min-width: 50rem) {
+  @media (hover: hover) and (min-width: 72rem) {
     .gn-item:hover .gn-panel,
     .gn-item:focus-within .gn-panel {
       display: block;
@@ -314,6 +285,9 @@ const sections = menuSections.map((s) => {
     align-items: center;
     gap: 0.75rem;
   }
+  .gn-menu-theme {
+    display: none;
+  }
   .gn-burger {
     display: none;
     align-items: center;
@@ -327,8 +301,8 @@ const sections = menuSections.map((s) => {
     cursor: pointer;
   }
 
-  /* ---------- Κινητά ---------- */
-  @media (max-width: 49.99rem) {
+  /* ---------- Κινητά και μικρές οθόνες: κάτω από 72rem οι πέντε ενότητες δεν χωρούν σε μια σειρά ---------- */
+  @media (max-width: 71.99rem) {
     .gn-burger {
       display: inline-flex;
     }
@@ -347,6 +321,7 @@ const sections = menuSections.map((s) => {
     .gn-list {
       flex-direction: column;
       gap: 0;
+      height: auto;
     }
     .gn-item {
       flex-direction: column;
@@ -372,7 +347,18 @@ const sections = menuSections.map((s) => {
       box-shadow: none;
     }
     .gn-cards {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    }
+  }
+
+  /* Σε κινητό το θέμα πάει μέσα στο μενού, αλλιώς το κουμπί του μενού βγαίνει εκτός οθόνης. */
+  @media (max-width: 29.99rem) {
+    .gn-theme {
+      display: none;
+    }
+    .gn-menu-theme {
+      display: block;
+      padding: 1rem 0.25rem;
     }
   }
 </style>

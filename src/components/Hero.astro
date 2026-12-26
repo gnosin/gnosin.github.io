@@ -4,7 +4,7 @@ import NeuralMap from './NeuralMap.astro';
 const route = Astro.locals.starlightRoute;
 const { data } = route.entry;
 const { title = data.title, tagline = '', actions = [] } = data.hero || {};
-const lang = route.lang?.startsWith('en') ? 'en' : 'el';
+const lang = route.lang === 'el' ? 'el' : 'en';
 // Η ετυμολογία γράφεται στο frontmatter ως απλό κείμενο· οι κενές γραμμές χωρίζουν τις παραγράφους.
 const paragraphs = tagline.split(/\n\s*\n/).map((s: string) => s.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
 ---

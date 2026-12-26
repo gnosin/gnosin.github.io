@@ -1,0 +1,65 @@
+---
+// Τα κεφάλαια ενός μαθήματος με τη σειρά τους, από το src/data/curriculum.ts.
+// Χρήση: <ChapterList course="mathematics/calculus-1" />
+import { findCourse } from '../data/curriculum';
+import { getPages, langOf } from '../data/pages';
+
+interface Props {
+  course: string;
+}
+const { course } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const pages = await getPages(lang);
+const chapters = (findCourse(course).chapters ?? []).map((chapter) => ({
+  title: chapter.title[lang],
+  page: pages.get(`${course}/${chapter.slug}`),
+}));
+---
+
+<ol class="gn-chapters not-content">
+  {chapters.map(({ title, page }) => (
+    <li class:list={{ planned: !page }}>{page ? <a href={page.href}>{page.title}</a> : title}</li>
+  ))}
+</ol>
+{chapters.some(({ page }) => !page) && (
+  <p>{lang === 'el' ? 'Τα κεφάλαια χωρίς σύνδεσμο ετοιμάζονται.' : 'Chapters without a link are in preparation.'}</p>
+)}
+
+<style>
+  ol {
+    margin: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: chapter;
+  }
+  @media (min-width: 40rem) {
+    ol {
+      columns: 2;
+      column-gap: 2.5rem;
+    }
+  }
+  li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.4rem;
+    break-inside: avoid;
+    font-family: var(--gn-font-serif);
+    font-size: 1.2rem;
+    line-height: 1.3;
+    counter-increment: chapter;
+  }
+  li::before {
+    content: counter(chapter);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--gn-muted);
+  }
+  .planned {
+    color: var(--gn-muted);
+  }
+  a {
+    font-weight: 600;
+    color: var(--gn-copper);
+    text-underline-offset: 0.15em;
+  }
+</style>

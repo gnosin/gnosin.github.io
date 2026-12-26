@@ -1,28 +1,36 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
+import { redirects } from './src/data/redirects.mjs';
+import { mathPlugin } from './src/markdown/math.mjs';
 
 // https://gnosin.github.io/
 export default defineConfig({
   site: 'https://gnosin.github.io',
   // Η μπάρα εργαλείων του Astro εμφανίζεται μόνο στο `npm run dev`· δεν υπάρχει ποτέ στο site που ανεβαίνει.
   devToolbar: { enabled: false },
+  redirects,
+  markdown: {
+    processor: satteri({ features: { math: true }, mdastPlugins: [mathPlugin] }),
+  },
   integrations: [
     starlight({
-      title: { el: 'Γνῶσιν', en: 'Gnosin' },
+      title: { en: 'Gnosin', el: 'Γνῶσιν' },
       description:
-        'Ο απόλυτος οδηγός επιβίωσης στον ψηφιακό κόσμο — από τα βασικά μέχρι AI, open source και ανάπτυξη.',
+        'A free guide for people who learn on their own: computer basics, mathematics, computer science and AI.',
+      // Τα αγγλικά είναι στη ρίζα (/) και τα ελληνικά στο /el/.
       defaultLocale: 'root',
       locales: {
-        root: { label: 'Ελληνικά', lang: 'el' },
-        en: { label: 'English', lang: 'en' },
+        root: { label: 'English', lang: 'en' },
+        el: { label: 'Ελληνικά', lang: 'el' },
       },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/gnosin/gnosin.github.io' },
       ],
       editLink: { baseUrl: 'https://github.com/gnosin/gnosin.github.io/edit/main/' },
       lastUpdated: true,
-      customCss: ['./src/styles/custom.css'],
+      customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
       head: [
         {
           tag: 'link',
