@@ -1,0 +1,59 @@
+---
+title: Δείγματα διαδραστικών σχημάτων
+description: Πρόχειρη σελίδα με τρία σχήματα για κεφάλαια που δεν έχουν γραφτεί ακόμη. Δεν ανεβαίνει στο site.
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+
+Τρία σχήματα φτιαγμένα με το ίδιο εργαλείο που έχει τώρα και το σχήμα της παραγώγου. Θα μπουν στα κεφάλαιά τους όταν γραφτούν, και τότε αυτή η σελίδα θα σβηστεί.
+
+## Όρια
+
+Πόσο κοντά στο $a$ πρέπει να μείνει το $x$, ώστε η χάλκινη καμπύλη να μη βγαίνει από τη μπλε λωρίδα; Σύρε τα δύο χρωματιστά σημεία ή τα ρυθμιστικά.
+
+<Explore scene="epsilon-delta" alt="Διαδραστικό σχήμα: μια οριζόντια λωρίδα γύρω από το L, μια κατακόρυφη γύρω από το a, και η καμπύλη που περνά από μέσα τους">
+  <label for="shape">Συνάρτηση</label>
+  <label for="epsilon">Ανοχή $\varepsilon$</label>
+  <label for="delta">Απόσταση $\delta$</label>
+  <label for="halve">Το μισό $\varepsilon$</label>
+
+  <p class="copper">Η $f$ απομακρύνεται από το $L$ ως **<output name="farthest" />**</p>
+  <p class="blue">Το όριο που βάλαμε, $\varepsilon$ = **<output name="epsilon" />**</p>
+  <p data-when="works">Αυτό το $\delta$ κάνει: όποιο $x$ κι αν πάρεις σε απόσταση μικρότερη από $\delta$ από το $a$ (εκτός από το ίδιο το $a$), το $f(x)$ απέχει από το $L$ λιγότερο από $\varepsilon$. Μίκρυνε τώρα το $\varepsilon$ και ξαναβρές ένα $\delta$.</p>
+  <p data-when="fails">Αυτό το $\delta$ δεν κάνει: ένα μέρος της χάλκινης καμπύλης είναι έξω από τη μπλε λωρίδα. Δοκίμασε μικρότερο $\delta$.</p>
+</Explore>
+
+Στην τρίτη συνάρτηση δοκίμασε όσο μικρό $\delta$ θέλεις. Τι παρατηρείς;
+
+## Εμβαδόν κάτω από μια καμπύλη
+
+Βάλε περισσότερα ορθογώνια. Πού πηγαίνει το άθροισμά τους;
+
+<Explore scene="riemann-sum" alt="Διαδραστικό σχήμα: ορθογώνια που γεμίζουν το χωρίο κάτω από μια καμπύλη">
+  <label for="shape">Συνάρτηση</label>
+  <label for="rule">Ύψος από</label>
+  <label for="left">αριστερά</label>
+  <label for="middle">τη μέση</label>
+  <label for="right">δεξιά</label>
+  <label for="n">Πλήθος $n$</label>
+  <label for="double">Διπλάσια ορθογώνια</label>
+
+  <p class="copper">Άθροισμα των ορθογωνίων = **<output name="sum" />**</p>
+  <p class="ink">Εμβαδόν κάτω από την καμπύλη = **<output name="area" />**</p>
+  <p>Το άθροισμα διαφέρει από το εμβαδόν κατά <output name="error" />.</p>
+</Explore>
+
+## Σειρές Taylor
+
+Ανέβασε τον βαθμό $n$ και δες το πολυώνυμο να αγκαλιάζει την καμπύλη. Σύρε και το σημείο.
+
+<Explore scene="taylor" alt="Διαδραστικό σχήμα: μια καμπύλη και το πολυώνυμο Taylor που την πλησιάζει">
+  <label for="shape">Συνάρτηση</label>
+  <label for="n">Βαθμός $n$</label>
+  <label for="x">Σημείο $x$</label>
+
+  <p class="ink">$f(x)$ = **<output name="value" />**</p>
+  <p class="copper">$T_n(x)$ = <output name="polynomial" /> = **<output name="estimate" />**</p>
+  <p>Στο σημείο αυτό το πολυώνυμο κάνει λάθος κατά <output name="error" />.</p>
+</Explore>

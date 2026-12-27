@@ -1,0 +1,120 @@
+/* Η εμφάνιση των σχημάτων που σχεδιάζει το src/lib/picture.ts: Plot και Explore. */
+.gn-picture {
+  position: relative;
+  /* Το φόντο πίσω από το σχήμα. */
+  --back: var(--gn-paper);
+  --small: 13px;
+}
+.gn-picture > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Τα ίδια χρώματα έχουν και οι γραμμές στα λόγια ενός Explore. */
+:is(.gn-picture, .gn-explore) .ink {
+  --c: var(--gn-ink);
+}
+:is(.gn-picture, .gn-explore) .copper {
+  --c: var(--gn-copper);
+}
+:is(.gn-picture, .gn-explore) .blue {
+  --c: var(--gn-blue);
+}
+:is(.gn-picture, .gn-explore) .muted {
+  --c: var(--gn-muted);
+}
+
+/* ---------- Άξονες ---------- */
+.gn-picture .axes line {
+  stroke: var(--gn-muted);
+  opacity: 0.6;
+}
+/* Αριθμοί και γράμματα έχουν γύρω τους το χρώμα του φόντου, ώστε να διαβάζονται και πάνω σε γραμμή. */
+.gn-picture .axes text {
+  fill: var(--gn-muted);
+  font-size: var(--small);
+  paint-order: stroke;
+  stroke: var(--back);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.gn-picture .axes .name {
+  font-family: KaTeX_Math, serif;
+  font-size: calc(var(--small) + 2px);
+  font-style: italic;
+}
+.gn-picture .guide {
+  fill: none;
+  stroke: var(--gn-line);
+}
+
+/* ---------- Περιοχές, γραμμές, σημεία ---------- */
+.gn-picture .area {
+  fill: var(--c);
+  fill-opacity: 0.12;
+}
+.gn-picture .area.box {
+  fill-opacity: 0.16;
+  stroke: var(--c);
+  stroke-opacity: 0.55;
+}
+.gn-picture .curve {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gn-picture .dashed {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  stroke-linecap: butt;
+}
+.gn-picture .point {
+  fill: var(--c);
+  stroke: var(--back);
+  stroke-width: 2;
+}
+.gn-picture .point.open {
+  fill: var(--back);
+  stroke: var(--c);
+}
+
+/* ---------- Ετικέτες ---------- */
+/* Το σημείο (left, top) είναι αυτό που ονομάζουμε· το transform βάζει την ετικέτα δίπλα του. */
+.gn-picture .label {
+  position: absolute;
+  transform: translate(var(--dx, -50%), var(--dy, -50%));
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--gn-ink);
+  text-shadow: 0 0 2px var(--back), 0 0 2px var(--back), 0 0 3px var(--back), 0 0 3px var(--back);
+}
+.gn-picture .letter {
+  padding-inline: 2px;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--back) 85%, transparent);
+}
+.gn-picture .number {
+  font-size: 0.875rem;
+}
+.gn-picture .label:is(.n, .ne, .nw) {
+  --dy: calc(-100% - 6px);
+}
+.gn-picture .label:is(.s, .se, .sw) {
+  --dy: 6px;
+}
+.gn-picture .label:is(.ne, .se) {
+  --dx: 8px;
+}
+.gn-picture .label:is(.nw, .sw) {
+  --dx: calc(-100% - 8px);
+}
+.gn-picture .label.e {
+  --dx: 12px;
+}
+.gn-picture .label.w {
+  --dx: calc(-100% - 12px);
+}

@@ -10,6 +10,8 @@ export interface Chapter {
   title: Text;
   /** Τι καλύπτει το κεφάλαιο. Οδηγία για όποιον το γράφει· δεν φαίνεται στο site. */
   covers: string;
+  /** Τι κινεί ο αναγνώστης στο διαδραστικό του κεφαλαίου. Ιδέα για όποιον το γράφει· δεν φαίνεται στο site. */
+  interactive?: string;
 }
 
 export interface Course {
@@ -34,72 +36,96 @@ const calculus1: Chapter[] = [
     title: { en: 'Numbers and functions', el: 'Αριθμοί και συναρτήσεις' },
     covers:
       'Real numbers, intervals, absolute value; polynomials, rational functions, powers, exponentials, trigonometric functions; inverse functions, logarithm, inverse trigonometric functions. Do not use the supremum.',
+    interactive:
+      'Move and stretch a curve with sliders and watch its formula change. A second one fits the inverse functions: drag a point of a curve and see its mirror image across y = x.',
   },
   {
     slug: 'sequences',
     title: { en: 'Sequences', el: 'Ακολουθίες' },
     covers:
       'Limit of a sequence with the epsilon definition (find n0 from epsilon in simple cases); algebra of limits, squeeze theorem; bounded monotone sequences converge (no proof); the number e; recursive sequences.',
+    interactive:
+      'Choose epsilon and find the term from which all the rest stay inside the band. Include a sequence that never does, such as (-1)^n.',
   },
   {
     slug: 'limits',
     title: { en: 'Limits', el: 'Όρια' },
     covers:
       'Limit of a function with the epsilon-delta definition (find delta in simple cases); one-sided limits, limits at infinity; algebra of limits, squeeze theorem; sin(x)/x.',
+    interactive:
+      'Take an epsilon and look for a delta that keeps the curve inside the band. For |x|/x at 0 no delta works. The scene `epsilon-delta` is ready.',
   },
   {
     slug: 'continuity',
     title: { en: 'Continuity', el: 'Συνέχεια' },
     covers:
       'Continuity and kinds of discontinuity; bounded, extreme value and intermediate value theorems (no proofs), Bolzano; sign preservation; range and inverse of a strictly monotone continuous function.',
+    interactive:
+      'Trap a root: halve the interval again and again, and keep the half where the sign changes.',
   },
   {
     slug: 'derivative',
     title: { en: 'The derivative', el: 'Η παράγωγος' },
     covers:
       'Average and instantaneous rate of change, secant and tangent; definition as a limit; differentiable implies continuous (with proof), the converse fails; corner and vertical tangent.',
+    interactive:
+      'The secant turns into the tangent as h shrinks. Scene `secant`.',
   },
   {
     slug: 'differentiation-rules',
     title: { en: 'Differentiation rules', el: 'Κανόνες παραγώγισης' },
     covers:
       'Sum, product, quotient and chain rule; derivative of an inverse function; derivatives of the elementary functions; higher derivatives.',
+    interactive:
+      'Algebra step by step: pick the rule that fits at each step. There is no component for this yet. What can be drawn today is the product rule: a rectangle with sides u(x) and v(x) that grows by two strips and a tiny corner.',
   },
   {
     slug: 'mean-value-theorem',
     title: { en: 'The mean value theorem', el: 'Το θεώρημα μέσης τιμής' },
     covers:
       "Theorems of Fermat, Rolle, Lagrange and Cauchy; sign of the derivative and monotonicity; the two rules of l'Hôpital.",
+    interactive:
+      'Drag a line parallel to the chord until it touches the curve. The point where it touches is the c of the theorem.',
   },
   {
     slug: 'studying-functions',
     title: { en: 'Studying functions', el: 'Μελέτη συνάρτησης' },
     covers:
       'Local and global extrema, second derivative and convexity, inflection points, asymptotes; full study and sketch of a function; optimisation problems.',
+    interactive:
+      'Cut squares from the corners of a sheet of cardboard: drag the cut, watch the volume of the box and find the largest one.',
   },
   {
     slug: 'integral',
     title: { en: 'The integral', el: 'Το ολοκλήρωμα' },
     covers:
       'Riemann sums and the definite integral; continuous and monotone functions are integrable (no proofs); algebraic and order properties.',
+    interactive:
+      'Add rectangles until they come close to the area. The scene `riemann-sum` is ready.',
   },
   {
     slug: 'fundamental-theorem',
     title: { en: 'The fundamental theorem', el: 'Το θεμελιώδες θεώρημα' },
     covers:
       'Antiderivatives, the fundamental theorem of calculus; substitution, integration by parts, partial fractions; areas and volumes; simple improper integrals.',
+    interactive:
+      'Drag x: the area under the curve from a to x grows and draws its own graph, whose slope is the height of the curve.',
   },
   {
     slug: 'series',
     title: { en: 'Series', el: 'Σειρές' },
     covers:
       'Convergence and divergence; algebraic and order properties; series with non-negative terms; integral, condensation, absolute convergence, ratio, root and alternating series tests.',
+    interactive:
+      'Add the terms one at a time and guess which sums stay bounded: 1/n, 1/n^2, 1/2^n and an alternating series.',
   },
   {
     slug: 'taylor',
     title: { en: 'Power series and Taylor series', el: 'Δυναμοσειρές και σειρές Taylor' },
     covers:
-      'Power series and interval of convergence; Taylor polynomials and their error; Taylor series of exp, sin, cos, log(1+x) and arctan.',
+      'Power series and interval of convergence; Taylor polynomials and their error; Taylor series of exp, sin, cos, ln(1+x) and arctan.',
+    interactive:
+      'Raise the degree and watch the polynomial hug the curve. The scene `taylor` is ready.',
   },
 ];
 

@@ -19,6 +19,7 @@ if (!chapter) {
   console.log(`Chapter ${chapter.order} of ${siblings.length} in ${chapter.course.title.en}
 Title: ${chapter.title.en} | Greek title: ${chapter.title.el}
 Covers: ${chapter.covers}
+Interactive picture: ${chapter.interactive ?? 'your choice'}
 Earlier chapters: ${names(siblings.slice(0, chapter.order - 1))}
 Next chapter: ${names(siblings.slice(chapter.order, chapter.order + 1))}
 Courses needed first: ${chapter.course.needs?.join(', ') ?? 'none, only school algebra'}

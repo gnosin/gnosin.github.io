@@ -6,7 +6,7 @@ sidebar:
 reviewed: 2026-12-27
 ---
 
-import DerivativeExplorer from '@components/DerivativeExplorer.astro';
+import Explore from '@components/Explore.astro';
 import Plot from '@components/Plot.astro';
 import Question from '@components/Question.astro';
 import Video from '@components/Video.astro';
@@ -55,7 +55,18 @@ $$
 
 Μάντεψε πρώτα και μετά δοκίμασε: τι θα κάνει η χάλκινη ευθεία όσο το $h$ μικραίνει; Μπορείς και να σύρεις τα δύο σημεία.
 
-<DerivativeExplorer />
+<Explore scene="secant" alt="Διαδραστικό σχήμα: η τέμνουσα που περνά από δύο σημεία μιας καμπύλης">
+  <label for="shape">Συνάρτηση</label>
+  <label for="a">Σημείο $a$</label>
+  <label for="h">Βήμα $h$</label>
+  <label for="shrink">Κάνε το $h$ 10 φορές μικρότερο</label>
+  <label for="tangent">Δείξε την εφαπτομένη</label>
+
+  <p class="copper">Κλίση της τέμνουσας $\dfrac{f(a+h)-f(a)}{h}$ = <output name="quotient" /> = **<output name="slope" />**</p>
+  <p class="blue" data-when="tangent">Κλίση της εφαπτομένης **<output name="derivative" />**</p>
+  <p data-when="zero">Με $h=0$ τα δύο σημεία γίνονται ένα και το κλάσμα γίνεται $\frac{0}{0}$, που δεν έχει τιμή. Γι’ αυτό πλησιάζουμε το $0$ χωρίς να το φτάνουμε.</p>
+  <p data-when="corner">Στο $0$ η κλίση είναι $1$ από δεξιά και $-1$ από αριστερά. Δεν υπάρχει εφαπτομένη.</p>
+</Explore>
 
 Όσο το $h$ μικραίνει, η τέμνουσα στρέφεται και καταλήγει σε μία ευθεία. Αυτή είναι η **εφαπτομένη**, και η κλίση της είναι αυτό που ψάχναμε.
 

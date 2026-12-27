@@ -1,29 +1,30 @@
-// Γεωμετρία για γραφικές παραστάσεις. Τη χρησιμοποιούν το Plot.astro (στο build)
-// και τα διαδραστικά σχήματα (στον browser), ώστε όλα τα γραφήματα να βγαίνουν ίδια.
+// Γεωμετρία για γραφικές παραστάσεις. Πάνω της στηρίζεται το picture.ts, που σχεδιάζει όλα τα σχήματα.
 export type Fn = (x: number) => number;
 export type Range = readonly [number, number];
 
-export interface Frame {
+interface View {
   x: Range;
   y: Range;
   width: number;
   height: number;
-  /** Περιθώριο γύρω από το γράφημα, σε pixel. */
-  pad: number;
+  /** Περιθώρια γύρω από το γράφημα, σε pixel. */
+  pad: { left: number; right: number; top: number; bottom: number };
 }
 
-/** Από συντεταγμένες του επιπέδου σε pixel, και πίσω για τον άξονα x. */
-export function scales({ x, y, width, height, pad }: Frame) {
-  const w = width - 2 * pad;
-  const h = height - 2 * pad;
+/** Από συντεταγμένες του επιπέδου σε pixel, και πίσω. */
+export function scales({ x, y, width, height, pad }: View) {
+  const w = width - pad.left - pad.right;
+  const h = height - pad.top - pad.bottom;
   return {
-    X: (v: number) => pad + ((v - x[0]) / (x[1] - x[0])) * w,
-    Y: (v: number) => height - pad - ((v - y[0]) / (y[1] - y[0])) * h,
-    fromX: (px: number) => x[0] + ((px - pad) / w) * (x[1] - x[0]),
+    X: (v: number) => pad.left + ((v - x[0]) / (x[1] - x[0])) * w,
+    Y: (v: number) => height - pad.bottom - ((v - y[0]) / (y[1] - y[0])) * h,
+    fromX: (px: number) => x[0] + ((px - pad.left) / w) * (x[1] - x[0]),
+    fromY: (py: number) => y[0] + ((height - pad.bottom - py) / h) * (y[1] - y[0]),
   };
 }
 
-const round = (n: number) => Math.round(n * 100) / 100;
+export const round = (n: number) => Math.round(n * 100) / 100;
+export const clamp = (v: number, [min, max]: Range) => Math.min(max, Math.max(min, v));
 
 /** Στρογγυλά σημάδια άξονα (βήμα 1, 2 ή 5 επί δύναμη του 10), χωρίς το 0 όπου τέμνονται οι άξονες. */
 export function ticks([min, max]: Range, target = 6): number[] {

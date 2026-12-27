@@ -18,7 +18,8 @@ You translate one page of Gnosin from English into Greek. The reader is Greek, l
 
 - The structure: the same headings, lists, boxes, questions and pictures in the same order.
 - Every formula. Only the decimal point changes, to `{,}`: `$2.1$` becomes `$2{,}1$`. In a table or a sentence it is a plain comma: 2,1.
-- Every component and its settings. Translate only `alt` and the caption.
+- Every component and its settings. Translate only `alt` and the caption. In an `Explore` translate also the words between the tags, and keep the tags with their `for`, `name`, `class` and `data-when`. The picture itself, in `src/scenes/`, is the same file for both languages.
+- Leave out the comments `{/* check: … */}` and `{/* condition: … */}`. Only the English page needs them.
 - Code. Translate its comments, and keep the point in the numbers there.
 - `order` and `draft` in the frontmatter. The title comes from `npm run -s brief -- <slug>`.
 - Links to other sites. Add "Στα αγγλικά." after an English source. Internal links get `/el/` in front.

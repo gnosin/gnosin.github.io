@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { curriculum } from '../src/data/curriculum.ts';
+import { blank } from './markup.mjs';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 const docs = path.join(root, 'src/content/docs');
@@ -21,9 +22,6 @@ export const chapters = new Map(
     ),
   ),
 );
-
-/** Σβήνει ένα κομμάτι κρατώντας τις γραμμές του, ώστε οι αριθμοί γραμμών να μένουν σωστοί. */
-export const blank = (text) => text.replace(/[^\n]/g, ' ');
 
 const value = (yaml, key) =>
   yaml.match(new RegExp(`^\\s*${key}:[ \\t]*(.*)$`, 'm'))?.[1].trim().replace(/^(['"])(.*)\1$/, '$2') || undefined;

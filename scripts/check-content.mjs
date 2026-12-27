@@ -1,51 +1,41 @@
-// Έλεγχος του περιεχομένου χωρίς AI και χωρίς build: μεταφράσεις, σύνδεσμοι, τύποι, κεφάλαια.
+// Έλεγχος του περιεχομένου χωρίς AI και χωρίς build: μεταφράσεις, σύνδεσμοι, τύποι, σχήματα, κεφάλαια, μαθηματικά.
 //
 //   npm run check                                    όλο το site
 //   npm run check -- mathematics/calculus-1/limits   μόνο όσα αφορούν ένα κεφάλαιο ή έναν φάκελο
+//   npm run check -- --math                          και ποιες ισότητες δεν μπόρεσε να ελέγξει
 //   npm run check -- --links                         και οι εξωτερικοί σύνδεσμοι (θέλει δίκτυο)
 //
 // ✗ = πρέπει να διορθωθεί (ο έλεγχος αποτυγχάνει), ! = δες το.
 import fs from 'node:fs';
 import path from 'node:path';
 import { formulaWidth, renderFormula } from '../src/markdown/formula.mjs';
-import { blank, chapters, pages, root } from './content.mjs';
+import { chapters, pages, root } from './content.mjs';
+import { blank, componentsOf, formulasOf, withoutCode, withoutTags } from './markup.mjs';
+import { picturesOf, scenes } from './pictures.mjs';
 
 /** Σελίδες που υπάρχουν επίτηδες σε μία μόνο γλώσσα. */
-const ONLY_GREEK = ['news', 'news/digest'];
+const ONLY_GREEK = ['news', 'news/digest', 'samples'];
 /** Ως αυτό το πλάτος (em) χωρά ένας τύπος σε κινητό. */
 const PHONE = 18;
 
 const args = process.argv.slice(2);
 const only = args.find((a) => !a.startsWith('--'))?.replace(/^\/|\/$/g, '');
+const isWanted = (page) => !only || page.slug === only || page.slug.startsWith(`${only}/`);
 const found = [];
-const add = (sign, page, index, text) =>
-  found.push({ sign, page, line: index === undefined ? 1 : page.body.slice(0, index).split('\n').length, text });
+const lineOf = (page, index = 0) => page.body.slice(0, index).split('\n').length;
+const add = (sign, page, index, text) => found.push({ sign, page, line: lineOf(page, index), text });
 const error = (page, index, text) => add('✗', page, index, text);
 const warn = (page, index, text) => add('!', page, index, text);
 
-/** Το σώμα της σελίδας χωρίς κώδικα, ώστε τα παραδείγματα να μη διαβάζονται ως περιεχόμενο. */
-const withoutCode = (body) => body.replace(/^```[\s\S]*?^```/gm, blank).replace(/`[^`\n]+`/g, blank);
-
-const formulasOf = (text) => {
-  const list = [];
-  const rest = text.replace(/\$\$([\s\S]+?)\$\$/g, (all, tex, index) => {
-    list.push({ tex: tex.trim(), index, display: true });
-    return blank(all);
-  });
-  for (const m of rest.matchAll(/(?<![\\$])\$([^$]+?)\$/g)) list.push({ tex: m[1], index: m.index, display: false });
-  return list.sort((a, b) => a.index - b.index);
-};
 /** Ίδιος τύπος στις δύο γλώσσες = ίδιος αφού η ελληνική υποδιαστολή {,} γίνει τελεία. */
 const sameIn = (tex) => tex.replaceAll('{,}', '.').replace(/\s+/g, ' ');
-
-/** Ολόκληρη η ετικέτα ενός component, με τις ρυθμίσεις του: <Plot … /> ή <Plot … >. */
-const COMPONENT = /^<[A-Z]\w*\b[\s\S]*?(?:\/>|>)$/gm;
 
 const anchorsOf = (page) =>
   [...withoutCode(page.body).matchAll(/^#{2,6} (.+)$/gm)].map((m) =>
     m[1].toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-'));
 
 // ---------- Κάθε σελίδα ----------
+const used = new Set();
 for (const page of pages.values()) {
   const text = withoutCode(page.body);
   if (!page.title) error(page, undefined, 'Λείπει το title.');
@@ -70,7 +60,7 @@ for (const page of pages.values()) {
     if (!href.endsWith('/')) warn(page, index, `Ο σύνδεσμος ${href} θέλει / στο τέλος.`);
   }
 
-  for (const { tex, index, display } of formulasOf(text)) {
+  for (const { tex, index, display } of formulasOf(withoutTags(text))) {
     if (/\\text/.test(tex)) error(page, index, 'Οι λέξεις μένουν έξω από τους τύπους (χωρίς \\text).');
     try {
       renderFormula(tex, { displayMode: display });
@@ -83,6 +73,11 @@ for (const page of pages.values()) {
     if (page.lang === 'el' && /\d\.\d/.test(tex)) error(page, index, 'Στα ελληνικά η υποδιαστολή μέσα σε τύπο γράφεται {,} : 2{,}1');
   }
 
+  for (const { index, scene, problems } of picturesOf(page)) {
+    used.add(scene);
+    for (const problem of problems) error(page, index, problem);
+  }
+
   if (page.lang === 'el') {
     // Ελληνικά και λατινικά γράμματα που μοιάζουν (ο/o, Α/A) μέσα στην ίδια λέξη.
     const prose = text.replace(/\$[^$]*\$|<[^>]*>|\]\([^)]*\)|https?:\S+/g, blank);
@@ -90,16 +85,25 @@ for (const page of pages.values()) {
   }
 }
 
+for (const name of scenes.keys())
+  if (!only && !used.has(name)) found.push({ sign: '!', page: { file: `src/scenes/${name}.ts` }, line: 1, text: 'Το σχήμα δεν μπαίνει σε καμία σελίδα.' });
+
 // ---------- Κεφάλαια ----------
 /** Ο σκελετός ενός κεφαλαίου. Πρέπει να είναι ίδιος στις δύο γλώσσες. */
 const skeleton = (page) =>
-  [...page.body.matchAll(/^(#{2,4}) |^(:::\w+)|^(<details>|<Question>|<Plot|<Video|<\w+Explorer)|^(```\w*)|^- \[(x| )\]|^(\$\$)$/gm)].map((m) => ({
+  [...page.body.matchAll(/^(#{2,4}) |^(:::\w+)|^(<details>|<Question>|<Plot|<Video|<Explore)|^(```\w*)|^- \[(x| )\]|^(\$\$)$/gm)].map((m) => ({
     kind: m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[6] ?? (m[5] === 'x' ? 'σωστή επιλογή [x]' : 'επιλογή [ ]'),
     index: m.index,
   }));
 /** Οι ρυθμίσεις των σχημάτων και των βίντεο, χωρίς το κείμενό τους. */
 const settings = (page) =>
-  [...page.body.matchAll(COMPONENT)].map((m) => ({ code: m[0].replace(/alt="[^"]*"/, ''), index: m.index }));
+  componentsOf(page.body).map(({ code, index }) => ({ code: code.replace(/alt="[^"]*"/, ''), index }));
+/** Οι αριθμοί κάθε γραμμής πίνακα. Οι τύποι συγκρίνονται χωριστά. */
+const tableNumbers = (page) =>
+  [...withoutCode(page.body).matchAll(/^\|.*$/gm)].map((m) => ({
+    index: m.index,
+    numbers: (m[0].replace(/\$[^$]*\$/g, '').match(/\d[\d.,]*/g) ?? []).map((n) => (page.lang === 'el' ? n.replaceAll('.', '').replace(',', '.') : n.replaceAll(',', ''))).join(' '),
+  }));
 
 for (const [slug, chapter] of chapters) {
   const english = pages.get(slug);
@@ -116,8 +120,10 @@ for (const [slug, chapter] of chapters) {
       if (right !== 1) error(page, m.index, `Σωστές επιλογές [x] στην ερώτηση: ${right}. Θέλει ακριβώς μία.`);
       if (/^- \[ \].*\n(?! {2}- )/m.test(m[0])) warn(page, m.index, 'Μια λάθος επιλογή δεν εξηγεί γιατί είναι λάθος.');
     }
+    // Κάθε κεφάλαιο μαθηματικών έχει κάτι που το κινεί ο αναγνώστης.
+    if (slug.startsWith('mathematics/') && !/^<Explore\b/m.test(page.body)) error(page, undefined, 'Λείπει το διαδραστικό σχήμα (<Explore>).');
     if (page.lang === 'el') {
-      const prose = withoutCode(page.body).replace(COMPONENT, blank).replace(/\$[^$]*\$|\]\([^)]*\)/g, blank);
+      const prose = withoutTags(withoutCode(page.body)).replace(/\$[^$]*\$|\]\([^)]*\)/g, blank);
       for (const m of prose.matchAll(/\d+\.\d+/g)) warn(page, m.index, `«${m[0]}»: στα ελληνικά η υποδιαστολή είναι κόμμα.`);
     }
   }
@@ -132,7 +138,7 @@ for (const [slug, chapter] of chapters) {
     error(greek, b[i]?.index, `Διαφορετική δομή: εδώ «${b[i]?.kind ?? 'τέλος'}», στα αγγλικά «${a[i]?.kind ?? 'τέλος'}»${line}.`);
   }
   const count = (list) => list.reduce((map, { tex }) => map.set(sameIn(tex), (map.get(sameIn(tex)) ?? 0) + 1), new Map());
-  const [inEnglish, inGreek] = [english, greek].map((p) => formulasOf(withoutCode(p.body)));
+  const [inEnglish, inGreek] = [english, greek].map((p) => formulasOf(withoutTags(withoutCode(p.body))));
   const [left, right] = [count(inEnglish), count(inGreek)];
   for (const [list, own, other, page, where] of [[inGreek, right, left, greek, 'στα αγγλικά'], [inEnglish, left, right, english, 'στα ελληνικά']]) {
     for (const [tex, n] of own) {
@@ -142,6 +148,25 @@ for (const [slug, chapter] of chapters) {
   }
   const [s, t] = [settings(english), settings(greek)];
   s.forEach(({ code }, i) => t[i] && t[i].code !== code && error(greek, t[i].index, 'Οι ρυθμίσεις του σχήματος διαφέρουν από τα αγγλικά. Μόνο το alt μεταφράζεται.'));
+  const [rows, other] = [tableNumbers(english), tableNumbers(greek)];
+  rows.forEach(({ numbers }, i) => other[i] && other[i].numbers !== numbers && error(greek, other[i].index, `Οι αριθμοί του πίνακα διαφέρουν: εδώ ${other[i].numbers || 'κανένας'}, στα αγγλικά ${numbers || 'κανένας'}.`));
+}
+
+// ---------- Μαθηματικά ----------
+const math = [];
+const written = [...chapters.keys()].map((slug) => pages.get(slug)).filter((page) => page && isWanted(page));
+if (written.length) {
+  const { checkMath } = await import('./check-math.mjs').catch((e) => {
+    if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
+    console.log('✗ Για τον έλεγχο των μαθηματικών λείπει ένα πακέτο. Τρέξε πρώτα: npm install');
+    process.exit(1);
+  });
+  for (const page of written) {
+    const { problems, verified, open } = checkMath(page);
+    for (const { sign, index, text } of problems) add(sign, page, index, text);
+    math.push(`Μαθηματικά, ${page.slug}: ${verified} επιβεβαιώθηκαν με αριθμούς, ${open.length} όχι.`);
+    if (args.includes('--math')) math.push(...open.map((o) => `  ${page.file}:${lineOf(page, o.index)}  ${o.text}`));
+  }
 }
 
 // ---------- Εξωτερικοί σύνδεσμοι ----------
@@ -149,7 +174,7 @@ if (args.includes('--links')) {
   const urls = new Map();
   for (const page of pages.values())
     for (const m of page.source.matchAll(/https?:\/\/[^\s)"'<>]+/g))
-      if (!only || page.slug.startsWith(only)) urls.set(m[0], urls.get(m[0]) ?? { page, index: m.index });
+      if (isWanted(page)) urls.set(m[0], urls.get(m[0]) ?? { page, index: m.index });
   const queue = [...urls];
   const visit = async () => {
     for (let next; (next = queue.shift()); ) {
@@ -165,9 +190,10 @@ if (args.includes('--links')) {
 }
 
 // ---------- Αποτέλεσμα ----------
-const shown = found.filter(({ page }) => !only || page.slug === only || page.slug.startsWith(`${only}/`));
+const shown = found.filter(({ page }) => !only || isWanted(page));
 shown.sort((a, b) => a.page.file.localeCompare(b.page.file) || a.line - b.line);
 for (const { sign, page, line, text } of shown) console.log(`${sign} ${page.file}:${line}  ${text}`);
+for (const line of math) console.log(line);
 const errors = shown.filter((f) => f.sign === '✗').length;
 console.log(`${only ?? `${pages.size} σελίδες`}. Λάθη: ${errors}. Προειδοποιήσεις: ${shown.length - errors}.`);
 process.exitCode = errors ? 1 : 0;

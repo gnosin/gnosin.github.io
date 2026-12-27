@@ -1,0 +1,488 @@
+---
+// Σχήμα που το κινεί ο αναγνώστης, με ρυθμιστικά, κουμπιά και σημεία που σέρνονται.
+//
+//   <Explore scene="secant" alt="Interactive picture: the secant line through two points of a curve">
+//     <label for="a">Point $a$</label>
+//     <label for="shrink">Make h 10 times smaller</label>
+//
+//     <p class="copper">Slope of the secant = **<output name="slope" />**</p>
+//     <p data-when="zero">With $h=0$ the two points become one.</p>
+//   </Explore>
+//
+// Το σχήμα είναι στο src/scenes/secant.ts, κοινό για τις δύο γλώσσες. Μέσα στο <Explore> μπαίνουν μόνο τα λόγια του:
+//   <label for="…">      πώς λέγεται ένα ρυθμιστικό, μια επιλογή, ένα κουτάκι ή ένα κουμπί
+//   <output name="…" />  μια τιμή που αλλάζει. Αν πριν από αυτήν υπάρχει =, γίνεται ≈ όταν η τιμή είναι στρογγυλεμένη
+//   data-when="…"        κάτι που φαίνεται μόνο σε ορισμένες τιμές
+//   class="copper"       γραμμή που έχει μπροστά της το χρώμα μιας καμπύλης (copper, blue, ink)
+import { langOf } from '../data/pages';
+import { drawPicture, type Picture, type Tex } from '../lib/picture';
+import { formatNumber } from '../lib/plot';
+import { isChoice, slidersOf, startOf, survey, writeOut, type AnyScene, type Value } from '../lib/scene';
+import { formulaWidth, renderFormula } from '../markdown/formula.mjs';
+import '../styles/picture.css';
+
+interface Props {
+  /** Το όνομα του αρχείου στο src/scenes/, χωρίς το .ts. */
+  scene: string;
+  /** Τι δείχνει το σχήμα, για όποιον δεν το βλέπει. */
+  alt: string;
+}
+const { scene: name, alt } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const text =
+  lang === 'el'
+    ? { reset: 'Από την αρχή', noscript: 'Για να κινηθεί το σχήμα χρειάζεται JavaScript.' }
+    : { reset: 'Start again', noscript: 'This picture needs JavaScript to move.' };
+
+const fail = (why: string) => new Error(`<Explore scene="${name}"> στη σελίδα ${Astro.url.pathname}: ${why}`);
+const scene = import.meta.glob<AnyScene>('../scenes/*.ts', { eager: true, import: 'default' })[`../scenes/${name}.ts`];
+if (!scene) throw fail(`δεν υπάρχει το src/scenes/${name}.ts`);
+
+let words = await Astro.slots.render('default');
+const { formulas, problems } = survey(scene, words);
+if (problems.length) throw fail(`\n- ${problems.join('\n- ')}`);
+
+const values = Object.entries<Value>(scene.values);
+const choices = values.flatMap(([key, value]) => (isChoice(value) ? [{ key, options: value.options }] : []));
+const checks = values.filter(([, value]) => typeof value === 'boolean');
+const tex: Tex = (formula) => ({ html: renderFormula(formula), width: formulaWidth(formula) });
+
+// Η πρώτη εικόνα είναι έτοιμη από το build. Ο browser την ξανασχεδιάζει στο πλάτος που έχει.
+const WIDTH = 640;
+const start = startOf(scene);
+const drawing = scene.draw(start);
+const picture = drawPicture({ ...scene, ...drawing } as Picture, { width: WIDTH, lang, tex, live: true });
+
+const labels = new Map<string, string>();
+words = words
+  .replace(/<label\b[^>]*?\bfor="([^"]+)"[^>]*>([\s\S]*?)<\/label>/g, (_, key, html) => (labels.set(key, html), ''))
+  .replace(/(=\s*)?(<strong>)?<output name="([^"]+)"[^>]*><\/output>(<\/strong>)?/g, (_, equals, open = '', key, close = '') => {
+    const { html, rounded } = writeOut(drawing.out?.[key], lang, tex);
+    const output = `${open}<output name="${key}" aria-live="off">${html}</output>${close}`;
+    return equals ? `<span class="sum"><span class="sign">${rounded ? '≈' : '='}</span> ${output}</span>` : output;
+  })
+  .replace(/\bdata-when="([^"]+)"/g, (all, key) => (drawing.when?.[key] ? all : `${all} hidden`))
+  // Μια παρατήρηση που εμφανίζεται διαβάζεται και από τους αναγνώστες οθόνης. Οι αριθμοί όχι, γιατί αλλάζουν συνέχεια.
+  .replace(/<p\b[^>]*\bdata-when="[^"]+"[^>]*>(?:(?!<output)[\s\S])*?<\/p>/g, '<div role="status">$&</div>');
+---
+
+<form class="gn-explore not-content" data-scene={name} data-lang={lang} autocomplete="off">
+  {choices.map(({ key, options }) => (
+    <fieldset>
+      <legend set:html={labels.get(key)} />
+      {options.map((option, i) => (
+        <label>
+          <input type="radio" name={key} value={i} checked={i === 0} />
+          <span class="chip" set:html={option.tex ? tex(option.tex).html : labels.get(option.name!)} />
+        </label>
+      ))}
+    </fieldset>
+  ))}
+
+  <div class="gn-picture" style={scene.equal ? undefined : `--height:${picture.height}px`}>
+    <svg viewBox={`0 0 ${WIDTH} ${picture.height}`} role="img" aria-label={alt} set:html={picture.svg} />
+    <div aria-hidden="true" set:html={picture.labels} />
+  </div>
+  <noscript><p>{text.noscript}</p></noscript>
+
+  <div class="words" set:html={words} />
+
+  <div class="sliders">
+    {[...slidersOf(scene, start)].map(([key, { min, max, step }]) => (
+      <label>
+        <span set:html={labels.get(key)} />
+        <input type="range" name={key} min={min} max={max} step={step} value={start[key]} />
+        <output aria-live="off">{formatNumber(start[key], lang, 6)}</output>
+      </label>
+    ))}
+  </div>
+  <div class="buttons">
+    {Object.keys(scene.actions ?? {}).map((key) => <button type="button" name={key} set:html={labels.get(key)} />)}
+    <button type="button" data-reset>{text.reset}</button>
+    {checks.map(([key, value]) => (
+      <label><input type="checkbox" name={key} checked={value === true} /><span set:html={labels.get(key)} /></label>
+    ))}
+  </div>
+  {/* Οι τύποι των ετικετών έτοιμοι, ώστε ο browser να μη χρειάζεται το KaTeX. */}
+  {[...formulas].map((formula) => <template data-tex={formula} data-width={tex(formula).width.toFixed(2)} set:html={tex(formula).html} />)}
+</form>
+
+<script>
+  import { drawPicture, type Dot, type Picture, type Tex } from '../lib/picture';
+  import { formatNumber } from '../lib/plot';
+  import { isSame, settle, slidersOf, startOf, writeOut, type AnyScene, type Drawing, type State } from '../lib/scene';
+
+  const scenes = import.meta.glob<AnyScene>('../scenes/*.ts', { import: 'default' });
+  /** Από πόσα pixel μακριά πιάνεται ένα σημείο. */
+  const REACH = 26;
+
+  document.querySelectorAll<HTMLFormElement>('.gn-explore').forEach(async (form) => {
+    const scene = await scenes[`../scenes/${form.dataset.scene}.ts`]();
+    const lang = form.dataset.lang!;
+    const all = <T extends Element = HTMLElement>(selector: string) => [...form.querySelectorAll<T>(selector)];
+    const [box, words] = [...all('.gn-picture'), ...all('.words')];
+    const [svg, letters] = box.children;
+    const [sliders, radios, checks] = ['range', 'radio', 'checkbox'].map((type) => all<HTMLInputElement>(`input[type=${type}]`));
+    const [buttons, outputs, sums, notes] = [all<HTMLButtonElement>('button[name]'), all<HTMLOutputElement>('.words output'), all('.sum'), all('[data-when]')];
+    const formulas = new Map(all<HTMLTemplateElement>('template').map((t) => [t.dataset.tex!, { html: t.innerHTML, width: Number(t.dataset.width) }]));
+    const tex: Tex = (formula) => formulas.get(formula) ?? { html: formula, width: formula.length / 2 };
+
+    // Ο τύπος που έχει δίπλα του το = μένει στην ίδια γραμμή με αυτό.
+    for (const sum of sums) {
+      const formula = sum.previousElementSibling;
+      if (formula?.matches('.gn-math') && !sum.previousSibling?.textContent?.trim()) sum.prepend(formula, ' ');
+    }
+
+    /** state: ό,τι φαίνεται τώρα. goal: εκεί που πάει μια κίνηση που δεν έχει τελειώσει. */
+    let state: State = startOf(scene);
+    let goal = state;
+    let drawing: Drawing;
+    let view: ReturnType<typeof drawPicture>['view'];
+    const handles: HTMLElement[] = [];
+
+    /** Όσα γράφει μια γραμμή, χωρίς τους τύπους και τις πράξεις, για τους αναγνώστες οθόνης. */
+    const spoken = (node: Node): string =>
+      node instanceof Element
+        ? node.matches('.katex, .sign, .frac, [hidden], [role=status]') ? '' : [...node.childNodes].map(spoken).join(' ')
+        : (node.textContent ?? '');
+
+    const draw = () => {
+      const width = box.clientWidth;
+      if (!width) return;
+      drawing = scene.draw(state);
+      const picture = drawPicture({ ...scene, ...drawing } as Picture, { width, lang, tex, live: true });
+      view = picture.view;
+      svg.setAttribute('viewBox', `0 0 ${width} ${picture.height}`);
+      svg.innerHTML = picture.svg;
+      letters.innerHTML = picture.labels;
+
+      // Πάνω σε κάθε σημείο που σέρνεται μπαίνει μια αόρατη λαβή, αρκετά μεγάλη για δάχτυλο.
+      const grips = (drawing.points ?? []).filter((p): p is Dot => Boolean(p && p.drag));
+      while (handles.length < grips.length) handles.push(box.appendChild(Object.assign(document.createElement('span'), { className: 'handle' })));
+      handles.forEach((handle, i) => {
+        handle.hidden = !grips[i];
+        if (grips[i]) handle.style.translate = `${view.X(grips[i].at[0])}px ${view.Y(grips[i].at[1])}px`;
+      });
+
+      for (const output of outputs) {
+        const { html, rounded } = writeOut(drawing.out?.[output.name], lang, tex);
+        output.innerHTML = html;
+        output.toggleAttribute('data-rounded', rounded);
+      }
+      for (const sum of sums) {
+        const rounded = [sum.previousElementSibling, sum].some((e) => e?.querySelector('[data-rounded]'));
+        sum.querySelector('.sign')!.textContent = rounded ? '≈' : '=';
+      }
+      for (const note of notes) note.hidden = !drawing.when?.[note.dataset.when!];
+
+      const ranges = slidersOf(scene, state);
+      const result = spoken(words).replace(/\s+/g, ' ').trim();
+      for (const input of sliders) {
+        const { min, max } = ranges.get(input.name)!;
+        Object.assign(input, { min, max, value: state[input.name] });
+        const value = formatNumber(state[input.name], lang, 6);
+        input.nextElementSibling!.textContent = value;
+        input.setAttribute('aria-valuetext', `${value}. ${result}`);
+      }
+      for (const radio of radios) radio.checked = scene.values[radio.name].options[radio.value] === state[radio.name];
+      for (const check of checks) check.checked = state[check.name];
+      for (const button of buttons) button.disabled = isSame(goal, settle(scene, goal, scene.actions![button.name](goal)));
+      form.classList.add('is-live');
+    };
+
+    let moving = 0;
+    const change = (next: State, snap = false) => {
+      cancelAnimationFrame(moving);
+      state = goal = settle(scene, goal, next, snap);
+      draw();
+    };
+    /** Το ίδιο, αλλά με κίνηση που κρατά μισό δευτερόλεπτο. Οι ακέραιοι περνούν από ακέραιες τιμές. */
+    const glide = (next: State) => {
+      const from = goal;
+      change({});
+      goal = settle(scene, from, next);
+      const ranges = slidersOf(scene, goal);
+      const began = performance.now();
+      const step = (now: number) => {
+        const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (now - began) / 450);
+        const part = 1 - (1 - t) ** 3;
+        state = t === 1 ? goal : { ...goal };
+        if (t < 1)
+          for (const [name, range] of ranges) {
+            const v = from[name] + (goal[name] - from[name]) * part;
+            state[name] = Number.isInteger(range.step) ? Math.round(v) : v;
+          }
+        draw();
+        if (t < 1) moving = requestAnimationFrame(step);
+      };
+      step(began);
+    };
+
+    // ---------- Ρυθμιστικά, επιλογές, κουμπιά ----------
+    form.addEventListener('submit', (e) => e.preventDefault());
+    for (const input of sliders) input.addEventListener('input', () => change({ [input.name]: Number(input.value) }));
+    for (const check of checks) check.addEventListener('change', () => change({ [check.name]: check.checked }));
+    for (const radio of radios)
+      radio.addEventListener('change', () => {
+        const option = scene.values[radio.name].options[radio.value];
+        const chosen = startOf(scene, { ...goal, [radio.name]: option });
+        change(Object.fromEntries([radio.name, ...Object.keys(option.set ?? {})].map((name) => [name, chosen[name]])));
+      });
+    for (const button of buttons) button.addEventListener('click', () => glide(scene.actions![button.name](goal)));
+    form.querySelector('[data-reset]')!.addEventListener('click', () => change(startOf(scene, goal)));
+
+    // ---------- Σύρσιμο ----------
+    /** Το σημείο που κρατά ο αναγνώστης: η θέση του στη λίστα, και πόσο δίπλα του έπεσε το δάχτυλο. */
+    let held: { i: number; dx: number; dy: number; point: Dot } | undefined;
+    const inBox = (e: PointerEvent) => {
+      const { left, top } = box.getBoundingClientRect();
+      return [e.clientX - left, e.clientY - top];
+    };
+    box.addEventListener('pointerdown', (e) => {
+      if (held || !drawing) return;
+      const [px, py] = inBox(e);
+      let least = REACH;
+      drawing.points?.forEach((point, i) => {
+        if (!point || !point.drag) return;
+        const [dx, dy] = [px - view.X(point.at[0]), py - view.Y(point.at[1])];
+        // Σε ισοπαλία κερδίζει το τελευταίο, που είναι και από πάνω.
+        if (Math.hypot(dx, dy) > least) return;
+        least = Math.hypot(dx, dy);
+        held = { i, dx, dy, point };
+      });
+      if (!held) return;
+      e.preventDefault();
+      change({});
+      box.setPointerCapture(e.pointerId);
+      box.classList.add('is-held');
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!held) return;
+      const [px, py] = inBox(e);
+      // Ένα σημείο μπορεί να λείπει για λίγο (π.χ. όταν πέφτει πάνω σε άλλο). Το σύρσιμο συνεχίζεται.
+      held.point = drawing.points?.[held.i] || held.point;
+      change(held.point.drag!(view.fromX(px - held.dx), view.fromY(py - held.dy)), true);
+    });
+    box.addEventListener('lostpointercapture', () => {
+      held = undefined;
+      box.classList.remove('is-held');
+    });
+
+    let drawn = 0;
+    new ResizeObserver(() => {
+      if (box.clientWidth === drawn) return;
+      drawn = box.clientWidth;
+      draw();
+    }).observe(box);
+  });
+</script>
+
+<style>
+  .gn-explore {
+    margin-block: 1.75rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--gn-line);
+    border-radius: 1.1rem;
+    background: var(--gn-cream);
+    color: var(--gn-ink);
+  }
+
+  /* ---------- Επιλογές ---------- */
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  fieldset + fieldset {
+    margin-block-start: 0.5rem;
+  }
+  legend {
+    float: left;
+    margin-inline-end: 0.5rem;
+    padding: 0;
+    font-size: 0.92rem;
+    color: var(--gn-ink-soft);
+  }
+  fieldset label {
+    position: relative;
+    cursor: pointer;
+  }
+  fieldset input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip {
+    display: inline-block;
+    padding: 0.15rem 0.8rem;
+    border: 1px solid var(--gn-line);
+    border-radius: 999px;
+  }
+  input:checked + .chip {
+    border-color: var(--gn-copper);
+    background: rgb(196 92 38 / 0.12);
+  }
+  input:focus-visible + .chip {
+    outline: 2px solid var(--gn-copper);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Η εικόνα ---------- */
+  .gn-picture {
+    --back: var(--gn-cream);
+    margin-block: 0.75rem;
+    font-size: 0.94rem;
+    user-select: none;
+  }
+  .gn-picture > svg {
+    overflow: hidden;
+  }
+  /* Ως να φορτώσει το σχήμα, κρατιέται ο χώρος του, για να μη μετακινηθεί το κείμενο από κάτω. */
+  @media (scripting: enabled) {
+    .gn-picture > svg {
+      height: var(--height, auto);
+    }
+    .gn-explore:not(.is-live) .gn-picture > div {
+      visibility: hidden;
+    }
+  }
+  .gn-picture :global(.handle) {
+    position: absolute;
+    top: -26px;
+    left: -26px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    cursor: grab;
+    /* Από εδώ το δάχτυλο κινεί το σημείο. Από οπουδήποτε αλλού συνεχίζει να κυλά τη σελίδα. */
+    touch-action: none;
+  }
+  .gn-picture.is-held,
+  .gn-picture.is-held :global(.handle) {
+    cursor: grabbing;
+  }
+
+  /* ---------- Τα λόγια ---------- */
+  .words {
+    line-height: 1.6;
+  }
+  .words :global(p) {
+    margin: 0;
+    padding-block: 0.35rem;
+  }
+  .words :global([role='status']) {
+    color: var(--gn-ink-soft);
+  }
+  .words :global(p:is(.ink, .copper, .blue, .muted)::before) {
+    content: '';
+    display: inline-block;
+    width: 1.4rem;
+    height: 3px;
+    margin-inline-end: 0.6rem;
+    border-radius: 2px;
+    background: var(--c);
+    vertical-align: middle;
+  }
+  .words :global([hidden]) {
+    display: none;
+  }
+  .words :global(output) {
+    font-variant-numeric: tabular-nums;
+  }
+  .words :global(strong output) {
+    font-size: 1.25rem;
+  }
+  .words :global(.sum) {
+    white-space: nowrap;
+  }
+  .words :global(.sign) {
+    margin-inline: 0.2rem;
+  }
+  .words :global(.frac) {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.45;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .words :global(.frac > :first-child) {
+    padding-inline: 0.3rem;
+    border-block-end: 1px solid currentColor;
+  }
+
+  /* ---------- Ρυθμιστικά και κουμπιά ---------- */
+  .sliders {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr) 3.5rem;
+    gap: 0.5rem 0.75rem;
+    margin-block-start: 0.75rem;
+  }
+  .sliders label {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .sliders label > span {
+    min-width: 5.5rem;
+    line-height: 1.3;
+  }
+  .sliders input {
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    accent-color: var(--gn-copper);
+    cursor: pointer;
+  }
+  .sliders output {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-block-start: 0.75rem;
+  }
+  button {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--gn-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--gn-copper);
+    color: var(--gn-copper);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .buttons label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    cursor: pointer;
+  }
+  .buttons input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--gn-blue);
+  }
+</style>
