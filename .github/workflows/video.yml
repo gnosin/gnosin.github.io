@@ -1,0 +1,50 @@
+name: Video
+
+# Γράφει σε MP4 όσα βίντεο άλλαξαν στον φάκελο src/videos/. Κατεβαίνουν από τη σελίδα του run, κάτω από το «Artifacts».
+# Δεν επηρεάζει το site: αυτό ανεβαίνει με το deploy.yml.
+on:
+  push:
+    paths: ['src/videos/**', '.github/workflows/video.yml']
+  workflow_dispatch:
+    inputs:
+      video:
+        description: Ποιο βίντεο, για παράδειγμα derivative. Αν μείνει κενό, όλα.
+
+permissions:
+  contents: read
+
+jobs:
+  mp4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Όλο το ιστορικό, για να βρεθεί τι άλλαξε σε αυτό το push.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install supertonic==1.3.1
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Φωνή, εικόνα και MP4
+        env:
+          ASKED: ${{ inputs.video }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          changed=$(git diff --name-only --diff-filter=d "$BEFORE" HEAD -- src/videos || true)
+          for film in ${ASKED:-${changed:-$(ls src/videos)}}; do
+            npm run video -- "$(basename "$film" .ts)" --mp4
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: videos
+          path: |
+            out/*/*/*.mp4
+            out/*/*/captions.vtt
+            out/*/*/youtube.txt

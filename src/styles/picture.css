@@ -13,16 +13,16 @@
 }
 
 /* Τα ίδια χρώματα έχουν και οι γραμμές στα λόγια ενός Explore. */
-:is(.gn-picture, .gn-explore) .ink {
+:is(.gn-picture, .gn-explore, .gn-stage) .ink {
   --c: var(--gn-ink);
 }
-:is(.gn-picture, .gn-explore) .copper {
+:is(.gn-picture, .gn-explore, .gn-stage) .copper {
   --c: var(--gn-copper);
 }
-:is(.gn-picture, .gn-explore) .blue {
+:is(.gn-picture, .gn-explore, .gn-stage) .blue {
   --c: var(--gn-blue);
 }
-:is(.gn-picture, .gn-explore) .muted {
+:is(.gn-picture, .gn-explore, .gn-stage) .muted {
   --c: var(--gn-muted);
 }
 

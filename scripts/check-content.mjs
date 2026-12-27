@@ -1,4 +1,4 @@
-// Έλεγχος του περιεχομένου χωρίς AI και χωρίς build: μεταφράσεις, σύνδεσμοι, τύποι, σχήματα, κεφάλαια, μαθηματικά.
+// Έλεγχος του περιεχομένου χωρίς AI και χωρίς build: μεταφράσεις, σύνδεσμοι, τύποι, σχήματα, κεφάλαια, βίντεο, μαθηματικά.
 //
 //   npm run check                                    όλο το site
 //   npm run check -- mathematics/calculus-1/limits   μόνο όσα αφορούν ένα κεφάλαιο ή έναν φάκελο
@@ -8,6 +8,7 @@
 // ✗ = πρέπει να διορθωθεί (ο έλεγχος αποτυγχάνει), ! = δες το.
 import fs from 'node:fs';
 import path from 'node:path';
+import { linesOf, survey, written as asWritten } from '../src/lib/video.ts';
 import { formulaWidth, renderFormula } from '../src/markdown/formula.mjs';
 import { chapters, pages, root } from './content.mjs';
 import { compare, leanFileOf, leanFiles, readFile } from './lean.mjs';
@@ -20,6 +21,8 @@ const ONLY_GREEK = ['news', 'news/digest', 'samples'];
 const PHONE = 18;
 /** Λέξεις που δεν έχουν λόγο να είναι δύο φορές στη σειρά. Το «του του» και το «της της» είναι σωστά ελληνικά. */
 const DOUBLED = /(?<!\p{L})(και|να|θα|το|τα|τη|την|τον|στο|στα|στη|στην|στον|οι|με|σε|από|για|που|the|an?|of|to|and|with|for)[ \n]\1(?!\p{L})/giu;
+/** Ελληνικά και λατινικά γράμματα που μοιάζουν (ο/o, Α/A) μέσα στην ίδια λέξη. */
+const MIXED = /(?=\p{L}*[a-z])(?=\p{L}*[α-ωά-ώ])\p{L}+/giu;
 
 const args = process.argv.slice(2);
 const only = args.find((a) => !a.startsWith('--'))?.replace(/^\/|\/$/g, '');
@@ -85,9 +88,8 @@ for (const page of pages.values()) {
   for (const m of withoutTags(text).matchAll(DOUBLED)) warn(page, m.index, `Η λέξη «${m[1]}» είναι γραμμένη δύο φορές.`);
 
   if (page.lang === 'el') {
-    // Ελληνικά και λατινικά γράμματα που μοιάζουν (ο/o, Α/A) μέσα στην ίδια λέξη.
     const prose = text.replace(/\$[^$]*\$|<[^>]*>|\]\([^)]*\)|https?:\S+/g, blank);
-    for (const m of prose.matchAll(/(?=\p{L}*[a-z])(?=\p{L}*[α-ωά-ώ])\p{L}+/giu)) error(page, m.index, `Η λέξη «${m[0]}» έχει ελληνικά και λατινικά γράμματα μαζί.`);
+    for (const m of prose.matchAll(MIXED)) error(page, m.index, `Η λέξη «${m[0]}» έχει ελληνικά και λατινικά γράμματα μαζί.`);
   }
 }
 
@@ -156,6 +158,21 @@ for (const [slug, chapter] of chapters) {
   s.forEach(({ code }, i) => t[i] && t[i].code !== code && error(greek, t[i].index, 'Οι ρυθμίσεις του σχήματος διαφέρουν από τα αγγλικά. Μόνο το alt μεταφράζεται.'));
   const [rows, other] = [tableNumbers(english), tableNumbers(greek)];
   rows.forEach(({ numbers }, i) => other[i] && other[i].numbers !== numbers && error(greek, other[i].index, `Οι αριθμοί του πίνακα διαφέρουν: εδώ ${other[i].numbers || 'κανένας'}, στα αγγλικά ${numbers || 'κανένας'}.`));
+}
+
+// ---------- Βίντεο ----------
+for (const name of fs.readdirSync(path.join(root, 'src/videos'))) {
+  const file = `src/videos/${name}`;
+  const source = readFile(file).split('\n');
+  const { default: film, broken } = await import(`../${file}`).catch((e) => ({ broken: e.message }));
+  const tell = (text, near) => found.push({ sign: '✗', page: { file, slug: film?.chapter ?? '' }, line: source.findIndex((line) => line.includes(near)) + 1 || 1, text });
+  if (broken) {
+    tell(`Το αρχείο δεν διαβάζεται: ${broken}`);
+    continue;
+  }
+  if (!chapters.has(film.chapter)) tell(`Δεν υπάρχει στο πρόγραμμα το κεφάλαιο ${film.chapter}`, 'chapter:');
+  for (const { text, line } of survey(film)) tell(text, line);
+  for (const line of linesOf(film, 'el')) for (const [word] of asWritten(line).matchAll(MIXED)) tell(`Η λέξη «${word}» έχει ελληνικά και λατινικά γράμματα μαζί.`, line);
 }
 
 // ---------- Μαθηματικά ----------
