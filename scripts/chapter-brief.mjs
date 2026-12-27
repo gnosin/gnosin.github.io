@@ -2,6 +2,7 @@
 //   node scripts/chapter-brief.mjs mathematics/calculus-1/limits
 // Χωρίς όρισμα δείχνει ποια κεφάλαια λείπουν. Τα κείμενα είναι στα αγγλικά γιατί πιάνουν λιγότερα tokens.
 import { chapters, fileOf, pages } from './content.mjs';
+import { leanFileOf, readFile } from './lean.mjs';
 
 const slug = process.argv[2]?.replace(/^\/|\/$|\.mdx?$/g, '');
 const state = (path, lang) => {
@@ -25,6 +26,7 @@ Next chapter: ${names(siblings.slice(chapter.order, chapter.order + 1))}
 Courses needed first: ${chapter.course.needs?.join(', ') ?? 'none, only school algebra'}
 English file: ${fileOf(slug, 'en')} (${state(slug, 'en')})
 Greek file: ${fileOf(slug, 'el')} (${state(slug, 'el')})
+Lean file: ${leanFileOf(slug)} (${readFile(leanFileOf(slug)) ? 'written' : 'not written'})
 Frontmatter:
 ---
 title: ${chapter.title.en}

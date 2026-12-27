@@ -1,0 +1,32 @@
+name: Lean
+
+# Ελέγχει τις αποδείξεις του φακέλου lean/. Δεν επηρεάζει το site: αυτό ανεβαίνει με το deploy.yml.
+on:
+  push:
+    paths: ['lean/**', '!lean/README.md', '.github/workflows/lean.yml']
+  pull_request:
+    paths: ['lean/**', '!lean/README.md', '.github/workflows/lean.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          # Και μια προειδοποίηση είναι αποτυχία, για παράδειγμα μια απόδειξη με κενό (sorry).
+          build-args: --wfail
+          # Καμία πρόταση δεν στηρίζεται σε δικό μας αξίωμα, δηλαδή σε κάτι που απλώς το υποθέσαμε.
+          axiom-audit: true
+          # Η Mathlib κατεβαίνει έτοιμη από τη δική της αποθήκη. Δεύτερη μέσα στο GitHub δεν χρειάζεται.
+          use-github-cache: false

@@ -8,6 +8,7 @@ A bilingual learning site for people who learn on their own, from beginners to u
 - `npm run check`: translations, links, formulas, calculations, pictures and chapters, without a build. Run it after every change to the content. `npm run check -- <slug>` looks at one chapter or folder only, and `--math` lists the equations it could not work out.
 - `npm test`: tests of the check itself. Run it after a change in `scripts/` or `src/lib/`.
 - `npm run brief -- <slug>`: what a chapter has to cover. Without a slug it lists all chapters and their state.
+- `npm run lean -- <slug>`: asks Lean whether the proofs of a chapter hold, in a few seconds. It sends the code to AXLE, a free public service. The check that counts runs on GitHub.
 - `npm run build`: the site as it will be published, without drafts.
 
 ## Where things are
@@ -18,6 +19,7 @@ A bilingual learning site for people who learn on their own, from beginners to u
 - `src/components/`: `Explore`, `Plot`, `Question` and `Video` for chapters, `CourseList` and `ChapterList` for section pages.
 - `src/scenes/`: the interactive pictures, one file each, shared by both languages. A page shows one with `<Explore scene="…">` and has only its words. `src/lib/` draws all pictures.
 - `src/markdown/`: turns `$…$` and `$$…$$` into formulas during the build.
+- `lean/`: the statements of the chapters, proved in Lean 4 with Mathlib, one file for each chapter. Above each statement, lines with `>` quote the English page. `lean/README.md` explains the rest.
 - `.claude/`: the chapter writer, reviewer and translator. To write a chapter, use the `write-chapter` skill.
 
 ## Rules
@@ -27,6 +29,7 @@ A bilingual learning site for people who learn on their own, from beginners to u
 - A mathematics chapter keeps `draft: true` until a person has checked it. Only a person replaces that line with `reviewed: <date>`.
 - Published pages do not link to drafts. `CourseList` and `ChapterList` take care of this on their own.
 - The content is CC BY-SA 4.0. Text, pictures and exercises are our own. Link to other material; do not copy or translate it.
+- A sentence that is quoted in `lean/` and the statement below it say the same thing. When one changes, change the other.
 - When you rename a page, add its old address to `src/data/redirects.mjs`.
 - Comments in the code are in Greek.
 - Work on a branch and open a pull request. Commit or push only when you are asked to.

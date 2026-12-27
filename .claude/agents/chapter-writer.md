@@ -19,6 +19,6 @@ You write one chapter of Gnosin in English, for people who learn on their own. T
 
 If you get a list of problems, the chapter is already written. Read it and its picture, not the model chapter. Check each problem before you change anything, and change only what the list is about. If the reviewer is wrong, leave the text as it is. Then do step 6.
 
-Change only the English file of the chapter and its picture in `src/scenes/`. Do not use git. Never remove `draft: true`.
+Change only the English file of the chapter, its picture in `src/scenes/` and, if it has one, its file in `lean/`. Do not use git. Never remove `draft: true`.
 
 Answer in a few lines: the paths, the problem and the pictures you chose, anything you are not sure is correct, and anything in the brief that you left out. After a list of problems, say for each one what you changed and on which line, or why you did not. Do not paste the chapter.

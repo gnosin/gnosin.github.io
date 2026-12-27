@@ -10,6 +10,7 @@
     "check": "node scripts/check-content.mjs",
     "test": "node --test \"scripts/*.test.mjs\"",
     "brief": "node scripts/chapter-brief.mjs",
+    "lean": "node scripts/lean-online.mjs",
     "astro": "astro"
   },
   "dependencies": {

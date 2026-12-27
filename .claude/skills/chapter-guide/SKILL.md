@@ -184,6 +184,12 @@ export default defineScene({
 
 With `--math` at the end it lists what it could not work out. It cannot see wrong logic, such as a theorem the wrong way round or a missing condition, or a wrong number inside a sentence.
 
+### Lean
+
+A chapter can have a file in `lean/Gnosin/`, such as `Calculus1/Limits.lean` for `calculus-1/limits`. There Lean has proved its definitions, theorems and examples. The lines with `>` above a statement quote the English page word for word, and the check says when a quoted sentence is no longer on the page. If only the wording changed, change the quote. If the mathematics changed, change the statement and its proof too, and run `npm run -s lean -- <slug>`.
+
+Lean says that a statement is true, not that it says the same as the page.
+
 ## Facts and sources
 
 - Work out every number and run every piece of code with Python. Write down what it really printed.

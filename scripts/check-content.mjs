@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { formulaWidth, renderFormula } from '../src/markdown/formula.mjs';
 import { chapters, pages, root } from './content.mjs';
+import { compare, leanFileOf, leanFiles, readFile } from './lean.mjs';
 import { blank, componentsOf, formulasOf, withoutCode, withoutTags } from './markup.mjs';
 import { picturesOf, scenes } from './pictures.mjs';
 
@@ -169,9 +170,27 @@ if (written.length) {
   for (const page of written) {
     const { problems, verified, open } = checkMath(page);
     for (const { sign, index, text } of problems) add(sign, page, index, text);
-    math.push(`Μαθηματικά, ${page.slug}: ${verified} επιβεβαιώθηκαν με αριθμούς, ${open.length} όχι.`);
-    if (args.includes('--math')) math.push(...open.map((o) => `  ${page.file}:${lineOf(page, o.index)}  ${o.text}`));
+    const source = readFile(leanFileOf(page.slug));
+    const lean = source && compare(source, page.body);
+    // Όσα δεν κρίνονται με αριθμούς μπορεί να τα έχει αποδείξει η Lean.
+    const left = open.filter((o) => !lean?.covers(o.index));
+    math.push(`Μαθηματικά, ${page.slug}: ${verified} επιβεβαιώθηκαν με αριθμούς, ${left.length} όχι.${lean ? ` Στη Lean: ${lean.count} αποδείξεις.` : ''}`);
+    if (args.includes('--math')) math.push(...left.map((o) => `  ${page.file}:${lineOf(page, o.index)}  ${o.text}`));
+    if (!lean) continue;
+    const file = { file: leanFileOf(page.slug), slug: page.slug };
+    for (const { line, name, text } of lean.missing) found.push({ sign: '!', page: file, line, text: `Η σελίδα δεν γράφει πια «${text}». Δες αν το ${name} λέει ακόμη το ίδιο με τη σελίδα και άλλαξε τη φράση.` });
+    for (const { index } of lean.bare) warn(page, index, `Το πλαίσιο δεν έχει πρόταση στο ${file.file}`);
   }
+}
+
+// Η Lean ελέγχει μόνο όσα αρχεία μπαίνουν στο Gnosin.lean.
+const proofs = readFile('lean/Gnosin.lean');
+const known = new Set([...chapters.keys()].map(leanFileOf));
+for (const file of leanFiles()) {
+  const name = file.slice('lean/'.length, -'.lean'.length).replaceAll('/', '.');
+  const tell = (text) => only || found.push({ sign: '✗', page: { file }, line: 1, text });
+  if (!proofs.split('\n').includes(`import ${name}`)) tell(`Λείπει το «import ${name}» από το lean/Gnosin.lean, άρα δεν ελέγχεται.`);
+  if (!known.has(file)) tell('Δεν αντιστοιχεί σε κεφάλαιο του προγράμματος.');
 }
 
 // ---------- Εξωτερικοί σύνδεσμοι ----------

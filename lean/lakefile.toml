@@ -1,0 +1,18 @@
+# Οι αποδείξεις των κεφαλαίων στη Lean. Τρέχουν στο GitHub (.github/workflows/lean.yml).
+# Για νεότερη έκδοση αλλάζουν μαζί: το lean-toolchain, το rev της Mathlib εδώ και το lake-manifest.json.
+name = "gnosin"
+defaultTargets = ["Gnosin"]
+
+[leanOptions]
+# Ένα γράμμα που δεν έχει δηλωθεί είναι λάθος. Αλλιώς ένα τυπογραφικό θα άλλαζε σιωπηλά το νόημα της πρότασης.
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Gnosin"
+# Η Mathlib είναι χωρισμένη σε «modules». Τα δικά μας αρχεία δεν το χρειάζονται.
+allowNonModules = true
