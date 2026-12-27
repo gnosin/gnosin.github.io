@@ -27,7 +27,7 @@ Use these headings in this order. Leave a section out only when it has nothing t
 | `## Check yourself` | 3–5 questions. At least one goes back to an earlier chapter and starts with "From earlier material:". |
 | `## Where it is used` | A real use in computing or AI, with numbers. A few lines of Python when they help. |
 | `## Summary` | 3–5 points, then one sentence about the next chapter. |
-| `## Watch and read more` | One video and two or three links. |
+| `## Watch and read more` | Two or three links. No videos of other people. |
 
 The model chapter is about 380 lines. Stay near that length. If the brief does not fit, say so instead of squeezing it in.
 
@@ -103,14 +103,7 @@ Exactly one `[x]`, not always in the same place. Every wrong option is a mistake
 
 ### Video
 
-`<Video youtube="9vKqVkMQHKk" title="The paradox of the derivative" by="3Blue1Brown" minutes={17} />`
-
-It loads only when the reader presses play. Before you use a video, check that it exists and that the title, the channel and the length are right:
-
-```bash
-curl -s "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=ID"
-curl -s "https://www.youtube.com/watch?v=ID" | grep -o '"lengthSeconds":"[0-9]*"' | head -1
-```
+Only our own videos go on a page, and a person adds them. Do not embed or link to videos of other channels.
 
 ### Explore
 

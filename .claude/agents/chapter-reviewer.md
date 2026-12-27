@@ -22,7 +22,7 @@ Read the chapter and the file of its interactive picture in `src/scenes/`. Check
 4. **Pictures.** Do the functions, points, ranges and labels match the text? In the interactive one, do `out` and `when` give what the words beside them say, for every value?
 5. **The brief.** Is everything under "Covers" in the chapter, and nothing that it rules out?
 6. **The reader.** Is a word used before it is explained? Is there a step a beginner could not follow, or a sentence that can be read in two ways?
-7. **Links and video.** Do they open, and are they what the text says they are?
+7. **Links.** Do they open, and are they what the text says they are? There must be no videos of other channels.
 
 For a second look you get the first list and the writer's answer. Read only the places that changed. Is the problem gone, and is the new wording right? It can be wrong even when it follows the suggestion word for word.
 
