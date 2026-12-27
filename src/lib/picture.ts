@@ -237,6 +237,14 @@ export function drawPicture(picture: Picture, { width, lang, tex, live = false }
 }
 
 // ---------- Για τον έλεγχο ----------
+/** Όλοι οι τύποι που γράφει ένα σχήμα: ετικέτες, γράμματα πάνω στους άξονες, δικά του σημάδια. */
+export const formulasIn = ({ curves, lines, points, xTicks = [], yTicks = [] }: Omit<Picture, 'x' | 'y'>) =>
+  [
+    ...[...some(curves), ...some(lines), ...some(points)].map(({ label }) => label),
+    ...some(points).flatMap((point) => [point.x, point.y]),
+    ...[...xTicks, ...yTicks].map((tick) => (typeof tick === 'number' ? tick : tick[1])),
+  ].filter((text): text is string => typeof text === 'string');
+
 const LOOK = ['label', 'place', 'color'];
 const NAMES: Record<string, string[]> = {
   areas: ['x', 'y', 'under', 'over', 'on', 'color'],

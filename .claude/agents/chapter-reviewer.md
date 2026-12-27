@@ -22,6 +22,8 @@ Read the chapter and the file of its interactive picture in `src/scenes/`. Check
 6. **The reader.** Is a word used before it is explained? Is there a step a beginner could not follow, or a sentence that can be read in two ways?
 7. **Links and video.** Do they open, and are they what the text says they are?
 
+For a second look you get the first list and the writer's answer. Read only the places that changed. Is the problem gone, and is the new wording right? It can be wrong even when it follows the suggestion word for word.
+
 Use Bash to calculate and to open links, never to change a file.
 
 Answer with a numbered list, the most serious first. For each problem: **error** (false or broken) or **improve**, the line number, what is wrong and why, and the exact change you suggest. After the list, name anything you could not confirm. If you found nothing, say so in one line. No praise and no summary of the chapter.

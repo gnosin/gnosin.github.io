@@ -20,6 +20,7 @@ const RIGHT = {
     R`$\sqrt2\approx 1.414$`, R`$\pi=3.14159\ldots$`, R`$0.999\ldots=1$`, R`$0.\overline{3}=\frac13$`, R`$2^{10}\approx 1000$`,
     R`Let $f(x)=2x+1$ and $g(x)=x^2$. Then $f(g(x))=2x^2+1$ and $g(f(x))=(2x+1)^2=4x^2+4x+1$.`,
     R`$|x|=x$ for $x\ge 0$ and $|x|=-x$ for $x<0$.`,
+    R`Let $\sigma(x)=\frac{1}{1+e^{-x}}$. Then $\sigma(0)=0.5$, $\sigma(5)\approx 0.9933$ and $\sigma(-x)=1-\sigma(x)$.`,
   ],
   sequences: [
     R`Let $a_n=\frac{n}{n+1}$. Then $a_1=\frac12$, $a_{99}=0.99$ and $1-a_n=\frac{1}{n+1}$.`, R`$\lim_{n\to\infty}\frac{n}{n+1}=1$`,
@@ -85,6 +86,7 @@ const WRONG = [
   R`$\int x\cos x\,dx=x\sin x-\int\sin x\,dx=x\sin x-\cos x+C$`, R`$\frac{1}{x^2-1}=\frac12\left(\frac{1}{x-1}+\frac{1}{x+1}\right)$`,
   R`$\sum_{n=0}^{\infty}\left(\frac12\right)^n=1$`, R`$\sum_{n=0}^{\infty}x^n=\frac{1}{1+x}$ for $|x|<1$`, R`$e^x=\sum_{n=1}^{\infty}\frac{x^n}{n!}$`,
   R`With $\eta=0.1$, $x_0=4$ and $f(x)=x^2$ we get $x_1=x_0-\eta f'(x_0)=3.4$.`,
+  R`Let $\sigma(x)=\frac{1}{1+e^{-x}}$. Then $\sigma(5)\approx 0.9833$.`, R`Let $\sigma(x)=\frac{1}{1+e^{-x}}$. Then $\sigma(5)=0.9933$.`,
   '$$\n\\begin{aligned}\n\\frac{(1+h)^2-1}{h}&=\\frac{2h+h^2}{h}\\\\[2ex]\n&=2-h.\n\\end{aligned}\n$$',
 ];
 test('λάθη που πρέπει να πιαστούν', () => {
@@ -94,7 +96,7 @@ test('λάθη που πρέπει να πιαστούν', () => {
 // ---------- Εξισώσεις, συνθήκες και ορισμοί: καμία ψεύτικη ειδοποίηση ----------
 const QUIET = [
   R`Solve $x^2-4=0$.`, R`The equation $x^2=2x$ has two solutions.`, R`The roots are $x=2$ and $x=-2$.`, R`$x=\pm 2$`, R`With $x=2$ we get $x^2=4$.`,
-  R`If $f(a)=f(b)$, then $f'(c)=0$ for some $c$.`, R`There is a $c$ with $f'(c)=\frac{f(b)-f(a)}{b-a}$.`, R`$f(-x)=f(x)$`, R`$F'(x)=f(x)$`, R`$f(0)=0$`,
+  R`If $f(a)=f(b)$, then $f'(c)=0$ for some $c$.`, R`There is a $c$ with $f'(c)=\frac{f(b)-f(a)}{b-a}$.`, R`$f(-x)=f(x)$`, R`$f(x)=f\left(-x\right)$`, R`$f(x)=f'(x)$`, R`$\sigma(x)=1-\sigma(-x)$`, R`$F'(x)=f(x)$`, R`$f(0)=0$`,
   R`$y=mx+b$`, R`$y=f(a)+f'(a)(x-a)$`, R`$x^2+y^2=1$`, R`$0<|x-a|<\delta$`, R`$n>N$`, R`$x\in[0,1]$`, R`$f\colon A\to B$`, R`$D=\{x\in\mathbb{R}:x\neq 1\}$`,
   R`$x_{n+1}=x_n-\eta\,f'(x_n)$`, R`$a_{n+1}=\sqrt{2+a_n}$ with $a_1=1$`, R`$s_n=a_1+a_2+\cdots+a_n$`, R`$\lim_{n\to\infty}a_n=L$`, R`$\lim_{x\to a}f(x)=L$`,
   R`$\varepsilon=\frac{1}{10}$`, R`$\delta=\min\{1,\frac{\varepsilon}{5}\}$`, R`Take $\delta=\frac{\varepsilon}{3}$. Then $|3x-6|=3|x-2|<3\delta=\varepsilon$.`,
@@ -159,6 +161,7 @@ test('ετικέτες καμπυλών', () => {
   assert.equal(signs(plot('y=x^2')), '');
   assert.equal(signs(plot('y=x^3')), '✗');
   assert.equal(signs(plot('f')), '');
+  assert.equal(signs(plot('x')), '', 'το όνομα μιας γωνίας');
 });
 
 test('η θέση κάθε προβλήματος στο κείμενο', () => {

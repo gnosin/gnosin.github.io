@@ -17,6 +17,8 @@ import { picturesOf, scenes } from './pictures.mjs';
 const ONLY_GREEK = ['news', 'news/digest', 'samples'];
 /** Ως αυτό το πλάτος (em) χωρά ένας τύπος σε κινητό. */
 const PHONE = 18;
+/** Λέξεις που δεν έχουν λόγο να είναι δύο φορές στη σειρά. Το «του του» και το «της της» είναι σωστά ελληνικά. */
+const DOUBLED = /(?<!\p{L})(και|να|θα|το|τα|τη|την|τον|στο|στα|στη|στην|στον|οι|με|σε|από|για|που|the|an?|of|to|and|with|for)[ \n]\1(?!\p{L})/giu;
 
 const args = process.argv.slice(2);
 const only = args.find((a) => !a.startsWith('--'))?.replace(/^\/|\/$/g, '');
@@ -73,10 +75,13 @@ for (const page of pages.values()) {
     if (page.lang === 'el' && /\d\.\d/.test(tex)) error(page, index, 'Στα ελληνικά η υποδιαστολή μέσα σε τύπο γράφεται {,} : 2{,}1');
   }
 
-  for (const { index, scene, problems } of picturesOf(page)) {
+  for (const { index, scene, problems, notes = [] } of picturesOf(page)) {
     used.add(scene);
     for (const problem of problems) error(page, index, problem);
+    for (const note of notes) warn(page, index, note);
   }
+
+  for (const m of withoutTags(text).matchAll(DOUBLED)) warn(page, m.index, `Η λέξη «${m[1]}» είναι γραμμένη δύο φορές.`);
 
   if (page.lang === 'el') {
     // Ελληνικά και λατινικά γράμματα που μοιάζουν (ο/o, Α/A) μέσα στην ίδια λέξη.

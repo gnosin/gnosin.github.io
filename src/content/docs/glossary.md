@@ -28,6 +28,9 @@ The words we use in the guides, in both languages. Greek terminology for AI is n
 | Interval | Διάστημα | All the real numbers between two ends. |
 | Slope | Κλίση | How much a line rises for each unit it moves to the right. |
 | Limit | Όριο | The value that a quantity gets as close to as we like. |
+| One-sided limit | Πλευρικό όριο | The limit when the point is approached only from the left or only from the right. |
+| Squeeze theorem | Κριτήριο παρεμβολής | A function trapped between two with the same limit has that limit too. |
+| Sigmoid function | Σιγμοειδής συνάρτηση | A function with values between 0 and 1 whose graph has the shape of an S. |
 | Continuous function | Συνεχής συνάρτηση | A function whose value at each point equals its limit there. |
 | Difference quotient | Λόγος μεταβολής | The change of a function divided by the change of its variable. |
 | Secant line | Τέμνουσα | A line through two points of a curve. |

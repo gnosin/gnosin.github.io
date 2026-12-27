@@ -11,8 +11,8 @@ interface Shape extends Option {
   y: Range;
 }
 const shapes: Shape[] = [
-  { tex: '\\frac{x^2-1}{x-1}', f: (x) => (x === 1 ? NaN : x + 1), a: 1, L: 2, x: [-0.6, 2.6], y: [-0.5, 3.8] },
   { tex: 'x^2', f: (x) => x * x, a: 1, L: 1, x: [-0.6, 2.6], y: [-0.7, 3] },
+  { tex: '\\frac{x^2-1}{x-1}', f: (x) => (x === 1 ? NaN : x + 1), a: 1, L: 2, x: [-0.6, 2.6], y: [-0.5, 3.8] },
   { tex: '\\frac{|x|}{x}', f: (x) => (x === 0 ? NaN : Math.sign(x)), a: 0, L: 1, x: [-1.8, 1.8], y: [-1.8, 2.6] },
 ];
 
@@ -20,7 +20,7 @@ export default defineScene({
   values: {
     shape: { options: shapes },
     epsilon: { min: 0.1, max: 1.5, step: 0.05, start: 0.5 },
-    delta: { min: 0.05, max: 1.5, step: 0.05, start: 1 },
+    delta: { min: 0.01, max: 1.5, step: 0.01, start: 0.5 },
   },
   draw: ({ shape: { f, a, L, x, y }, epsilon, delta }) => {
     // Πόσο μακριά από το L φτάνει η f όταν το x απέχει από το a λιγότερο από δ.
@@ -42,7 +42,7 @@ export default defineScene({
         { x: a + delta, label: 'a+\\delta', dashed: true },
       ],
       points: [
-        { at: [a, L], x: 'a', y: 'L', open: true },
+        { at: [a, L], x: 'a', y: 'L', open: !Number.isFinite(f(a)) },
         { at: [a, L + epsilon], color: 'blue', drag: (_, y) => ({ epsilon: y - L }) },
         { at: [a + delta, L], color: 'copper', drag: (x) => ({ delta: x - a }) },
       ],

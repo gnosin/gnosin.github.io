@@ -4,7 +4,7 @@
 // <Explore scene="όνομα">, που έχει μέσα τα λόγια του. Εδώ δεν υπάρχει τίποτα από τον browser, ώστε το
 // ίδιο αρχείο να το τρέχουν το site, το build και το `npm run check`.
 import { clamp, formatNumber } from './plot.ts';
-import { mistakesIn, some, type Picture, type Tex } from './picture.ts';
+import { formulasIn, mistakesIn, some, type Picture, type Tex } from './picture.ts';
 
 /** Αριθμός με ρυθμιστικό. */
 export interface Slider {
@@ -212,7 +212,7 @@ export function survey(scene: AnyScene, words: string): { formulas: Set<string>;
       for (const mistake of mistakesIn(picture, ['out', 'when'])) add(mistake);
       if (problems.size) return done();
       const { x = scene.x, y = scene.y, out = {}, when = {} } = picture;
-      const [areas, curves, lines, points] = [some(picture.areas), some(picture.curves), some(picture.lines), some(picture.points)];
+      const [areas, lines, points] = [some(picture.areas), some(picture.lines), some(picture.points)];
       if (!x || !y || !(x[0] < x[1] && y[0] < y[1])) {
         add('Λείπει ή είναι ανάποδα το x ή το y, το μέρος του επιπέδου που φαίνεται.', state);
         return done();
@@ -225,9 +225,7 @@ export function survey(scene: AnyScene, words: string): { formulas: Set<string>;
       ];
       if (!numbers.every(Number.isFinite)) add('Ένα σημείο, μια ευθεία ή μια περιοχή δεν έχει κανονική θέση (NaN ή άπειρο).', state);
 
-      for (const { label } of [...curves, ...lines, ...points]) if (typeof label === 'string') formulas.add(label);
-      for (const point of points) for (const letter of [point.x, point.y]) if (letter) formulas.add(letter);
-      for (const tick of [...(picture.xTicks ?? []), ...(picture.yTicks ?? [])]) if (typeof tick !== 'number') formulas.add(tick[1]);
+      for (const formula of formulasIn(picture)) formulas.add(formula);
 
       for (const name in out) drawn.out.add(name);
       for (const name in when) drawn.when.add(name);

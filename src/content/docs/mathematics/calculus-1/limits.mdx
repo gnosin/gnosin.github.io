@@ -1,0 +1,505 @@
+---
+title: Limits
+description: What it means for f(x) to approach a number, the epsilon-delta definition, and the rules that let you find limits without it.
+sidebar:
+  order: 3
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+import Video from '@components/Video.astro';
+
+After this chapter you will be able to:
+
+- say precisely what it means for $f(x)$ to approach a number,
+- find a $\delta$ for a given $\varepsilon$ in simple cases,
+- recognise when a limit does not exist,
+- calculate limits with rules, including limits as $x$ grows without bound.
+
+You need school algebra: functions and their graphs, inequalities and factoring. You also need the absolute value: $|x-1|$ is the distance between $x$ and $1$ on the number line. So $|x-1|<0.2$ says that $x$ is less than $0.2$ away from $1$. For the last part you also need sine, cosine and tangent, with angles in radians. One example near the end uses the power $e^{-x}$, where $e\approx 2.718$.
+
+## The problem
+
+A workshop cuts square metal plates with a side of $1$ metre. A side of $x$ metres gives an area of $x^2$ square metres. No cut is perfect, and the customer accepts an area that differs from $1$ by less than $0.1$ square metres.
+
+How far from $1$ metre may the side be?
+
+Guess before you read on. May the side be wrong by $0.1$ m too?
+
+It may not. A side of $1.1$ m gives an area of $1.21$, which is $0.21$ too much. A side that is wrong by at most $0.04$ m is good enough, because the area then stays between $0.96^2=0.9216$ and $1.04^2=1.0816$.
+
+Now the customer asks for an error below $0.01$, and later below $0.000001$. Can the workshop always answer with an accuracy for the side that is good enough? If it can, for every demand however strict, we say that the area $x^2$ has the **limit** $1$ as the side $x$ approaches $1$.
+
+The two numbers in this story have traditional names, two Greek letters:
+
+- $\varepsilon$ (epsilon) is the error we accept in the result,
+- $\delta$ (delta) is how close the input must be, so that the result stays within that error.
+
+## The picture
+
+In the picture, $a$ is the value that $x$ approaches and $L$ is the number we are testing as the limit. The blue band holds the heights between $L-\varepsilon$ and $L+\varepsilon$. You choose a $\delta$. It works if the copper part of the curve, above the points less than $\delta$ away from $a$, stays inside the band. The point $x=a$ itself does not count.
+
+The first function is the workshop's $x^2$, with $a=1$ and $L=1$. Guess first: if you make $\varepsilon$ half as big, will a $\delta$ half as big be enough?
+
+<Explore scene="epsilon-delta" alt="Interactive picture: a horizontal band around L, a vertical strip around a, and a curve that passes through both">
+  <label for="shape">Function</label>
+  <label for="epsilon">Accepted error $\varepsilon$</label>
+  <label for="delta">Distance $\delta$</label>
+  <label for="halve">Halve $\varepsilon$</label>
+
+  <p class="copper">Largest distance from $f(x)$ to $L$ = **<output name="farthest" />**</p>
+  <p class="blue">Accepted error $\varepsilon$ = **<output name="epsilon" />**</p>
+  <p data-when="works">This $\delta$ works: the copper curve stays inside the band. Now make $\varepsilon$ smaller and look for a $\delta$ again.</p>
+  <p data-when="fails">This $\delta$ does not work: part of the copper curve is outside the band.</p>
+</Explore>
+
+Try these three:
+
+1. With $x^2$ and $\varepsilon=0.5$, find the largest $\delta$ that works. Then press the button to halve $\varepsilon$ and find it again.
+2. Choose $\frac{x^2-1}{x-1}$. The curve has a hole at $x=1$, because there the fraction is $\frac{0}{0}$. Can you still find a $\delta$ for every $\varepsilon$ you try?
+3. Choose $\frac{|x|}{x}$, with $L=1$. Make $\delta$ as small as you like. What happens?
+
+<details>
+<summary>Answers</summary>
+
+1. On this slider it is $0.22$ for $\varepsilon=0.5$ and $0.11$ for $\varepsilon=0.25$. Here half the $\delta$ was enough. That is not a general law. For $\sqrt{|x|}$ at $0$, with $L=0$, the largest $\delta$ is $\varepsilon^2$, so half the $\varepsilon$ needs a quarter of the $\delta$.
+2. Yes. For every $x\neq 1$ the fraction equals $x+1$, so $\delta=\varepsilon$ works. The hole does not matter. With $\delta=\varepsilon$ the picture shows two equal numbers, because at the edge of the strip the distance from $L$ is exactly $\varepsilon$. The edge itself does not count, so this $\delta$ works.
+3. No $\delta$ works for any $\varepsilon$ on the slider. To the left of $0$ the function is $-1$, at a distance of $2$ from $L=1$, however close to $0$ you stay. One $\varepsilon$ without a $\delta$ is enough: $L=1$ is not the limit.
+
+</details>
+
+## The definition
+
+We have a function $f$ and a point $a$. We ask where the values $f(x)$ go when $x$ gets close to $a$. What happens exactly at $a$ plays no part: $f(a)$ may be a different number, or may not exist at all.
+
+:::note[Definition]
+Let $f$ be defined on an open interval around $a$, except possibly at $a$ itself. We write
+
+$$
+\lim_{x\to a}f(x)=L
+$$
+
+if for every $\varepsilon>0$ there is a $\delta>0$ such that, for every $x$,
+
+$$
+0<|x-a|<\delta \implies |f(x)-L|<\varepsilon.
+$$
+:::
+
+An open interval is all the numbers between two ends, without the ends. The sign $\implies$ means "then it follows that".
+
+Read it as a game. An opponent chooses $\varepsilon$, as small as they like. You must answer with a $\delta$. If you have an answer for every possible $\varepsilon$, the limit is $L$.
+
+- **The order matters.** First $\varepsilon$, then $\delta$. So $\delta$ usually depends on $\varepsilon$.
+- **$0<|x-a|$** says that $x\neq a$.
+- **$\delta$ is not unique.** If one $\delta$ works, every smaller positive one works too.
+
+A few tries with numbers, or with the slider, can never cover every $\varepsilon$. For that we need a formula that gives $\delta$ from $\varepsilon$.
+
+## A worked example
+
+Let's settle the workshop's question for every demand: we show that $\lim_{x\to 1}x^2=1$.
+
+**1. Write what must become small, and find $|x-1|$ inside it.**
+
+$$
+|x^2-1|=|x-1|\cdot|x+1|
+$$
+
+We control the first factor, since we ask for $0<|x-1|<\delta$. We need to know how big the second one can be.
+
+**2. Stay near $a$ to begin with.** We decide that $\delta\le 1$. Then $|x-1|<1$, so $0<x<2$, and therefore $|x+1|<3$.
+
+**3. Put the two together.**
+
+$$
+|x^2-1|<3\,|x-1|<3\delta
+$$
+
+**4. Choose $\delta$.** We want $3\delta\le\varepsilon$, so $\delta\le\frac{\varepsilon}{3}$. We also promised $\delta\le 1$. Both hold if
+
+$$
+\delta=\min\left(1,\frac{\varepsilon}{3}\right),
+$$
+
+where $\min$ means the smaller of the two numbers. Every $\varepsilon>0$ now has its $\delta$, so the limit is $1$.
+
+For $\varepsilon=0.1$ the formula gives $\delta=\frac{1}{30}$, about $0.033$. The picture shows that $0.04$ also works. That is fine: the definition asks for some $\delta$ that works, not for the largest one.
+
+## Your turn
+
+### With hints
+
+Show that $\lim_{x\to 2}(3x-1)=5$.
+
+<details>
+<summary>Hint 1: what must become small</summary>
+
+Simplify $|(3x-1)-5|$ until you see $|x-2|$ in it.
+
+</details>
+
+<details>
+<summary>Hint 2: factor</summary>
+
+$$
+|(3x-1)-5|=|3x-6|=3\,|x-2|
+$$
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Take $\delta=\frac{\varepsilon}{3}$. If $0<|x-2|<\delta$, then
+
+$$
+|(3x-1)-5|=3\,|x-2|<3\delta=\varepsilon.
+$$
+
+</details>
+
+### On your own
+
+Show that $\lim_{x\to 2}x^2=4$.
+
+<details>
+<summary>Solution</summary>
+
+We have $|x^2-4|=|x-2|\cdot|x+2|$. If $\delta\le 1$ and $|x-2|<\delta$, then $1<x<3$, so $|x+2|<5$. Take
+
+$$
+\delta=\min\left(1,\frac{\varepsilon}{5}\right).
+$$
+
+Then for $0<|x-2|<\delta$ we get $|x^2-4|<5\delta\le\varepsilon$.
+
+</details>
+
+## When there is no limit: one side at a time
+
+The function $\frac{|x|}{x}$ is $1$ for $x>0$ and $-1$ for $x<0$. It helps to look at each side of $0$ on its own.
+
+The **limit from the right**, $\lim_{x\to a^+}f(x)$, is defined like the limit, but only for $x$ with $a<x<a+\delta$. The **limit from the left**, $\lim_{x\to a^-}f(x)$, uses only $x$ with $a-\delta<x<a$. Together they are the **one-sided limits**. So
+
+$$
+\lim_{x\to 0^+}\frac{|x|}{x}=1,
+\qquad
+\lim_{x\to 0^-}\frac{|x|}{x}=-1.
+$$
+
+:::note[Theorem]
+$\lim_{x\to a}f(x)=L$ exactly when the limit from the left and the limit from the right both exist and both equal $L$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+If the limit is $L$, the same $\delta$ serves each side. For the other direction, let $\varepsilon>0$. One side gives a $\delta_1$ and the other a $\delta_2$. With $\delta=\min(\delta_1,\delta_2)$, every $x$ with $0<|x-a|<\delta$ lies on one of the two sides, close enough to $a$. So $|f(x)-L|<\varepsilon$.
+
+</details>
+
+So $\frac{|x|}{x}$ has no limit at $0$, because its two sides disagree. Not only $L=1$ fails: every $L$ does.
+
+## Far away: limits at infinity
+
+We can also ask where $f(x)$ goes when $x$ grows without bound. There is no point to be close to, so "close enough to $a$" becomes "large enough".
+
+:::note[Definition]
+Let $f$ be defined for all $x$ larger than some number. We write $\lim_{x\to\infty}f(x)=L$ if for every $\varepsilon>0$ there is a number $N$ such that, for every $x$ where $f$ is defined,
+
+$$
+x>N \implies |f(x)-L|<\varepsilon.
+$$
+:::
+
+For $x\to-\infty$, $f$ must be defined for all $x$ smaller than some number, and the condition is $x<N$. The symbol $\infty$ is not a number. It only says which way $x$ goes.
+
+**Example.** $\lim_{x\to\infty}\frac{1}{x}=0$: given $\varepsilon$, take $N=\frac{1}{\varepsilon}$. If $x>N$, then $0<\frac{1}{x}<\varepsilon$.
+
+The rules of the next section hold for limits at infinity too. For a quotient of two polynomials, first divide top and bottom by the highest power of $x$ in the bottom:
+
+$$
+\lim_{x\to\infty}\frac{3x^2+x}{x^2+1}
+=\lim_{x\to\infty}\frac{3+\frac{1}{x}}{1+\frac{1}{x^2}}
+=3.
+$$
+
+## Rules for calculating limits
+
+Nobody wants to search for a $\delta$ every time. A few rules, proved once from the definition, do the work for us.
+
+:::note[Theorem]
+Suppose that $\lim_{x\to a}f(x)=L$ and $\lim_{x\to a}g(x)=M$. Then, as $x\to a$:
+
+- $f(x)+g(x)\to L+M$ and $f(x)-g(x)\to L-M$,
+- $c\,f(x)\to c\,L$ for every number $c$,
+- $f(x)\,g(x)\to L\,M$,
+- $\frac{f(x)}{g(x)}\to\frac{L}{M}$, provided that $M\neq 0$.
+
+We write $f(x)\to L$ for "the limit of $f(x)$ is $L$".
+:::
+
+<details>
+<summary>Proof for the sum</summary>
+
+Let $\varepsilon>0$. We give each function half of the error. There is a $\delta_1$ such that $|f(x)-L|<\frac{\varepsilon}{2}$ when $0<|x-a|<\delta_1$, and a $\delta_2$ that does the same for $|g(x)-M|<\frac{\varepsilon}{2}$. Take $\delta=\min(\delta_1,\delta_2)$. For $0<|x-a|<\delta$, the triangle inequality $|u+v|\le|u|+|v|$ gives
+
+$$
+\begin{aligned}
+&|f(x)+g(x)-L-M|\\
+&\quad\le|f(x)-L|+|g(x)-M|\\
+&\quad<\varepsilon.
+\end{aligned}
+$$
+
+The other rules are also proved from the definition, but the product and the quotient need more work. We use them here without proof.
+
+</details>
+
+It is quick to check from the definition that $\lim_{x\to a}c=c$ and $\lim_{x\to a}x=a$. With the rules above, this gives: for a polynomial, and for a quotient of polynomials whose bottom is not $0$ at $a$, the limit is the value at $a$. For example,
+
+$$
+\lim_{x\to 2}\frac{x^2+1}{x+3}=\frac{5}{5}=1.
+$$
+
+**When you get $\frac{0}{0}$**, the quotient rule does not apply, because $M=0$. Simplify first. For $x\neq 3$,
+
+$$
+\frac{x^2-9}{x-3}=x+3,
+$$
+
+and the limit ignores the point $x=3$. So the limit at $3$ is $6$.
+
+### The squeeze theorem
+
+Some functions cannot be taken apart with these rules. Then we can trap them between two that we know.
+
+:::note[Theorem]
+Suppose that $g(x)\le f(x)\le h(x)$ for all $x$ near $a$, except possibly at $a$. If $g$ and $h$ both have the limit $L$ at $a$, then $f$ also has the limit $L$ at $a$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Let $\varepsilon>0$. Choose $\delta$ so small that the inequality holds, and that $g(x)$ and $h(x)$ are both within $\varepsilon$ of $L$, when $0<|x-a|<\delta$. Then
+
+$$
+L-\varepsilon<g(x)\le f(x)\le h(x)<L+\varepsilon.
+$$
+
+So $|f(x)-L|<\varepsilon$.
+
+</details>
+
+**Example.** The values of $\sin\frac{1}{x}$ swing between $-1$ and $1$ faster and faster near $0$, and have no limit there. But $-x^2\le x^2\sin\frac{1}{x}\le x^2$, and both ends tend to $0$. So $\lim_{x\to 0}x^2\sin\frac{1}{x}=0$.
+
+### The limit of sin x / x
+
+Here $x$ is an angle in **radians**. At $x=0$ the fraction $\frac{\sin x}{x}$ is $\frac{0}{0}$, and there is nothing to factor. The values suggest the answer:
+
+{/* check: $x$ | $\frac{\sin x}{x}$ */}
+
+| $x$ | $\frac{\sin x}{x}$ |
+|---|---|
+| 1 | 0.8415 |
+| 0.5 | 0.9589 |
+| 0.1 | 0.9983 |
+| 0.01 | 0.99998 |
+
+A table is not a proof. For the proof, take an angle $x$ with $0<x<\frac{\pi}{2}$ in a circle of radius $1$.
+
+$O$ is the centre and $A$ is the point $(1,0)$. $P$ is the point of the circle at angle $x$, and $T$ is where the line $OP$ meets the vertical line through $A$.
+
+<Plot
+  x={[-0.15, 1.6]}
+  y={[-0.15, 1.2]}
+  equal
+  xTicks={[]}
+  yTicks={[]}
+  alt="A quarter of the unit circle with the angle x marked at the centre O. The point P is on the circle, A is at (1,0) and T is straight above A, on the line from the centre O through P."
+  curves={[
+    { f: (x) => Math.sqrt(1 - x * x), on: [0, 1] },
+    { f: (x) => Math.sqrt(0.0625 - x * x), on: [0.1742, 0.25], color: 'copper', label: 'x', at: 0.23, place: 'e' },
+  ]}
+  lines={[
+    { from: [0, 0], to: [1, 0], color: 'muted' },
+    { from: [0, 0], to: [1, 1.0296] },
+    { from: [1, 0], to: [1, 1.0296], color: 'blue' },
+    { from: [1, 0], to: [0.6967, 0.7174], color: 'copper' },
+    { from: [0.6967, 0], to: [0.6967, 0.7174], color: 'copper', dashed: true },
+  ]}
+  points={[
+    { at: [0, 0], label: 'O', place: 'sw' },
+    { at: [1, 0], label: 'A', place: 's' },
+    { at: [0.6967, 0.7174], label: 'P', place: 'n', color: 'copper' },
+    { at: [1, 1.0296], label: 'T', place: 'e', color: 'blue' },
+  ]}
+>
+Three shapes, each inside the next: the triangle $OAP$, the slice of the circle $OAP$, and the triangle $OAT$.
+</Plot>
+
+The height of $P$ is $\sin x$ and the length of $AT$ is $\tan x$. The slice has area $\frac{x}{2}$, since it is the fraction $\frac{x}{2\pi}$ of a circle with area $\pi$. Comparing the three areas,
+
+$$
+\frac{\sin x}{2}<\frac{x}{2}<\frac{\tan x}{2}.
+$$
+
+<details>
+<summary>Proof that the limit is 1</summary>
+
+**The trap.** Multiply by $2$ and divide by $\sin x$, which is positive:
+
+$$
+1<\frac{x}{\sin x}<\frac{1}{\cos x}.
+$$
+
+All three are positive, so taking reciprocals turns the inequalities round:
+
+$$
+\cos x<\frac{\sin x}{x}<1.
+$$
+
+Changing $x$ to $-x$ changes neither $\cos x$ nor $\frac{\sin x}{x}$, so this also holds for $-\frac{\pi}{2}<x<0$.
+
+**The limit of the cosine.** The first area comparison says that $\sin t<t$ for $0<t<\frac{\pi}{2}$. Since $\sin(-t)=-\sin t$, we get $|\sin t|\le|t|$ for every small $t$, positive or negative. From the identity $\cos 2t=1-2\sin^2 t$ with $t=\frac{x}{2}$ we get $1-\cos x=2\sin^2\frac{x}{2}$. Then
+
+$$
+0\le 1-\cos x=2\sin^2\frac{x}{2}\le\frac{x^2}{2}.
+$$
+
+By the squeeze theorem $1-\cos x\to 0$, that is, $\cos x\to 1$.
+
+**The end.** Now $\frac{\sin x}{x}$ is trapped between $\cos x$ and $1$, and both tend to $1$. By the squeeze theorem again, the limit is $1$.
+
+</details>
+
+:::note[Theorem]
+With $x$ in radians,
+
+$$
+\lim_{x\to 0}\frac{\sin x}{x}=1.
+$$
+:::
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Reading the limit as $f(a)$.** The limit does not look at the point $a$. For $\frac{x^2-9}{x-3}$ there is no $f(3)$, yet the limit is $6$. Put in $a$ only when a rule allows it: for a polynomial, or for a quotient of polynomials whose bottom is not $0$ at $a$.
+- **Deciding that $\frac{0}{0}$ means "no limit", or that it equals $1$ or $0$.** It tells you nothing yet. Simplify, or find another way.
+- **Choosing a $\delta$ that depends on $x$.** $\delta$ may depend on $\varepsilon$ and on $a$, but it is chosen before $x$.
+- **Using degrees in $\frac{\sin x}{x}$.** The limit is $1$ only in radians.
+:::
+
+## Check yourself
+
+<Question>
+For $\lim_{x\to 2}(3x-1)=5$ and $\varepsilon=0.3$, which is the largest $\delta$ that works?
+
+- [ ] $0.3$
+  - With $x$ close to $2.3$, how far is $3x-1$ from $5$?
+- [x] $0.1$
+- [ ] $0.9$
+  - You multiplied by $3$. The error in the result is three times the error in $x$, so go the other way.
+
+The error is $3\,|x-2|$, and it stays below $0.3$ exactly when $|x-2|<0.1$.
+</Question>
+
+<Question>
+From earlier material: which numbers satisfy $|x-3|<0.5$?
+
+- [x] Those with $2.5<x<3.5$
+- [ ] Those with $x<3.5$
+  - The number $0$ is less than $3.5$. How far is it from $3$?
+- [ ] Only $2.5$ and $3.5$
+  - Those two are at distance exactly $0.5$ from $3$, and we ask for less.
+
+$|x-3|$ is the distance of $x$ from $3$.
+</Question>
+
+<Question>
+What is $\lim_{x\to 2}\frac{x^2-4}{x-2}$?
+
+- [ ] $0$
+  - The top and the bottom are both $0$ at $x=2$. Look at values near $2$ instead.
+- [ ] It does not exist, because $x=2$ is not allowed
+  - A limit does not need a value at the point itself.
+- [x] $4$
+
+For $x\neq 2$ the fraction equals $x+2$, which tends to $4$.
+</Question>
+
+<Question>
+What is $\lim_{x\to 0}\frac{\sin 3x}{x}$?
+
+- [ ] $1$
+  - The limit $1$ needs the same thing inside the sine and in the bottom.
+- [x] $3$
+- [ ] $\frac{1}{3}$
+  - Try a small $x$. The sine of $3x$ is close to $3x$.
+
+Write the fraction as $3\cdot\frac{\sin 3x}{3x}$. As $x\to 0$, also $3x\to 0$, so the second factor tends to $1$.
+</Question>
+
+<Question>
+What is $\lim_{x\to\infty}\frac{4x+1}{2x-3}$?
+
+- [ ] $-\frac{1}{3}$
+  - That is the value at $x=0$. Here $x$ grows without bound.
+- [x] $2$
+- [ ] $4$
+  - The bottom grows too. Divide top and bottom by $x$.
+
+Dividing by $x$ gives $\frac{4+\frac{1}{x}}{2-\frac{3}{x}}$, which tends to $\frac{4}{2}=2$.
+</Question>
+
+## Where it is used
+
+### Turning a score into a probability
+
+Many AI models compute a score $x$, any real number, and must turn it into a probability. A common choice is the **sigmoid** function
+
+$$
+\sigma(x)=\frac{1}{1+e^{-x}}.
+$$
+
+As $x\to\infty$, the term $e^{-x}$ tends to $0$, so $\sigma(x)\to 1$. As $x\to-\infty$, the bottom grows without bound, so $\sigma(x)\to 0$. To four decimals, $\sigma(0)=0.5$, $\sigma(5)\approx 0.9933$ and $\sigma(-5)\approx 0.0067$. The formula gets as close to $0$ and $1$ as you like, but never reaches them. On a computer it can: for $x=40$, Python rounds the result to exactly `1.0`.
+
+### Putting in a tiny number can fail
+
+The rules of this chapter give $\lim_{x\to 0}\frac{1-\cos x}{x^2}=\frac{1}{2}$, because the fraction equals $\frac{1}{2}\left(\frac{\sin(x/2)}{x/2}\right)^2$. Here is what a program says:
+
+```python
+import math
+
+for x in [0.1, 1e-8]:
+    print((1 - math.cos(x)) / x**2)
+# 0.49958347219741783
+# 0.0
+
+x = 1e-8
+print(0.5 * (math.sin(x / 2) / (x / 2))**2)  # 0.5
+```
+
+The answer `0.0` is wrong. For such a small $x$, the computer rounds $\cos x$ to exactly $1$. The same formula rewritten with the sine gives the right value. Knowing the limit is how you notice that something went wrong.
+
+## Summary
+
+- $\lim_{x\to a}f(x)=L$ means: for every $\varepsilon>0$ there is a $\delta>0$ with $|f(x)-L|<\varepsilon$ whenever $0<|x-a|<\delta$. The value at $a$ plays no part.
+- The limit exists exactly when the limits from the left and from the right exist and agree.
+- At infinity, "close to $a$" becomes "larger than $N$".
+- Limits can be added, multiplied and divided (not by a limit of $0$). The squeeze theorem handles functions trapped between two others.
+- $\frac{\sin x}{x}\to 1$ as $x\to 0$, in radians.
+
+Often the limit at $a$ is just $f(a)$, and often it is not. The next chapter, on continuity, is about the functions for which it always is.
+
+## Watch and read more
+
+<Video youtube="kfF40MiS7zA" title="Limits, L'Hôpital's rule, and epsilon delta definitions" by="3Blue1Brown" minutes={18} />
+
+- [The Precise Definition of a Limit](https://openstax.org/books/calculus-volume-1/pages/2-5-the-precise-definition-of-a-limit), from the free textbook *Calculus Volume 1* by OpenStax.
+- [The Limit Laws](https://openstax.org/books/calculus-volume-1/pages/2-3-the-limit-laws), from the same book, with many exercises.
+- [Single Variable Calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/), a full MIT course with lectures and solved problems.

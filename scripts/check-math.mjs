@@ -198,7 +198,8 @@ export function checkMath({ body }) {
     for (const { x, curves, options = [] } of drawn)
       for (const { f, label, tex = label, on = x } of [...some(curves), ...options]) {
         const [, letter = 'x', formula = tex] = (typeof tex === 'string' && tex.match(/^(?:y|[a-zA-Z]\((\w)\))\s*=\s*(.*)$/)) || [];
-        if (typeof formula !== 'string' || !on || seen.has(tex)) continue;
+        // Ένα σκέτο γράμμα πάνω σε καμπύλη (f, ή x δίπλα στο τόξο μιας γωνίας) είναι όνομα, όχι τύπος.
+        if (typeof formula !== 'string' || !on || seen.has(tex) || isLetter(label)) continue;
         seen.add(tex);
         withDefinitions(definedAt(index).filter((d) => d.kind !== 'value'), ({ read }) => {
           const expression = read(formula);

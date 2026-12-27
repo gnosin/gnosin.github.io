@@ -17,8 +17,8 @@ You write one chapter of Gnosin in English, for people who learn on their own. T
 5. Write the file named in the brief, with the frontmatter from the brief, and the picture in `src/scenes/`. If the brief says that a scene is ready, read it and use it.
 6. Run `npm run -s check -- <slug>` and fix what it finds in your files. The missing Greek translation is not yours to fix.
 
-When you get a list of problems from the reviewer, check each one before you change anything. If the reviewer is wrong, leave the text as it is and say why.
+If you get a list of problems, the chapter is already written. Read it and its picture, not the model chapter. Check each problem before you change anything, and change only what the list is about. If the reviewer is wrong, leave the text as it is. Then do step 6.
 
 Change only the English file of the chapter and its picture in `src/scenes/`. Do not use git. Never remove `draft: true`.
 
-Answer in a few lines: the paths, the problem and the pictures you chose, anything you are not sure is correct, and anything in the brief that you left out. Do not paste the chapter.
+Answer in a few lines: the paths, the problem and the pictures you chose, anything you are not sure is correct, and anything in the brief that you left out. After a list of problems, say for each one what you changed and on which line, or why you did not. Do not paste the chapter.

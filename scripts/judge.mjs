@@ -68,7 +68,7 @@ export const claimsOf = (tex) => {
 
 // ---------- Τι ορίζει το κείμενο ----------
 
-const CALL = /^(\\phi|\\psi|[a-ce-hj-zA-Z](?:_(?:\w|\{\w+\}))?)\(([a-zA-Z]|\\[a-z]+)\)$/;
+const CALL = /^(\\(?:phi|psi|sigma|rho|tau|Phi|Psi)|[a-ce-hj-zA-Z](?:_(?:\w|\{\w+\}))?)\(([a-zA-Z]|\\[a-z]+)\)$/;
 const TERM = /^([a-zA-Z])_(?:([kmn])|\{([kmn])\})$/;
 const SYMBOL = /^(?!e$|\\pi$|\\infty$)(?:[a-zA-Z]|\\[a-zA-Z]+)(?:_(?:\w|\{[^{}]*\}))?$/;
 /** Γράμματα που πριν από παρένθεση είναι συνάρτηση ακόμη κι αν δεν τη γνωρίζουμε. Τα υπόλοιπα είναι παράγοντες. */
@@ -77,6 +77,13 @@ const FUNCTIONS = 'fgFGHPQSTsuvw';
 /** Είναι ο τύπος ένα γράμμα, με ή χωρίς δείκτη; */
 export const isLetter = (tex) => SYMBOL.test(tex ?? '');
 
+/** Έχει ο τύπος μέσα του τη συνάρτηση name, π.χ. f(-x) ή f'(x); */
+const mentions = (tex, name) => {
+  const plain = tex.replace(/\\left(?![a-zA-Z])/g, '');
+  // Το t του \sqrt( δεν είναι η συνάρτηση t.
+  return new RegExp(`${name.replace(/[\\{}]/g, '\\$&')}'*\\(`).test(name.startsWith('\\') ? plain : plain.replace(/\\[a-zA-Z]+/g, ' '));
+};
+
 /** Τι ορίζει ένας ισχυρισμός: συνάρτηση f(x)=…, ακολουθία a_n=… ή τιμή x_0=4. */
 export const definitionOf = ({ sides: [first, second], signs: [sign] }) => {
   if (sign !== '=') return undefined;
@@ -84,7 +91,7 @@ export const definitionOf = ({ sides: [first, second], signs: [sign] }) => {
   const [call, term] = [first.match(CALL), first.match(TERM)];
   const letters = second.replace(/\\[a-zA-Z]+/g, ' ');
   // Ένα f(x)=0 χωρίς x δεξιά είναι μάλλον εξίσωση, και ένα f(x)=f(-x) ιδιότητα. Δεν ορίζουν την f.
-  if (call && second.includes(call[2]) && !letters.includes(`${name(call[1])}(`))
+  if (call && second.includes(call[2]) && !mentions(second, call[1]))
     return { kind: 'function', name: name(call[1]), tex: `${call[2]}\\mapsto ${second}` };
   const index = term?.[2] ?? term?.[3];
   if (term && letters.includes(index) && !letters.includes(`${term[1]}_`))

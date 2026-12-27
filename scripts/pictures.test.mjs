@@ -4,7 +4,7 @@ import test from 'node:test';
 import { drawPicture } from '../src/lib/picture.ts';
 import { settle, startOf, survey, writeOut } from '../src/lib/scene.ts';
 import { checkMath } from './check-math.mjs';
-import { picturesOf, scenes } from './pictures.mjs';
+import { overlapsIn, picturesOf, scenes } from './pictures.mjs';
 
 const tex = (formula) => ({ html: `[${formula}]`, width: formula.length * 0.6 });
 const slider = { min: 0, max: 4, step: 0.5, start: 1 };
@@ -102,11 +102,29 @@ test('η εικόνα: ετικέτες που δεν πέφτουν η μία �
   assert.equal(line(0.1), '');
 });
 
+test('ετικέτες που δεν διαβάζονται καθαρά', () => {
+  const said = (picture) => overlapsIn({ x: [-0.15, 1.6], y: [-0.15, 1.2], equal: true, xTicks: [], yTicks: [], ...picture }).join('\n');
+  const circle = [{ f: (x) => Math.sqrt(1 - x * x), on: [0, 1] }];
+  const P = (place) => [{ at: [0.6967, 0.7174], label: 'P', place }];
+  assert.match(said({ curves: circle, points: P('nw') }), /^Η ετικέτα P πέφτει πάνω σε γραμμή/);
+  assert.equal(said({ curves: circle, points: P('ne') }), '');
+  assert.match(said({ xTicks: [1], points: [{ at: [1, 0], label: 'A', place: 's' }] }), /^Η ετικέτα A πέφτει πάνω στον αριθμό 1 /);
+  assert.equal(said({ xTicks: [1], points: [{ at: [1, 0], label: 'A', place: 'ne' }] }), '');
+  const two = (gap) => [{ at: [0.5, 0.5], label: 'P', place: 'n' }, { at: [0.5 + gap, 0.5], label: 'Q', place: 'n' }];
+  assert.equal(said({ points: two(0.02) }), 'Οι ετικέτες P και Q πέφτουν η μία πάνω στην άλλη.');
+  // Στο κινητό η εικόνα μικραίνει και τα γράμματα όχι.
+  assert.equal(said({ points: two(0.07) }), 'Σε κινητό: Οι ετικέτες P και Q πέφτουν η μία πάνω στην άλλη.');
+  assert.equal(said({ points: two(0.3) }), '');
+  assert.match(said({ points: [{ at: [1.5, 0.5], label: 'f(x)=x^2+1', place: 'e' }] }), /βγαίνει από την εικόνα/);
+});
+
 test('τα σχήματα μιας σελίδας', () => {
   const page = (body) => picturesOf({ body }).flatMap(({ problems }) => problems).join('\n');
   assert.equal(page('<Plot x={[0, 1]} y={[0, 1]} equal alt="A > B" curves={[{ f: (x) => x, label: `y=x` }]} />'), '');
   assert.match(page('<Plot x={[0, 1]} y={[0, 1]} alt="" lines={[{ from: [0, 0], to: [1, 1], colour: "blue" }]} />'), /Στο lines δεν υπάρχει «colour»/);
   assert.match(page('<Plot x={[0, 1} y={[0, 1]} alt="" />'), /δεν διαβάζονται/);
+  assert.match(page('<Plot x={[0, 1]} alt="" />'), /Λείπει το x ή το y/);
+  assert.match(page('<Plot x={[0, 1]} y={[0, 1]} alt="" points={[{ at: [0, 0], x: "a_{1" }]} />'), /Λάθος στην ετικέτα a_{1/);
   assert.match(page('<Explore scene="nothing" alt="">\n</Explore>'), /src\/scenes\/nothing\.ts: δεν υπάρχει/);
   assert.equal(page('```mdx\n<Explore scene="nothing" alt="">\n```'), '');
 
