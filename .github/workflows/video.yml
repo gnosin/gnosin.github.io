@@ -1,10 +1,12 @@
 name: Video
 
-# Γράφει σε MP4 όσα βίντεο άλλαξαν στον φάκελο src/videos/. Κατεβαίνουν από τη σελίδα του run, κάτω από το «Artifacts».
+# Γράφει σε MP4 όσα βίντεο άλλαξαν σε έναν κλάδο, στον φάκελο src/videos/. Κατεβαίνουν από τη σελίδα του run, κάτω από
+# το «Artifacts». Στο main δεν τρέχει, γιατί ό,τι φτάνει εκεί έχει ήδη γραφτεί στον κλάδο του.
 # Δεν επηρεάζει το site: αυτό ανεβαίνει με το deploy.yml.
 on:
   push:
-    paths: ['src/videos/**', '.github/workflows/video.yml']
+    branches-ignore: [main]
+    paths: ['src/videos/**']
   workflow_dispatch:
     inputs:
       video:

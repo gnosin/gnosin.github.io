@@ -10,6 +10,7 @@ A bilingual learning site for people who learn on their own, from beginners to u
 - `npm run brief -- <slug>`: what a chapter has to cover. Without a slug it lists all chapters and their state.
 - `npm run lean -- <slug>`: asks Lean whether the proofs of a chapter hold, in a few seconds. It sends the code to AXLE, a free public service. The check that counts runs on GitHub.
 - `npm run video -- <name>`: a video as a page that plays in the browser, `out/<name>/<lang>/index.html`. With `--silent` it needs no Python and takes a few seconds. GitHub writes the MP4.
+- `./push.bat <<'EOF'`: tests, check, commit and push in one step that prints a few lines. The heredoc is the commit message. `./push.bat publish` also moves `main` to the same commit, which puts the site online. New files need `git add` first. Use it for every commit, to save tokens.
 - `npm run build`: the site as it will be published, without drafts.
 
 ## Where things are
@@ -35,4 +36,4 @@ A bilingual learning site for people who learn on their own, from beginners to u
 - The voice of a video is synthetic, and the video and its description say so.
 - When you rename a page, add its old address to `src/data/redirects.mjs`.
 - Comments in the code are in Greek.
-- Work on a branch and open a pull request. Commit or push only when you are asked to.
+- Work on a branch and open a pull request. Commit, push or publish only when you are asked to, and with `push.bat`.
