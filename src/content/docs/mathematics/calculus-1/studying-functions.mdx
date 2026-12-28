@@ -1,0 +1,511 @@
+---
+title: Studying functions
+description: Largest and smallest values, convexity, inflection points and asymptotes. How to study a function, sketch its graph and solve optimisation problems.
+sidebar:
+  order: 8
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- find the local and global largest and smallest values of a function,
+- use the second derivative to see how a graph bends and where the bending changes,
+- find the lines that a graph approaches far away,
+- sketch a graph from these facts and solve optimisation problems.
+
+You need the [differentiation rules](/mathematics/calculus-1/differentiation-rules/) and, from the [mean value theorem](/mathematics/calculus-1/mean-value-theorem/), two facts: the sign of $f'$ tells whether $f$ rises or falls, and at a highest or lowest point inside an interval a derivative that exists is $0$. From [limits](/mathematics/calculus-1/limits/) you need limits from one side and at infinity, and from [continuity](/mathematics/calculus-1/continuity/) the extreme value theorem: a continuous function on a closed interval has a largest and a smallest value.
+
+## The problem
+
+You have a sheet of cardboard, $16$ cm long and $10$ cm wide. You cut a square with side $x$ cm from each of its four corners. Then you fold up the four flaps and get a box without a lid.
+
+Small squares give a wide, shallow box. Large squares give a tall, narrow one. Which $x$ gives the box that holds the most? Guess before you read on.
+
+The base of the box is $16-2x$ long and $10-2x$ wide, and its height is $x$. So its volume in cm³ is
+
+$$
+V(x)=x\,(16-2x)(10-2x).
+$$
+
+The side $x$ cannot be negative, and it cannot pass $5$, half the width. So $x$ lies in $[0,5]$. Here are a few boxes:
+
+{/* check: $x$ | $16-2x$ | $10-2x$ | $x(16-2x)(10-2x)$ */}
+
+| $x$ | Length | Width | Volume |
+|---|---|---|---|
+| 1 | 14 | 8 | 112 |
+| 2 | 12 | 6 | 144 |
+| 3 | 10 | 4 | 120 |
+
+The box with $x=2$ wins among these three. But is $x=1.9$ or $x=2.1$ better still? No table can try every number. We need a way to find the top of $V$ and to be sure of it.
+
+## The picture
+
+Below the axis you see the sheet. The four coloured squares are cut away, and the dashed lines are the folds. Drag the inner corner of a square, or use the slider.
+
+Guess first: what will the graph of $V$ look like? Then tick the box to see it.
+
+<Explore scene="box" alt="Interactive picture: squares cut from the corners of a sheet, and the graph of the volume of the box">
+  <label for="x">Side $x$ of the cut squares (cm)</label>
+  <label for="graph">Show the graph of the volume</label>
+  <label for="tangent">Show the tangent</label>
+
+  <p class="ink">Base <output name="length" /> cm by <output name="width" /> cm</p>
+  <p class="copper">Volume = **<output name="volume" />** cm³</p>
+  <p class="blue" data-when="tangent">Slope of the tangent $V'(x)$ = **<output name="slope" />**</p>
+  <p data-when="flat">With no cut there is nothing to fold up: the box has height $0$.</p>
+  <p data-when="closed">The squares take the whole width: the base has width $0$.</p>
+  <p data-when="rising">The slope is positive. A slightly larger cut gives a larger box.</p>
+  <p data-when="best">The tangent is flat. This is the top of the graph.</p>
+  <p data-when="falling">The slope is negative. A slightly larger cut gives a smaller box.</p>
+</Explore>
+
+Try these:
+
+1. Move $x$ from $0$ to $5$. What is the volume at the two ends?
+2. Show the graph. Where is its highest point?
+3. Show the tangent. What sign does its slope have to the left of the top, and to the right?
+
+<details>
+<summary>Answers</summary>
+
+1. It is $0$ at both ends. In between it is positive. Since $V$ is continuous on $[0,5]$, it has a largest value, and that is somewhere between the ends.
+2. At $x=2$, where the volume is $144$ cm³.
+3. Positive on the left and negative on the right. At the top itself the slope is $0$.
+
+</details>
+
+## The definition
+
+We start from two facts of the last chapter. If $f'>0$ on an interval, $f$ is strictly increasing there, and if $f'<0$, strictly decreasing. And at a highest or lowest point inside an interval, $f'$ is $0$ if it exists. This is Fermat's theorem.
+
+### Largest and smallest values
+
+:::note[Definition]
+A function $f$ has a **global maximum** at $c$ when $f(x)\le f(c)$ for every $x$ in its domain. It has a **local maximum** at $c$ when this holds for every $x$ of the domain that is close enough to $c$. For a **minimum**, replace $\le$ by $\ge$. Maxima and minima together are called **extrema**.
+:::
+
+A global maximum is the highest point of the whole graph. A local one is the top of a hill, and there may be a higher hill elsewhere.
+
+Take a point $c$ with a whole open interval around it in the domain. If $f'(c)=0$ or $f'(c)$ does not exist, $c$ is called a **critical point**. By Fermat's theorem, an extremum inside the domain can only be at a critical point. This gives a method.
+
+:::note[Theorem (extrema on a closed interval)]
+Let $f$ be continuous on $[a,b]$. Then $f$ has a global maximum and a global minimum, and each is taken at $a$, at $b$ or at a critical point.
+:::
+
+<details>
+<summary>Proof</summary>
+
+They exist by the extreme value theorem from [continuity](/mathematics/calculus-1/continuity/). Suppose one of them is at a point $c$ inside $(a,b)$. If $f'(c)$ exists, Fermat's theorem gives $f'(c)=0$. So $c$ is a critical point either way.
+
+</details>
+
+So we only compare the values of $f$ at the ends and at the critical points. For the box,
+
+$$
+\begin{aligned}
+V(x)&=4x^3-52x^2+160x,\\
+V'(x)&=12x^2-104x+160\\
+&=4(x-2)(3x-20).
+\end{aligned}
+$$
+
+The derivative is $0$ at $x=2$ and at $x=\frac{20}{3}$, and the second number is outside $[0,5]$. We compare $V(0)=0$, $V(2)=144$ and $V(5)=0$. The largest box has $x=2$ and holds $144$ cm³. Now we are sure.
+
+To tell what kind of point a critical point is, look at the sign of $f'$ on both sides.
+
+:::note[Theorem (first derivative test)]
+Let $f$ be continuous around $c$ and differentiable there, except perhaps at $c$.
+
+- If $f'>0$ just left of $c$ and $f'<0$ just right of it, $f$ has a local maximum at $c$.
+- If $f'<0$ on the left and $f'>0$ on the right, it has a local minimum.
+- If $f'>0$ on both sides, or $f'<0$ on both sides, it has neither.
+:::
+
+<details>
+<summary>Proof</summary>
+
+In the first case, $f$ is strictly increasing up to $c$ and strictly decreasing from $c$ on. So $f(x)<f(c)$ on both sides. The second case is the same with the signs swapped. In the third, $f$ rises through $c$ or falls through $c$, so it has larger and smaller values arbitrarily close.
+
+</details>
+
+### Convexity: how the graph bends
+
+The derivative of $f'$ is the **second derivative** $f''$. It says how fast the slope changes.
+
+:::note[Definition]
+Let $f$ be differentiable on an open interval. It is **convex** there when $f'$ is strictly increasing, and **concave** when $f'$ is strictly decreasing. A point where $f$ has a tangent and changes from convex to concave, or back, is an **inflection point**.
+:::
+
+A convex graph bends upwards like a cup, and a concave graph bends downwards like a cap. Many books define convexity with chords instead: every chord lies on or above the graph. That wider definition also counts straight lines as convex.
+
+<Plot
+  x={[-2.4, 2.4]}
+  y={[-3.6, 3.6]}
+  height={320}
+  alt="Graph of x³ − 3x. Left of 0 it bends downwards and stays below its tangent. Right of 0 it bends upwards and stays above its tangent."
+  curves={[{ f: (x) => x ** 3 - 3 * x, label: 'y=x^3-3x', at: 2, place: 'w' }]}
+  lines={[
+    { from: [-1.7, 2], to: [-0.3, 2], color: 'blue' },
+    { from: [0.3, -2], to: [1.7, -2], color: 'blue' },
+  ]}
+  points={[
+    { at: [-1, 2], color: 'blue' },
+    { at: [1, -2], color: 'blue' },
+    { at: [0, 0], color: 'copper' },
+  ]}
+>
+Concave on the left, convex on the right. The inflection point is at $0$.
+</Plot>
+
+:::note[Theorem]
+Let $f''$ exist on an open interval.
+
+- If $f''>0$ there, $f$ is convex, and if $f''<0$, it is concave.
+- If $f$ is convex, its graph lies above each of its tangents, except at the point of contact. If $f$ is concave, it lies below.
+- If $c$ is an inflection point, then $f''(c)=0$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+The first part is the theorem on the sign of the derivative, applied to $f'$.
+
+For the second, take a convex $f$ and a point $x\neq a$. The mean value theorem gives a $c$ between $a$ and $x$ with $f(x)-f(a)=f'(c)(x-a)$. So
+
+$$
+\begin{aligned}
+&f(x)-f(a)-f'(a)(x-a)\\
+&=\bigl(f'(c)-f'(a)\bigr)(x-a).
+\end{aligned}
+$$
+
+The left side is the height of the graph above the tangent at $a$. Since $f'$ is strictly increasing, the two factors on the right have the same sign, so the product is positive. For a concave $f$, apply this to $-f$.
+
+For the third, $f'$ rises on one side of $c$ and falls on the other. It is continuous at $c$, because $f''(c)$ exists. So $f'$ has a local extremum at $c$, and Fermat's theorem gives $f''(c)=0$.
+
+</details>
+
+The second derivative also gives a quick test for a critical point.
+
+:::note[Theorem (second derivative test)]
+Let $f'(c)=0$. If $f''(c)>0$, then $f$ has a local minimum at $c$. If $f''(c)<0$, it has a local maximum.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Since $f'(c)=0$,
+
+$$
+f''(c)=\lim_{h\to 0}\frac{f'(c+h)}{h}.
+$$
+
+If $f''(c)>0$, the fraction is positive for all small $h\neq 0$. So $f'(c+h)$ has the sign of $h$: negative on the left, positive on the right. The first derivative test gives a minimum. The other case is similar.
+
+</details>
+
+For the box, $V''(x)=24x-104$ and $V''(2)=-56<0$: a maximum, as we found.
+
+### Asymptotes
+
+:::note[Definition]
+A line is an **asymptote** when the graph gets as close to it as we like, far up, far down or far to one side.
+
+- **Vertical**, $x=a$: the limit of $f$ at $a$ from one side is $\infty$ or $-\infty$.
+- **Horizontal**, $y=L$: $f(x)\to L$ as $x\to\infty$ or as $x\to-\infty$.
+- **Slanted**, $y=mx+q$ with $m\neq 0$: $f(x)-(mx+q)\to 0$ as $x\to\infty$ or as $x\to-\infty$.
+:::
+
+For a slanted asymptote, first find $m=\lim\frac{f(x)}{x}$ and then $q=\lim\bigl(f(x)-mx\bigr)$, both as $x$ tends to the same infinity. Both limits must be finite numbers, and $m\neq 0$. Otherwise there is no slanted asymptote on that side.
+
+## A worked example
+
+Let's study $f(x)=\frac{x^2}{x^2+3}$ and sketch its graph.
+
+**1. Domain and symmetry.** The denominator is never $0$, so $f$ is defined everywhere. Also $f(-x)=f(x)$, so the graph is its own mirror image across the $y$ axis.
+
+**2. Points on the axes.** $f(0)=0$, and $f(x)=0$ only at $x=0$.
+
+**3. Asymptotes.** There is no vertical one, because $f$ is continuous everywhere. Far away,
+
+$$
+f(x)=\frac{1}{1+3/x^2}\to 1.
+$$
+
+So $y=1$ is a horizontal asymptote on both sides.
+
+**4. First derivative.** By the quotient rule,
+
+$$
+\begin{aligned}
+f'(x)&=\frac{2x(x^2+3)-x^2\cdot 2x}{(x^2+3)^2}\\[2ex]
+&=\frac{6x}{(x^2+3)^2}.
+\end{aligned}
+$$
+
+It has the sign of $x$. So $f$ falls for $x<0$, rises for $x>0$ and has its minimum at $0$.
+
+**5. Second derivative.** We use the quotient rule again. By the chain rule, the derivative of the bottom $(x^2+3)^2$ is $2(x^2+3)\cdot 2x=4x(x^2+3)$. One factor $x^2+3$ then cancels from top and bottom:
+
+$$
+\begin{aligned}
+f''(x)&=\frac{6(x^2+3)-24x^2}{(x^2+3)^3}\\[2ex]
+&=\frac{18\,(1-x^2)}{(x^2+3)^3}.
+\end{aligned}
+$$
+
+It is positive for $-1<x<1$ and negative outside. So the graph changes its bending at $x=-1$ and $x=1$, where $f(x)=\frac14$.
+
+**6. Collect the facts in a table.**
+
+| $x$ | $f'$ | $f''$ | The graph |
+|---|---|---|---|
+| $x<-1$ | $-$ | $-$ | falls, concave |
+| $-1<x<0$ | $-$ | $+$ | falls, convex |
+| $0<x<1$ | $+$ | $+$ | rises, convex |
+| $x>1$ | $+$ | $-$ | rises, concave |
+
+**7. Sketch.** Draw the asymptote, mark the minimum and the two inflection points, and join them as the table says.
+
+<Plot
+  x={[-6, 6]}
+  y={[-0.3, 1.3]}
+  height={260}
+  yTicks={[0.5]}
+  alt="Graph of x²/(x²+3). It has its minimum at 0, inflection points at −1 and 1 and approaches the line y = 1 on both sides."
+  curves={[{ f: (x) => (x * x) / (x * x + 3), label: 'y=f(x)', at: 3, place: 'se' }]}
+  lines={[{ through: [0, 1], slope: 0, label: 'y=1', at: -4.5, place: 'n', color: 'blue', dashed: true }]}
+  points={[
+    { at: [0, 0], color: 'copper' },
+    { at: [-1, 0.25], color: 'copper' },
+    { at: [1, 0.25], color: 'copper' },
+  ]}
+>
+The graph gets close to the dashed line $y=1$ and stays below it.
+</Plot>
+
+## Your turn
+
+### With hints
+
+A closed tin can in the shape of a cylinder must hold $330$ cm³. Which radius $r$ and height $h$ use the least metal?
+
+<details>
+<summary>Hint 1: what to make small, and what is fixed</summary>
+
+The metal is two circles and a side that unrolls into a rectangle. Its area is $2\pi r^2+2\pi rh$. The volume is fixed: $\pi r^2h=330$.
+
+</details>
+
+<details>
+<summary>Hint 2: one variable</summary>
+
+From the volume, $h=\frac{330}{\pi r^2}$. So the area is
+
+$$
+S(r)=2\pi r^2+\frac{660}{r},\quad r>0.
+$$
+
+</details>
+
+<details>
+<summary>Hint 3: the derivative</summary>
+
+$$
+S'(r)=4\pi r-\frac{660}{r^2}
+$$
+
+Where is it $0$, and what is its sign on each side?
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+$S'(r)=0$ means $r^3=\frac{165}{\pi}$, which gives $r\approx 3.74$ cm. Since $S'$ is strictly increasing, it is negative before this $r$ and positive after it. So $S$ falls and then rises: this is the global minimum on $(0,\infty)$.
+
+Since $\frac{330}{\pi}=2r^3$, the height is $h=\frac{2r^3}{r^2}=2r\approx 7.49$ cm: the can is as tall as it is wide. The area is about $264$ cm².
+
+{/* check: $330/(\pi\cdot 3.744938^2)\approx 7.48988$, $2\pi\cdot 3.744938^2+660/3.744938\approx 264.357$ */}
+
+The interval $(0,\infty)$ is not closed, so we could not compare values at the ends. The sign of the derivative did that work.
+
+</details>
+
+### On your own
+
+Study $g(x)=\frac{x^2}{x-1}$: domain, asymptotes, extrema, convexity. Then sketch the graph.
+
+<details>
+<summary>Solution</summary>
+
+The domain is every $x\neq 1$. As $x\to 1$, the top tends to $1$ and the bottom to $0$. The bottom is negative left of $1$ and positive right of it, so $g(x)\to-\infty$ from the left and $g(x)\to\infty$ from the right: $x=1$ is a vertical asymptote. Dividing gives
+
+$$
+g(x)=x+1+\frac{1}{x-1},
+$$
+
+and the last term tends to $0$ far away. So $y=x+1$ is a slanted asymptote on both sides.
+
+The derivatives are
+
+$$
+\begin{aligned}
+g'(x)&=\frac{x(x-2)}{(x-1)^2},\\[2ex]
+g''(x)&=\frac{2}{(x-1)^3}.
+\end{aligned}
+$$
+
+So $g$ rises on $(-\infty,0]$, falls on $[0,1)$ and on $(1,2]$, and rises on $[2,\infty)$. It has a local maximum $g(0)=0$ and a local minimum $g(2)=4$. It is concave for $x<1$ and convex for $x>1$. There is no inflection point, because $g$ is not defined at $1$.
+
+<Plot
+  x={[-4, 6]}
+  y={[-6, 10]}
+  height={340}
+  xTicks={[-4, 2, 4, 6]}
+  alt="Graph of x²/(x−1). Two branches on either side of the line x = 1, both approaching the line y = x + 1."
+  curves={[
+    { f: (x) => (x * x) / (x - 1), on: [-4, 0.9] },
+    { f: (x) => (x * x) / (x - 1), on: [1.1, 6], label: 'y=g(x)', at: 5, place: 'nw' },
+  ]}
+  lines={[
+    { x: 1, color: 'blue', dashed: true },
+    { through: [0, 1], slope: 1, color: 'blue', dashed: true },
+  ]}
+  points={[
+    { at: [0, 0], color: 'copper' },
+    { at: [2, 4], color: 'copper' },
+  ]}
+/>
+
+The local maximum is lower than the local minimum. Local means only "compared with the points nearby".
+
+</details>
+
+## Where the tests stop working
+
+**A zero second derivative says nothing.** At $0$, each of $x^4$, $-x^4$ and $x^3$ has first and second derivative $0$. The first has a minimum, the second a maximum, the third neither. Use the first derivative test then.
+
+**An inflection point needs a change.** $x^4$ has second derivative $0$ at $0$, but it is positive on both sides. So $0$ is not an inflection point.
+
+**An extremum without a derivative.** $|x|$ has its minimum at $0$, where there is no derivative. Solving $f'(x)=0$ alone would miss it.
+
+**No largest value at all.** On the open interval $(0,1)$, $f(x)=x$ comes as close to $1$ as we like and never reaches it. The theorem on closed intervals needs both ends.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Solving $f'(x)=0$ and stopping.** Check the sign around each solution, and on a closed interval compare with the values at the ends.
+- **Taking every zero of $f''$ as an inflection point.** The bending must change there.
+- **Answering with the wrong number.** In the box problem, $2$ is the side of the cut and $144$ is the volume. Read what the question asks for.
+- **Believing that a graph never crosses an asymptote.** It may cross a horizontal or slanted one. $\frac{\sin x}{x}$ crosses $y=0$ again and again.
+:::
+
+## Check yourself
+
+<Question>
+$f'(x)=(x-1)^2(x-3)$. Where does $f$ have a local extremum?
+
+- [ ] At $1$ and at $3$
+  - Check the sign of $f'$ on both sides of $1$.
+- [x] Only at $3$
+- [ ] Only at $1$
+  - Look at what $f'$ does around $1$ and around $3$.
+
+At $3$ the derivative goes from negative to positive, so there is a minimum. At $1$ it is negative on both sides.
+</Question>
+
+<Question>
+What are the largest and smallest values of $f(x)=x^2$ on $[-1,2]$?
+
+- [ ] $4$ and $1$
+  - Those are the values at the two ends. Is there a critical point between them?
+- [ ] $1$ and $0$
+  - Compare the value at the right end too.
+- [x] $4$ and $0$
+
+The candidates are $f(-1)=1$, $f(0)=0$ and $f(2)=4$.
+</Question>
+
+<Question>
+From earlier material: what is $\lim_{x\to\infty}\frac{3x+1}{x-2}$?
+
+- [x] $3$
+- [ ] $-\frac12$
+  - That is the value at $x=0$. We need what happens for very large $x$.
+- [ ] $\infty$
+  - Top and bottom both grow. Divide both by $x$.
+
+Dividing by $x$ gives $\frac{3+1/x}{1-2/x}\to 3$. So $y=3$ is a horizontal asymptote of this function.
+</Question>
+
+<Question>
+$f'(a)>0$ and $f''(a)<0$. Near $a$, with $f''$ negative around $a$, the graph
+
+- [ ] rises and is convex
+  - The sign of $f''$ gives the bending. Which way does a negative one bend?
+- [x] rises and is concave
+- [ ] falls and is concave
+  - Rising or falling comes from the sign of $f'$.
+
+It goes up, but less and less steeply.
+</Question>
+
+## Where it is used
+
+To fit a model is to find the values that make its error smallest. Take the model $y=wx$ and the data points $(1,2)$, $(2,4)$ and $(3,5)$. The sum of the squared errors is
+
+$$
+E(w)=(w-2)^2\!+\!(2w-4)^2\!+\!(3w-5)^2.
+$$
+
+Here $E'(w)=28w-50$ and $E''(w)=28>0$. So $E$ is convex, and its only critical point, $w=\frac{25}{14}\approx 1.7857$, is the global minimum.
+
+A computer can also walk there by **gradient descent**, small steps against the slope:
+
+```python
+def E(w):
+    return sum((w * x - y) ** 2 for x, y in data)
+
+def slope(w):
+    return sum(2 * x * (w * x - y) for x, y in data)
+
+data = [(1, 2), (2, 4), (3, 5)]
+w = 0.0
+for step in range(1, 6):
+    w = w - 0.02 * slope(w)
+    print(step, round(w, 4), round(E(w), 4))
+```
+
+It prints
+
+```text
+1 1.0 9.0
+2 1.44 2.0304
+3 1.6336 0.6811
+4 1.7188 0.4199
+5 1.7563 0.3693
+```
+
+The values of $w$ approach $1.7857$. With a convex error there is no other valley to get stuck in. The error of a neural network is in general not convex, so the same walk may end in a local minimum or on a flat part.
+
+## Summary
+
+- On a closed interval, a continuous function takes its largest and smallest values at the ends or at critical points.
+- A change of sign of $f'$ tells a maximum from a minimum. So does the sign of $f''(c)$ when $f'(c)=0$, unless $f''(c)=0$.
+- $f''>0$ means convex and $f''<0$ concave. At an inflection point the bending changes.
+- Vertical, horizontal and slanted asymptotes come from limits.
+- To study a function: domain, points on the axes, asymptotes, $f'$, $f''$, table, sketch.
+
+So far the derivative took us from a function to its rate of change. The next chapter, on the integral, goes the other way: it adds up small pieces to find areas and totals.
+
+## Watch and read more
+
+- [Derivatives and the Shape of a Graph](https://openstax.org/books/calculus-volume-1/pages/4-5-derivatives-and-the-shape-of-a-graph), from the free textbook *Calculus Volume 1* by OpenStax.
+- [Applied Optimization Problems](https://openstax.org/books/calculus-volume-1/pages/4-7-applied-optimization-problems), from the same book, with many more problems.

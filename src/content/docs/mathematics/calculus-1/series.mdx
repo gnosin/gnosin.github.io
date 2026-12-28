@@ -1,0 +1,558 @@
+---
+title: Series
+description: What a sum with infinitely many terms means, and the tests that tell whether it settles on a number or not.
+sidebar:
+  order: 11
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- say what it means for a sum with infinitely many terms to converge,
+- add up a geometric series,
+- choose a test that decides whether a series converges,
+- tell absolute convergence apart from conditional convergence.
+
+You need [limits of sequences](/mathematics/calculus-1/sequences/), above all the fact that a monotone and bounded sequence converges. For one of the tests you also need [improper integrals](/mathematics/calculus-1/fundamental-theorem/).
+
+## The problem
+
+You have a pile of identical books, and you stack them at the edge of a table. Each book sticks out a little beyond the one below it. How far past the edge of the table can the top book reach without the pile falling?
+
+We measure in book lengths. Build from the top down. The top book can stick out over the second by $\frac12$: then its middle is right above the edge of the second book. The top two books together can stick out over the third by $\frac14$, the top three over the fourth by $\frac16$, and in general the top $k$ books by $\frac{1}{2k}$.
+
+<details>
+<summary>Why the shift is 1/(2k)</summary>
+
+A group of books stays put when its centre of mass is above whatever holds it. Suppose the top $k-1$ books are placed as far out as possible. Then their centre of mass is right above the edge of book $k$. The middle of book $k$ is $\frac12$ further in.
+
+So, measured inwards from the edge of book $k$, we have $k-1$ books with their centre at $0$ and one book with its centre at $\frac12$. The centre of all $k$ books is at
+
+$$
+\frac{(k-1)\cdot 0+1\cdot\frac12}{k}=\frac{1}{2k}.
+$$
+
+The edge of whatever lies below can be put right there.
+
+</details>
+
+With $n$ books, the top one reaches this far past the table:
+
+$$
+\frac12+\frac14+\frac16+\cdots+\frac{1}{2n}
+$$
+
+{/* check: $\frac12+\frac14=0.75$ */}
+
+| Books | 1 | 2 | 3 | 4 | 10 |
+|---|---|---|---|---|---|
+| Reach (book lengths) | 0.5 | 0.75 | 0.917 | 1.042 | 1.464 |
+
+With four books, the top one is already completely beyond the table. Now guess: with as many books as you like, can the reach be $3$ lengths? Or $100$? Or is there a distance that no pile can pass?
+
+The question is about a sum that goes on for ever. The next sections give it a meaning.
+
+## The picture
+
+Add the terms of a sum one at a time and mark each total as a dot. The reach of the books is half of the sum $1+\frac12+\frac13+\cdots$, the first choice below. The sign $\sum$ means "add up", here for $n=1,2,3,\dots$
+
+Guess first: for which of the four sums do the dots stay under some ceiling, however many terms you add?
+
+<Explore scene="partial-sums" alt="Interactive picture: the totals of a sum as more terms are added, with a ceiling line">
+  <label for="shape">Sum</label>
+  <label for="N">Number of terms $N$</label>
+  <label for="M">Ceiling $M$</label>
+  <label for="add">Add one term</label>
+  <label for="double">Double the number of terms</label>
+
+  <p>Last term added = <output name="term" /></p>
+  <p class="copper">Total of the first $N$ terms = **<output name="sum" />**</p>
+  <p class="blue" data-when="passed">The total is above $M=$ <output name="M" /> for the first time at term number <output name="first" />.</p>
+  <p data-when="below">With these terms, the total has not gone above $M=$ <output name="M" />.</p>
+</Explore>
+
+Now try these three:
+
+1. Choose $\sum\frac{1}{2^n}$ with $M=1$. Can you make the total pass the ceiling?
+2. Choose $\sum\frac{1}{n^2}$. Which ceilings does it pass: $1.5$? $2$?
+3. Choose $\sum\frac1n$ and set $M=5$. How many terms do you need? Then try $M=6$.
+
+The last choice has terms that are positive and negative in turn. Watch what its dots do.
+
+<details>
+<summary>Answers</summary>
+
+{/* check: $1-\frac{1}{16}=\frac12+\frac14+\frac18+\frac1{16}$ */}
+
+1. No. After $N$ terms the total is $1-\frac{1}{2^N}$, which is always below $1$.
+2. It passes $1.5$ at the 7th term. It never passes $2$, as we prove below.
+3. The total first passes $5$ at the 83rd term. It does not reach $6$ within $100$ terms, but it does at the 227th. A picture cannot tell you whether it passes every ceiling. That needs a proof.
+
+The dots of the last sum jump up and down, by less each time, and close in on a number near $0.69$.
+
+</details>
+
+## The definition
+
+A reminder: a sequence $s_1,s_2,s_3,\dots$ **converges** to $S$ when its terms get as close to $S$ as we like and stay there, from some place on.
+
+A **series** is a sum with infinitely many terms, $a_1+a_2+a_3+\cdots$. We cannot do infinitely many additions, so we look at the totals along the way.
+
+:::note[Definition]
+The **partial sum** $s_N$ is the total of the first $N$ terms:
+
+$$
+s_N=a_1+a_2+\cdots+a_N.
+$$
+
+If the sequence $s_N$ converges to a real number $S$, we say that the series **converges** and that $S$ is its **sum**. We write
+
+$$
+\sum_{n=1}^{\infty}a_n=S.
+$$
+
+Otherwise the series **diverges**.
+:::
+
+Under the sign $\sum$ you see where $n$ starts. The $\infty$ over it says that $n$ never stops. A series may also start at $n=0$ or at any other whole number. When the start does not matter, we write just $\sum a_n$.
+
+### The geometric series
+
+In a **geometric series** each term is the one before times the same number $r$, as in $1+r+r^2+r^3+\cdots$.
+
+:::note[Theorem]
+If $|r|<1$, then
+
+$$
+\sum_{n=0}^{\infty}r^n=\frac{1}{1-r}.
+$$
+
+If $|r|\ge 1$, the series diverges.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Let $s=1+r+\cdots+r^{N-1}$. Then $rs=r+r^2+\cdots+r^N$, so $s-rs=1-r^N$. For $r\neq 1$ this gives
+
+$$
+s=\frac{1-r^N}{1-r}.
+$$
+
+If $|r|<1$, then $r^N\to 0$, so $s\to\frac{1}{1-r}$. If $|r|\ge 1$, the terms $r^n$ do not tend to $0$, and by the next theorem the series diverges.
+
+</details>
+
+For example, $1+\frac12+\frac14+\cdots=\frac{1}{1-\frac12}=2$. Without the first term $1$, we get the sum from the picture: $\frac12+\frac14+\cdots=1$.
+
+### The terms must tend to zero
+
+:::note[Theorem]
+If $\sum a_n$ converges, then $a_n\to 0$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+For $n\ge 2$ we have $a_n=s_n-s_{n-1}$. Both $s_n$ and $s_{n-1}$ tend to the sum $S$, so $a_n\to S-S=0$.
+
+</details>
+
+So if the terms do **not** tend to $0$, the series diverges. It does not work the other way round. The terms of $\sum\frac1n$ tend to $0$, and yet:
+
+:::note[Theorem]
+The **harmonic series** $\sum_{n=1}^{\infty}\frac1n$ diverges.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Group the terms in blocks that double in length:
+
+$$
+\begin{aligned}
+&1+\frac12+\left(\frac13+\frac14\right)\\[2ex]
+&+\left(\frac15+\frac16+\frac17+\frac18\right)+\cdots
+\end{aligned}
+$$
+
+The block that ends at $\frac{1}{2^k}$ has $2^{k-1}$ terms, each at least $\frac{1}{2^k}$. So each block adds at least $\frac12$. There are as many blocks as we like, so the partial sums pass every ceiling.
+
+</details>
+
+This answers the question about the books. The reach is half of a harmonic partial sum, so it passes **every** distance. It does so very slowly: for $2$ lengths you need $31$ books, and for $3$ lengths, $227$.
+
+### Sums, multiples and order
+
+:::note[Theorem]
+Suppose $\sum a_n$ and $\sum b_n$ converge, and $c$ is a number. Then $\sum(a_n+b_n)$ and $\sum ca_n$ converge, and
+
+$$
+\begin{aligned}
+\sum(a_n+b_n)&=\sum a_n+\sum b_n,\\
+\sum ca_n&=c\sum a_n.
+\end{aligned}
+$$
+
+If also $a_n\le b_n$ for every $n$, then $\sum a_n\le\sum b_n$.
+:::
+
+These follow from the same rules for the limits of the partial sums. Also, changing, adding or removing a **finite** number of terms can change the sum, but not whether the series converges.
+
+### Terms that are never negative
+
+When every $a_n\ge 0$, the partial sums never go down. An increasing sequence converges exactly when it is bounded. So:
+
+:::note[Theorem]
+A series with $a_n\ge 0$ converges exactly when its partial sums stay below some ceiling.
+
+**Comparison test.** If $0\le a_n\le b_n$ for every $n$ and $\sum b_n$ converges, then $\sum a_n$ converges. So if $\sum a_n$ diverges, $\sum b_n$ diverges too.
+:::
+
+The partial sums of $\sum a_n$ are at most those of $\sum b_n$. If the second stay below a ceiling, so do the first.
+
+Now we can keep our promise about $\sum\frac{1}{n^2}$. For $n\ge 2$,
+
+$$
+\frac{1}{n^2}\le\frac{1}{n(n-1)}=\frac{1}{n-1}-\frac1n.
+$$
+
+When we add these from $n=2$ to $N$, almost everything cancels and $1-\frac1N$ is left. So every partial sum of $\sum\frac{1}{n^2}$ is below $1+1=2$, and the series converges.
+
+### The integral and condensation tests
+
+:::note[Theorem]
+**Integral test.** Let $f$ be continuous, decreasing and never negative for $x\ge 1$. Then $\sum f(n)$ converges exactly when $\int_1^{\infty}f(x)\,dx$ converges.
+:::
+
+The picture shows why. A box of width $1$ and height $f(n)$, standing on $[n,n+1]$, covers the area under the curve there.
+
+<Plot
+  x={[0, 7]}
+  y={[-0.12, 1.2]}
+  height={260}
+  xTicks={[1, 2, 3, 4, 5, 6]}
+  yTicks={[1]}
+  alt="The curve y = 1/x with boxes of width 1 and heights 1, 1/2, 1/3, 1/4 and 1/5 that cover the area under it."
+  areas={[
+    { x: [1, 2], y: [0, 1] },
+    { x: [2, 3], y: [0, 0.5] },
+    { x: [3, 4], y: [0, 0.3333] },
+    { x: [4, 5], y: [0, 0.25] },
+    { x: [5, 6], y: [0, 0.2] },
+  ]}
+  curves={[{ f: (x) => 1 / x, on: [0.85, 7], label: 'y=\\frac{1}{x}', at: 1.4, place: 'ne' }]}
+>
+The boxes hold more area than lies under the curve. Since $\int_1^N\frac1x\,dx=\ln N$ grows without bound, so do the sums of the boxes.
+</Plot>
+
+<details>
+<summary>Proof</summary>
+
+Since $f$ is decreasing, on $[n,n+1]$ it lies between $f(n+1)$ and $f(n)$. So
+
+$$
+f(n+1)\le\int_n^{n+1}f(x)\,dx\le f(n).
+$$
+
+Add these for $n=1,\dots,N-1$:
+
+$$
+s_N-f(1)\le\int_1^N f(x)\,dx\le s_{N-1}.
+$$
+
+If the improper integral converges, the left inequality keeps $s_N$ below a ceiling. If it diverges, the integrals grow without bound, and the right inequality makes $s_{N-1}$ do the same.
+
+</details>
+
+:::note[Theorem]
+**Condensation test.** Let $a_n\ge 0$ be decreasing. Then $\sum a_n$ converges exactly when the series
+
+$$
+\sum_{k=0}^{\infty}2^ka_{2^k}
+$$
+
+converges.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take the block of $2^k$ terms from $a_{2^k}$ to $a_{2^{k+1}-1}$. Each term is at most $a_{2^k}$, so the block is at most $2^ka_{2^k}$. So if the new series converges, the partial sums of $\sum a_n$ are bounded.
+
+Each term of the block is also at least $a_{2^{k+1}}$. So the block is at least $2^ka_{2^{k+1}}$, which is half of $2^{k+1}a_{2^{k+1}}$. So if the partial sums of $\sum a_n$ are bounded, those of the new series are bounded too.
+
+</details>
+
+With it we can settle all the series $\sum\frac{1}{n^p}$, for $p>0$. The new terms are
+
+$$
+2^k\cdot\frac{1}{(2^k)^p}=\left(2^{1-p}\right)^k,
+$$
+
+a geometric series. Its ratio is below $1$ exactly when $p>1$. For $p\le 0$ the terms do not tend to $0$. So $\sum\frac{1}{n^p}$ converges exactly when $p>1$.
+
+### Terms of both signs
+
+:::note[Definition]
+A series $\sum a_n$ **converges absolutely** when $\sum|a_n|$ converges. It **converges conditionally** when it converges but $\sum|a_n|$ does not.
+:::
+
+:::note[Theorem]
+A series that converges absolutely converges.
+:::
+
+<details>
+<summary>Proof</summary>
+
+We have $0\le a_n+|a_n|\le 2|a_n|$. By the comparison test, $\sum(a_n+|a_n|)$ converges. Subtract the convergent series $\sum|a_n|$, and we are left with $\sum a_n$.
+
+</details>
+
+A series whose terms are positive and negative in turn is called **alternating**.
+
+:::note[Theorem]
+**Alternating series test.** Let $b_n\ge 0$ be decreasing with $b_n\to 0$. Then $b_1-b_2+b_3-b_4+\cdots$ converges. Its sum $S$ satisfies
+
+$$
+|S-s_N|\le b_{N+1}.
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+The even partial sums go up, because $s_{2m+2}=s_{2m}+(b_{2m+1}-b_{2m+2})$ and the bracket is not negative. The odd ones go down for the same reason. Also $s_{2m+1}=s_{2m}+b_{2m+1}\ge s_{2m}$. So every even partial sum is at most $s_1$, and the even ones converge to some $S$. Since $b_{2m+1}\to 0$, the odd ones converge to $S$ too.
+
+The sum $S$ lies between any two neighbours $s_N$ and $s_{N+1}$, which are $b_{N+1}$ apart.
+
+</details>
+
+So $1-\frac12+\frac13-\cdots$ converges, but only conditionally, because without the signs it is the harmonic series.
+
+### The ratio and root tests
+
+These two compare a series with a geometric one.
+
+:::note[Theorem]
+**Ratio test.** Let $a_n\neq 0$ and suppose that $\left|\frac{a_{n+1}}{a_n}\right|\to q$.
+
+**Root test.** Suppose that $\sqrt[n]{|a_n|}\to q$.
+
+In both tests, if $q<1$ the series converges absolutely. If $q>1$, or if the expression tends to $\infty$, it diverges. If $q=1$, the test says nothing.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Let $q<1$ and pick a number $r$ with $q<r<1$. In the root test, from some $n$ on we have $\sqrt[n]{|a_n|}\le r$, that is, $|a_n|\le r^n$. In the ratio test, from some $N$ on we have $|a_{n+1}|\le r|a_n|$, so $|a_{N+k}|\le r^k|a_N|$. In both cases the comparison test with a geometric series gives the result.
+
+If $q>1$, or if the expression tends to $\infty$, then from some place on $|a_n|$ either stays above $1$ (root) or keeps growing (ratio). Either way, the terms do not tend to $0$.
+
+</details>
+
+## A worked example
+
+Does $\sum_{n=1}^{\infty}\frac{n^2}{3^n}$ converge?
+
+**1. Look at the terms.** The first ones are $\frac13,\frac49,\frac13,\frac{16}{81}$. After the second one they seem to shrink, but that alone proves nothing.
+
+**2. Choose a test.** There is a power $3^n$, so we try the ratio test.
+
+**3. Write the ratio.**
+
+$$
+\begin{aligned}
+\frac{a_{n+1}}{a_n}&=\frac{(n+1)^2}{3^{n+1}}\cdot\frac{3^n}{n^2}\\[2ex]
+&=\frac13\left(1+\frac1n\right)^2
+\end{aligned}
+$$
+
+**4. Take the limit.** Since $\frac1n\to 0$, the ratio tends to $q=\frac13$.
+
+**5. Conclude.** $q<1$, so the series converges.
+
+The test does not give the sum. The computer can give a good idea of it: the first $10$ terms add to about $1.4989$, and the first $20$ to about $1.49999993$.
+
+## Your turn
+
+### With hints
+
+Does $\sum_{n=2}^{\infty}\frac{1}{n(\ln n)^2}$ converge? It starts at $n=2$ because $\ln 1=0$.
+
+<details>
+<summary>Hint 1: which test</summary>
+
+The terms are positive and decreasing. The ratio tends to $1$, so the ratio test says nothing. Try condensation.
+
+</details>
+
+<details>
+<summary>Hint 2: the new terms</summary>
+
+Put $n=2^k$, starting at $k=1$. Remember that $\ln 2^k=k\ln 2$.
+
+$$
+2^k\cdot\frac{1}{2^k(k\ln 2)^2}
+$$
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+The new terms are $\frac{1}{(\ln 2)^2}\cdot\frac{1}{k^2}$. The series $\sum\frac{1}{k^2}$ converges, so the new series converges, and so does the one we started with. Starting at $n=2$ makes no difference to the test.
+
+</details>
+
+### On your own
+
+Look at $\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{\sqrt n}$. Does it converge absolutely, conditionally or not at all? How many terms make sure that $s_N$ is within $0.1$ of the sum?
+
+<details>
+<summary>Solution</summary>
+
+{/* check: $\frac{1}{\sqrt{100}}=0.1$ */}
+
+The numbers $b_n=\frac{1}{\sqrt n}$ decrease to $0$, so the series converges by the alternating series test. Without the signs we get $\sum\frac{1}{n^{1/2}}$, which diverges because $p=\frac12\le 1$. So the convergence is conditional.
+
+The error is at most $b_{N+1}=\frac{1}{\sqrt{N+1}}$. This is below $0.1$ when $N+1>100$. So $N=100$ terms are enough.
+
+</details>
+
+## When a test says nothing
+
+Both $\sum\frac1n$ and $\sum\frac{1}{n^2}$ have ratios and roots that tend to $1$. One diverges and the other converges, so no conclusion is possible from $q=1$.
+
+A useful order of questions:
+
+1. Do the terms tend to $0$? If not, the series diverges.
+2. Is it a geometric series, or $\sum\frac{1}{n^p}$? Then you know the answer.
+3. Are there powers like $3^n$ or factorials $n!=1\cdot 2\cdot 3\cdots n$? Try the ratio or root test.
+4. Do the signs alternate? Test $\sum|a_n|$ first, then the alternating series test.
+5. Are the terms positive? Compare, condense or integrate.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **"The terms tend to $0$, so the series converges."** The harmonic series shows that this is false. Terms that tend to $0$ are needed, but not enough.
+- **Mixing up the terms and the sum.** For $\sum\frac{1}{2^n}$ the terms tend to $0$ and the partial sums tend to $1$.
+- **Comparing the wrong way.** Being smaller than a divergent series, or larger than a convergent one, tells you nothing.
+- **Using the alternating series test without checking that $b_n$ decreases.** Alternating signs and $b_n\to 0$ are not enough.
+:::
+
+## Check yourself
+
+<Question>
+What is $\sum_{n=0}^{\infty}\left(\frac13\right)^n$?
+
+- [ ] $\frac13$
+  - That is the second term. Use the formula for the whole series.
+- [x] $\frac32$
+- [ ] $\frac12$
+  - That is the sum without the term for $n=0$, which equals $1$.
+
+The formula gives $\frac{1}{1-\frac13}=\frac32$.
+</Question>
+
+<Question>
+From earlier material: find the limit of $\frac{2n+1}{n+3}$. What does it tell you about $\sum\frac{2n+1}{n+3}$?
+
+- [ ] It converges to $2$.
+  - $2$ is the limit of the terms. The series adds them all up.
+- [ ] Nothing, we need the ratio test.
+  - Start with the limit of the terms.
+- [x] It diverges.
+
+The sequence $\frac{2n+1}{n+3}$ tends to $2$, not to $0$. So the series diverges.
+</Question>
+
+<Question>
+Which of these series converges?
+
+- [x] $\sum\frac{1}{n^{3/2}}$
+- [ ] $\sum\frac{1}{\sqrt n}$
+  - Here $p=\frac12$. Which values of $p$ work?
+- [ ] $\sum\frac{1}{n+5}$
+  - This is the harmonic series without its first five terms.
+
+$\sum\frac{1}{n^p}$ converges exactly when $p>1$.
+</Question>
+
+<Question>
+For a series with positive terms, the ratio $\frac{a_{n+1}}{a_n}$ tends to $1$. What can you say?
+
+- [ ] It converges.
+  - Think of $\sum\frac1n$.
+- [ ] It diverges.
+  - Think of $\sum\frac{1}{n^2}$.
+- [x] Nothing yet; we need another test.
+
+With $q=1$ both things can happen.
+</Question>
+
+## Where it is used
+
+### Rewards in AI
+
+In reinforcement learning, a program that learns by trial and error gets a reward at each step. A reward that comes later counts less: after $k$ steps it is multiplied by $\gamma^k$, where $\gamma$ is a number a little below $1$. If the reward is $1$ at every step, for ever, the total is a geometric series:
+
+{/* check: $\frac{1}{1-0.99}=100$ */}
+
+$$
+\sum_{k=0}^{\infty}0.99^k=\frac{1}{1-0.99}=100.
+$$
+
+So the total is finite, and programs can compare one way of acting with another.
+
+```python
+gamma = 0.99
+total = 0.0
+for k in range(1000):
+    total += gamma**k
+print(total)  # 99.99568287525881
+```
+
+### A computer can be fooled
+
+Many programs keep numbers with about 7 digits (32-bit numbers). Here we add the harmonic series that way, until the total stops changing:
+
+```python
+import struct
+
+def single(x):
+    # round to a 32-bit number
+    return struct.unpack('f', struct.pack('f', x))[0]
+
+total = 0.0
+n = 0
+while True:
+    n += 1
+    new = single(total + single(1 / n))
+    if new == total:
+        break
+    total = new
+print(n, round(total, 2))  # 2097152 15.4
+```
+
+At term $2\,097\,152$ the new term is too small to change the total. The program seems to say that the series has sum $15.4$. It has none. Only a proof can tell.
+
+## Summary
+
+- A series converges when its partial sums tend to a number. That number is its sum.
+- $\sum_{n=0}^{\infty}r^n=\frac{1}{1-r}$ for $|r|<1$. The series $\sum\frac{1}{n^p}$ converges exactly when $p>1$.
+- Terms that do not tend to $0$ give divergence. Terms that do tend to $0$ guarantee nothing.
+- With terms that are never negative, convergence means bounded partial sums: compare, condense or integrate.
+- Absolute convergence implies convergence. Alternating series, ratio and root tests cover many other cases.
+
+So far every term was a number. The next chapter, on power series and Taylor series, puts a variable $x$ into the terms and writes functions as infinite sums.
+
+## Watch and read more
+
+- [Infinite Series](https://openstax.org/books/calculus-volume-2/pages/5-2-infinite-series), from the free textbook *Calculus Volume 2* by OpenStax, followed by sections on each test.
+- [Exploring the Infinite](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-5-exploring-the-infinite/), the part of an MIT course that covers improper integrals, series and Taylor series, with lectures and solved problems.

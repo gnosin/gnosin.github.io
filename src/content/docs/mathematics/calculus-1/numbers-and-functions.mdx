@@ -1,0 +1,547 @@
+---
+title: Numbers and functions
+description: What a function is, the families you will meet in calculus, how to move a graph and how to run a function backwards with inverses and logarithms.
+sidebar:
+  order: 1
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- write sets of numbers as intervals and use the absolute value as a distance,
+- say what a function, its domain and its range are,
+- recognise polynomials, rational, power, exponential and trigonometric functions,
+- move and stretch a graph by changing its formula,
+- find inverse functions and use logarithms to solve for an exponent.
+
+You need only school algebra: solving equations, working with fractions and powers, and reading a graph.
+
+## The problem
+
+A dish holds $100$ bacteria. Their number doubles every hour. So after $t$ hours there are
+
+$$
+N(t)=100\cdot 2^t
+$$
+
+of them. A test can start only when there are $10\,000$. When is that?
+
+{/* check: $t$ | $100\cdot 2^t$ */}
+
+| Hours $t$ | Bacteria |
+|---|---|
+| 0 | 100 |
+| 1 | 200 |
+| 2 | 400 |
+| 3 | 800 |
+| 4 | 1600 |
+| 5 | 3200 |
+| 6 | 6400 |
+| 7 | $12\,800$ |
+
+The answer lies between $6$ and $7$ hours. Guess it before you read on. Is it exactly half way, at $6.5$, or before or after that?
+
+The formula answers the question "given the time, how many bacteria?". We are asking the opposite: "given the number of bacteria, what time?". To answer it we need a rule that runs $N$ backwards.
+
+## The picture
+
+To keep the numbers small, count the bacteria in hundreds. After $t$ hours there are $2^t$ hundreds, and we want $100$ of them.
+
+The dark curve below is $f(t)=2^t$. Its point $(t,f(t))$ says: at this time, this many hundreds. Swap the two numbers and you get the point $(f(t),t)$, which says: for this many hundreds, this time. The blue curve is made of all the swapped points.
+
+Guess first: where is the swapped point, compared with the original one? Then drag either of them.
+
+<Explore scene="mirror" alt="Interactive picture: a curve, its mirror image across the line y = x, and a point on each that move together">
+  <label for="shape">Function $f$</label>
+  <label for="t">Input $t$ of $f$</label>
+  <label for="all">Show the whole function</label>
+
+  <p class="ink">$f$ takes $t$ = <output name="t" /> to $f(t)$ = **<output name="ft" />**</p>
+  <p class="blue">The mirrored point takes $f(t)$ back to $t$.</p>
+  <p data-when="broken">The grey curve is all of $f$ and the grey mirror image is all of it swapped. Some inputs on the mirror image now have more than one output, so it is not the graph of a function.</p>
+  <p data-when="fine">$f(x)=2^x$ never gives the same output twice, so nothing has to be cut off.</p>
+</Explore>
+
+Try these three:
+
+1. With $2^x$, how many hours does it take to reach $800$ bacteria, that is, $8$ hundreds? Read it on both points.
+2. Move $t$ to $0$. Where are the two points?
+3. Choose $x^2$ and show the whole function. Why can the mirror image not tell you "the" input that gave the output $1$?
+
+<details>
+<summary>Answers</summary>
+
+1. At $t=3$, the point on $f$ is $(3,8)$ and the mirrored point is $(8,3)$. So $8$ hundreds are reached after $3$ hours.
+2. At $(0,1)$ and $(1,0)$. They are each other's mirror image across the dashed line $y=x$.
+3. Both $1$ and $-1$ have the square $1$. The mirror image has two points at the input $1$, $(1,1)$ and $(1,-1)$. Keeping only $x\ge 0$ leaves one of them.
+
+</details>
+
+So the answer to our problem is the value of the blue curve at $100$. It has a name, the logarithm. Before we meet it, we need the words for functions.
+
+## The definition
+
+### Numbers, intervals and absolute value
+
+The **real numbers**, written $\mathbb{R}$, are all the points of the number line. They include the whole numbers, the fractions, and numbers such as $\sqrt{2}$ and $\pi$ that are not fractions.
+
+An **interval** is a piece of the line with no gaps. A square bracket means that the end belongs to it, a round one that it does not. The sign $\infty$ says that there is no end on that side. It is not a number, so it always gets a round bracket.
+
+| Interval | The numbers $x$ with |
+|---|---|
+| $[a,b]$ | $a\le x\le b$ |
+| $(a,b)$ | $a<x<b$ |
+| $[a,b)$ | $a\le x<b$ |
+| $[a,\infty)$ | $x\ge a$ |
+| $(a,\infty)$ | $x>a$ |
+| $(-\infty,b]$ | $x\le b$ |
+
+The interval $(a,b)$ is called **open** and $[a,b]$ is called **closed**.
+
+:::note[Definition]
+The **absolute value** of a real number $x$ is $x$ if $x\ge 0$ and $-x$ if $x<0$. It is written $|x|$.
+:::
+
+So $|5|=5$ and $|-5|=5$. Read $|x|$ as the distance of $x$ from $0$, and $|x-a|$ as the distance of $x$ from $a$. For $r>0$,
+
+$$
+|x-a|<r \iff a-r<x<a+r.
+$$
+
+The sign $\iff$ means that each side is true exactly when the other is. For example, $|x-3|<2$ describes the interval $(1,5)$.
+
+:::note[Theorem]
+For all real numbers $x$ and $y$, we have $|x+y|\le |x|+|y|$. This is the **triangle inequality**.
+:::
+
+<details>
+<summary>Proof</summary>
+
+We know that $-|x|\le x\le |x|$ and $-|y|\le y\le |y|$. Adding the two gives
+
+$$
+-(|x|+|y|)\le x+y\le |x|+|y|.
+$$
+
+A number that lies between $-r$ and $r$ is at distance at most $r$ from $0$. So $|x+y|\le |x|+|y|$.
+
+</details>
+
+### Functions
+
+:::note[Definition]
+A **function** $f$ from a set $D$ of real numbers assigns to each $x$ in $D$ exactly one number $f(x)$. The set $D$ is the **domain**. The set of all values $f(x)$ is the **range**. The **graph** of $f$ is the set of points $(x,f(x))$.
+:::
+
+The words "exactly one" matter. On a graph they mean that **every** vertical line meets it at most once.
+
+When only a formula is given, the domain is every $x$ for which the formula makes sense. For example, $\frac{1}{x-3}$ needs $x\neq 3$, and $\sqrt{x}$ needs $x\ge 0$.
+
+In the problem, $N$ is a function. Its input is the time and its value is the number of bacteria. We use it for $t\ge 0$, so its range is $[100,\infty)$.
+
+### The families you will meet
+
+| Family | Example | Domain |
+|---|---|---|
+| Polynomial | $x^3-2x+1$ | $\mathbb{R}$ |
+| Rational | $\frac{x+1}{x^2-4}$ | $x\neq \pm 2$ |
+| Power | $x^{1/2}=\sqrt{x}$ | $x\ge 0$ |
+| Exponential | $2^x$ | $\mathbb{R}$ |
+| Trigonometric | $\sin x$ | $\mathbb{R}$ |
+
+A **polynomial** adds up numbers times powers $1, x, x^2, x^3,\dots$. The highest power is its **degree**. A **rational function** is one polynomial divided by another, and it is not defined where the denominator is $0$.
+
+**Powers** have the form $x^r$ with a fixed exponent $r$. A negative exponent means one divided by the power, $x^{-n}=\frac{1}{x^n}$, and $x^{1/n}$ is the $n$th root $\sqrt[n]{x}$. The domain depends on the exponent. For a positive whole number $n$, $x^{-n}$ needs $x\neq 0$, and $\sqrt[n]{x}$ needs $x\ge 0$ when $n$ is even, but takes every $x$ when $n$ is odd.
+
+**Exponential functions** have the form $b^x$ with a fixed **base** $b>0$, $b\neq 1$. Here the variable is in the exponent. They obey
+
+$$
+b^{x+y}=b^x\,b^y,
+\qquad
+(b^x)^y=b^{xy}.
+$$
+
+If $b>1$ the function increases (its graph goes up from left to right), and if $0<b<1$ it decreases (its graph goes down). It is always positive. One base is special, the number $e\approx 2.718$. The next chapter, on sequences, shows where it comes from.
+
+**Trigonometric functions** take an angle. We measure it in **radians**: the angle is the length of the arc that it cuts from a circle of radius $1$, so a full turn is $2\pi$ and $180$ degrees are $\pi$. Put the centre at $(0,0)$, start at $(1,0)$ and turn anticlockwise (clockwise for a negative angle). After an angle $x$ you are at the point $(\cos x,\sin x)$. Therefore
+
+$$
+\sin^2x+\cos^2x=1.
+$$
+
+After a full turn we are back at the same point, so $\sin$ and $\cos$ repeat every $2\pi$. A third function is $\tan x=\frac{\sin x}{\cos x}$. It is not defined where $\cos x=0$.
+
+<Plot
+  x={[-3.5, 7]}
+  y={[-1.6, 1.8]}
+  height={240}
+  xTicks={[[Math.PI, '\\pi'], [2 * Math.PI, '2\\pi']]}
+  yTicks={[-1, 1]}
+  alt="Graphs of sine and cosine. Both are waves between -1 and 1 that repeat every 2π. The cosine is the sine moved to the left by a quarter turn."
+  curves={[
+    { f: Math.sin, label: 'y=\\sin x', at: -Math.PI / 2, place: 's' },
+    { f: Math.cos, color: 'copper', label: 'y=\\cos x', at: 0.6, place: 'ne' },
+  ]}
+/>
+
+### Moving and stretching a graph
+
+From one graph we can make many others: $g(x)=a\,f(x-h)+k$. Before you move the sliders, guess: if $h=2$, does the graph move to the right or to the left?
+
+<Explore scene="move-stretch" alt="Interactive picture: a curve that moves and stretches as three numbers in its formula change">
+  <label for="shape">Function $f$</label>
+  <label for="a">Factor $a$</label>
+  <label for="k">Shift $k$</label>
+  <label for="h">Shift $h$</label>
+
+  <p class="copper" data-when="curve">$y=$ <output name="factor" /> <output name="inner" /> <output name="shift" /></p>
+  <p class="copper" data-when="flat">$y=$ <output name="k" /></p>
+  <p data-when="flipped">A negative $a$ turns the graph upside down.</p>
+  <p data-when="flat">With $a=0$ the shape is lost and only a horizontal line is left.</p>
+</Explore>
+
+The dashed curve is the original $f$. You can also drag the point.
+
+1. Choose $x^2$ and put the lowest point at $(2,-1)$. What is the formula?
+2. Choose $2^x$ and set $h=-1$. Then set $h=0$ and $a=2$. What do you see?
+
+<details>
+<summary>Answers</summary>
+
+1. $h=2$ and $k=-1$, so $y=(x-2)^2-1$.
+2. The same curve both times, because $2^{x+1}=2\cdot 2^x$. For an exponential, moving sideways is the same as stretching upwards.
+
+</details>
+
+In short:
+
+- $k$ moves the graph up (or down, if negative).
+- $h$ moves it to the **right** (or left, if negative), because $g$ reaches at $x$ what $f$ reaches at $x-h$.
+- $a$ stretches it away from the line $y=k$ (the horizontal axis when $k=0$) if $|a|>1$, presses it towards that line if $0<|a|<1$, and flips it across that line if $a<0$.
+
+### Inverse functions
+
+:::note[Definition]
+A function $f$ is **one-to-one** if different inputs give different values. Then for each $y$ in the range there is exactly one $x$ with $f(x)=y$. The **inverse function** $f^{-1}$ gives that $x$:
+
+$$
+f^{-1}(y)=x \iff f(x)=y.
+$$
+:::
+
+The domain of $f^{-1}$ is the range of $f$, and the other way round. Going there and back returns the start: $f^{-1}(f(x))=x$ and $f(f^{-1}(y))=y$. On a graph, $f$ is one-to-one when **every** horizontal line meets it at most once.
+
+A function is **strictly increasing** if $x_1<x_2$ always gives $f(x_1)<f(x_2)$, and **strictly decreasing** if it always gives $f(x_1)>f(x_2)$.
+
+:::note[Theorem]
+A function that is strictly increasing, or strictly decreasing, is one-to-one.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take two different inputs. One of them is smaller. If the function is strictly increasing, its value is smaller too, and if it is strictly decreasing, its value is larger. Either way the two values are different.
+
+</details>
+
+:::note[Theorem]
+If $f$ is one-to-one, the graph of $f^{-1}$ is the mirror image of the graph of $f$ across the line $y=x$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+The point $(p,q)$ is on the graph of $f$ when $q=f(p)$. That is the same as $p=f^{-1}(q)$, which says that $(q,p)$ is on the graph of $f^{-1}$. And swapping the two coordinates of a point reflects it across $y=x$.
+
+</details>
+
+### The logarithm
+
+An exponential $b^x$ is strictly increasing or strictly decreasing, so it has an inverse. Its values are all the positive numbers. We accept this here without proof.
+
+:::note[Definition]
+For $b>0$, $b\neq 1$ and $y>0$, the **logarithm** $\log_b y$ is the exponent that gives $y$:
+
+$$
+\log_b y=x \iff b^x=y.
+$$
+
+The logarithm with base $e$ is the **natural logarithm**, written $\ln$.
+:::
+
+So $\log_2 8=3$, because $2^3=8$. Each law of exponents gives a law of logarithms. For $x,y>0$ and any real $r$,
+
+$$
+\begin{aligned}
+\ln(xy)&=\ln x+\ln y,\\
+\ln\frac{x}{y}&=\ln x-\ln y,\\
+\ln(x^r)&=r\ln x.
+\end{aligned}
+$$
+
+<details>
+<summary>Proof</summary>
+
+Let $u=\ln x$ and $v=\ln y$, so that $x=e^u$ and $y=e^v$. Then $xy=e^{u+v}$, which says that $\ln(xy)=u+v$. In the same way $\frac{x}{y}=e^{u-v}$ and $x^r=(e^u)^r=e^{ru}$.
+
+</details>
+
+Calculators usually have $\ln$ and $\log$ with base $10$. For any other base,
+
+$$
+\log_b y=\frac{\ln y}{\ln b}.
+$$
+
+This follows from $b^x=y$: take $\ln$ of both sides to get $x\ln b=\ln y$. Then divide by $\ln b$, which is not $0$ because $b\neq 1$.
+
+## A worked example
+
+Now we can answer the question about the bacteria.
+
+**1. Write the equation.**
+
+{/* condition: $100\cdot 2^t=10\,000$ */}
+
+$$
+100\cdot 2^t=10\,000
+$$
+
+**2. Leave the power alone on one side.** Divide by $100$.
+
+{/* condition: $2^t=100$ */}
+
+$$
+2^t=100
+$$
+
+**3. Take the logarithm of both sides.** Both are positive, so we may. The exponent comes down in front: $\ln(2^t)=t\ln 2$.
+
+{/* condition: $t\ln 2=\ln 100$ */}
+
+$$
+t\ln 2=\ln 100
+$$
+
+**4. Solve.** We may divide by $\ln 2$, because it is not $0$.
+
+$$
+t=\frac{\ln 100}{\ln 2}=\log_2 100\approx 6.644
+$$
+
+So the test can start after about $6.644$ hours, roughly $6$ hours and $39$ minutes. That is a little past half way, so it is closer to $7$ than to $6$. At $6.5$ hours there are only about $9051$ bacteria.
+
+{/* check: $100\cdot 2^{6.5}\approx 9051$, $(6.644-6)\cdot 60\approx 39$ */}
+
+The same steps with any number $n\ge 100$ in place of $10\,000$ give the whole inverse function: the time at which there are $n$ bacteria is $\log_2\frac{n}{100}$.
+
+## Your turn
+
+### With hints
+
+Find the inverse of $f(x)=\frac{2x+1}{x-3}$, for $x\neq 3$. Work on paper and open a hint only if you get stuck.
+
+<details>
+<summary>Hint 1: what to solve</summary>
+
+Set $y=\frac{2x+1}{x-3}$ and solve for $x$. Start by multiplying by $x-3$.
+
+</details>
+
+<details>
+<summary>Hint 2: collect x</summary>
+
+{/* condition: $y(x-3)=2x+1$, $x(y-2)=3y+1.$ */}
+
+From $y(x-3)=2x+1$ we get, with all the $x$ terms on one side,
+
+$$
+x(y-2)=3y+1.
+$$
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+$$
+f^{-1}(y)=\frac{3y+1}{y-2},\qquad y\neq 2.
+$$
+
+{/* condition: $x(y-2)=3y+1$ */}
+
+We could divide by $y-2$ because $y=2$ is not a value of $f$: if we put $y=2$ in $x(y-2)=3y+1$, the left side is $x(2-2)=0$, but the right side is $3\cdot 2+1=7$.
+
+{/* condition: $3y+1=3(y-2)$, $1=-6$ */}
+
+For every other $y$ we get exactly one $x$, and it is never $3$, because $3y+1=3(y-2)$ would give $1=-6$. So $f$ is one-to-one and its range is every $y\neq 2$.
+
+</details>
+
+### On your own
+
+Solve $3e^{2t}=15$, and then the inequality $|2x-3|<5$.
+
+<details>
+<summary>Solution</summary>
+
+{/* condition: $3e^{2t}=15$, $e^{2t}=5$, $2t=\ln 5$ */}
+
+For the first, divide by $3$ to get $e^{2t}=5$. Then $2t=\ln 5$, so
+
+$$
+t=\frac{\ln 5}{2}\approx 0.805.
+$$
+
+For the second, $|2x-3|<5$ means $-5<2x-3<5$. Add $3$ to get $-2<2x<8$, and divide by $2$ to get $-1<x<4$. The solutions are the interval $(-1,4)$.
+
+</details>
+
+## When there is no inverse
+
+The square is not one-to-one, since $(-2)^2=2^2$. The trigonometric functions are even worse: they take each of their values again and again.
+
+The way out is to keep only a piece of the domain on which the function is one-to-one, and to invert that piece. For $x^2$ we keep $x\ge 0$, and the inverse is $\sqrt{x}$. For the trigonometric functions the usual pieces give the **inverse trigonometric functions**:
+
+| Function | Piece we keep | Inverse | Domain of the inverse |
+|---|---|---|---|
+| $\sin x$ | $[-\frac{\pi}{2},\frac{\pi}{2}]$ | $\arcsin$ | $[-1,1]$ |
+| $\cos x$ | $[0,\pi]$ | $\arccos$ | $[-1,1]$ |
+| $\tan x$ | $(-\frac{\pi}{2},\frac{\pi}{2})$ | $\arctan$ | $\mathbb{R}$ |
+
+So $\arcsin y$ is the angle in $[-\frac{\pi}{2},\frac{\pi}{2}]$ whose sine is $y$. For example, $\arcsin\frac{1}{2}=\frac{\pi}{6}$, $\arccos(-\frac{1}{2})=\frac{2\pi}{3}$ and $\arctan 1=\frac{\pi}{4}$. To check the last two, note that $\frac{2\pi}{3}$ is $120$ degrees, whose cosine is $-\frac{1}{2}$, and $\frac{\pi}{4}$ is $45$ degrees, whose tangent is $1$. You can see $\arcsin$ and $\arctan$ as blue curves in the first picture, when you choose $\sin x$ or $\tan x$.
+
+Outside the piece we kept, going there and back does not return the start. Here $\frac{\pi}{6}$ is $30$ degrees, whose sine is $\frac{1}{2}$, and $\frac{5\pi}{6}$ is $150$ degrees, at the same height on the circle:
+
+$$
+\arcsin\left(\sin\frac{5\pi}{6}\right)=\arcsin\frac{1}{2}=\frac{\pi}{6}.
+$$
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Writing $\sqrt{x^2}=x$.** A square root is never negative. The right rule is $\sqrt{x^2}=|x|$: for $x=-3$ we get $3$.
+- **Reading $f^{-1}(x)$ as $\frac{1}{f(x)}$.** The inverse undoes $f$. For $f(x)=2x$ it is $\frac{x}{2}$, not $\frac{1}{2x}$.
+- **Writing $\ln(x+y)=\ln x+\ln y$.** The law is about a product: $\ln(xy)=\ln x+\ln y$.
+- **Moving the graph the wrong way.** The graph of $f(x-2)$ is $2$ to the **right** of the graph of $f(x)$.
+:::
+
+## Check yourself
+
+<Question>
+Which numbers satisfy $|x+1|\le 3$?
+
+- [ ] $[-2,4]$
+  - These are within $3$ of $1$. Write $x+1$ as $x-(-1)$ to see the centre.
+- [x] $[-4,2]$
+- [ ] $(-4,2)$
+  - The sign is $\le$, so think about whether the ends belong.
+
+The distance of $x$ from $-1$ is at most $3$, so $-4\le x\le 2$.
+</Question>
+
+<Question>
+What is the domain of $f(x)=\ln(x-2)$?
+
+- [x] $(2,\infty)$
+- [ ] $[2,\infty)$
+  - At $x=2$ you would need $\ln 0$. Which power of $e$ is $0$?
+- [ ] $(0,\infty)$
+  - That is the domain of $\ln x$. What has to be positive here?
+
+The logarithm needs $x-2>0$.
+</Question>
+
+<Question>
+From earlier material: what is $2^3\cdot 2^4$?
+
+- [ ] $2^{12}$
+  - You multiplied the exponents. Count how many times $2$ appears as a factor.
+- [ ] $4^7$
+  - The base does not change when you multiply powers of the same base.
+- [x] $2^7$
+
+Three factors of $2$ and four more make seven. This is the law $b^{x+y}=b^xb^y$.
+</Question>
+
+<Question>
+What is the inverse of $f(x)=x^3+1$?
+
+- [ ] $\frac{1}{x^3+1}$
+  - That is one divided by $f(x)$. The inverse undoes what $f$ does.
+- [x] $\sqrt[3]{x-1}$
+- [ ] $\sqrt[3]{x}-1$
+  - The order is wrong. To undo "cube, then add $1$", which step do you undo first?
+
+Undo the last step first: subtract $1$, then take the cube root.
+</Question>
+
+<Question>
+Where is the lowest point of $y=(x+3)^2-4$?
+
+- [ ] $(3,-4)$
+  - The bracket is $0$ when $x$ is what?
+- [x] $(-3,-4)$
+- [ ] $(-4,-3)$
+  - The number inside the bracket moves the graph sideways and the number outside moves it up or down.
+
+The square is smallest, $0$, when $x=-3$, and there $y=-4$.
+</Question>
+
+## Where it is used
+
+### Searching a sorted list
+
+To find a name in a sorted list, look at the middle and keep only the half that can contain it. Repeat. Each step halves the list, so a list of $n$ items needs about $\log_2 n$ steps.
+
+```python
+def steps(n):
+    count = 0
+    while n > 0:
+        n = n // 2
+        count += 1
+    return count
+
+print(steps(1_000_000))      # 20
+print(steps(1_000_000_000))  # 30
+```
+
+A list a thousand times longer needs only $10$ more steps.
+
+### Probabilities in AI
+
+A language model gives a probability to each possible next word, and the probability of a whole text is a product of many small numbers. The usual number format of a computer cannot hold a number that small, and rounds it to $0$:
+
+```python
+import math
+
+p = 1.0
+s = 0.0
+for _ in range(1000):
+    p *= 0.1
+    s += math.log(0.1)  # the natural logarithm
+print(p)  # 0.0
+print(s)  # -2302.585092994075
+```
+
+The product has become $0$. The sum of the logarithms keeps the information, because $\ln(xy)=\ln x+\ln y$. Since $\ln$ is increasing, the text with the larger sum is also the more probable one.
+
+## Summary
+
+- A function gives each input of its domain exactly one value. Intervals describe sets of numbers, and $|x-a|$ is the distance from $a$.
+- The main families are polynomials, rational functions, powers, exponentials and trigonometric functions.
+- In $a\,f(x-h)+k$, the number $h$ moves the graph right, $k$ moves it up and $a$ stretches or flips it.
+- A one-to-one function has an inverse, whose graph is the mirror image across $y=x$. Other functions must first be cut to a smaller domain.
+- The logarithm is the inverse of the exponential. It brings an unknown exponent down so that you can solve for it.
+
+The next chapter, on sequences, looks at lists of numbers that go on for ever and asks what they approach.
+
+## Watch and read more
+
+- [Review of Functions](https://openstax.org/books/calculus-volume-1/pages/1-1-review-of-functions), from the free textbook *Calculus Volume 1* by OpenStax.
+- [Inverse Functions](https://openstax.org/books/calculus-volume-1/pages/1-4-inverse-functions), from the same book, with many exercises.
+- [Exponential and Logarithmic Functions](https://openstax.org/books/calculus-volume-1/pages/1-5-exponential-and-logarithmic-functions), from the same book.

@@ -1,0 +1,541 @@
+---
+title: Power series and Taylor series
+description: Polynomials that hug a curve, how large their error is, and how to write exp, sin, cos, ln(1+x) and arctan as infinite sums.
+sidebar:
+  order: 12
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- build the Taylor polynomial of a function and bound its error,
+- find for which $x$ a power series converges,
+- write $e^x$, $\sin x$, $\cos x$, $\ln(1+x)$ and $\arctan x$ as infinite sums,
+- say why a series does not always help far from its centre.
+
+You need [series](/mathematics/calculus-1/series/) (the geometric series, the ratio test and the alternating series test), higher derivatives from the [differentiation rules](/mathematics/calculus-1/differentiation-rules/), Cauchy's form of the [mean value theorem](/mathematics/calculus-1/mean-value-theorem/) and the [fundamental theorem](/mathematics/calculus-1/fundamental-theorem/). Here $n!=1\cdot 2\cdot 3\cdots n$, and $0!=1$. Angles are in radians.
+
+## The problem
+
+Suppose you can only add, subtract, multiply and divide. What is $\sin 0.5$, correct to within $0.000001$?
+
+A **polynomial**, such as $2+3x-x^2$, needs only these operations. So we look for a polynomial that behaves like $\sin x$ near $0$.
+
+We know a lot about $\sin x$ at $0$. Its value is $0$ and its slope is $\cos 0=1$. The polynomial $x$ has the same value and slope there: it is the tangent line. It gives $\sin 0.5\approx 0.5$.
+
+We can ask for more. The second and third derivatives of $\sin x$ at $0$ are $0$ and $-1$. For a polynomial $c_0+c_1x+c_2x^2+c_3x^3$, the third derivative at $0$ is $6c_3$. So we need $c_3=-\frac16$, and we get $x-\frac{x^3}{6}$.
+
+Before you read on, guess: how high must the degree go to reach the accuracy we asked for?
+
+Continuing in the same way gives these results.
+
+| Polynomial | Value at $0.5$ | Error |
+|---|---|---|
+| $x$ | $0.5$ | about $0.021$ |
+| $x-\frac{x^3}{6}$ | $0.479167$ | about $0.00026$ |
+| $x-\frac{x^3}{6}+\frac{x^5}{120}$ | $0.479427$ | about $0.0000015$ |
+| $x-\frac{x^3}{6}+\frac{x^5}{120}-\frac{x^7}{5040}$ | $0.479426$ | about $0.000000005$ |
+
+Degree $7$ is enough: $\sin 0.5\approx 0.479426$. Here we compared with a calculator. Later we will guarantee the error without one.
+
+## The picture
+
+The copper curve is a polynomial whose value and first $n$ derivatives at $0$ agree with those of the other curve, the function.
+
+Guess first, then try it: as you raise the degree $n$, does the copper curve get closer everywhere?
+
+<Explore scene="taylor" alt="Interactive picture: a function and the polynomial of degree n that approximates it near 0">
+  <label for="shape">Function</label>
+  <label for="n">Degree $n$</label>
+  <label for="x">Point $x$</label>
+
+  <p class="copper">Polynomial <output name="polynomial" /></p>
+  <p class="ink">Function at $x$ = <output name="value" /></p>
+  <p class="copper">Polynomial at $x$ = <output name="estimate" /></p>
+  <p>Error = **<output name="error" />**</p>
+</Explore>
+
+Now try these three:
+
+1. Choose $\sin x$ with $x=2$. Raise $n$ from $1$ to $9$. What happens to the error, and what happens when $n$ goes from odd to even?
+2. Choose $e^x$ with $x=-4$. Compare $n=1$, $n=5$ and $n=13$.
+3. Choose $\ln(1+x)$. Raise $n$ with $x=0.5$, and then with $x=2$.
+
+<details>
+<summary>Answers</summary>
+
+1. The error gets much smaller. An even degree changes nothing, because the even derivatives of $\sin x$ are $0$ at $0$.
+2. At first the polynomial is far off: more than $3$ at $n=1$ and at $n=5$. At $n=13$ the error is below $0.01$. Far from $0$, you need a higher degree.
+3. At $x=0.5$ the error shrinks. At $x=2$ it grows without end. A higher degree is not always better, and we will see why.
+
+</details>
+
+## The definition
+
+A reminder: $f^{(k)}$ is the $k$-th derivative of $f$, and $f^{(0)}$ means $f$ itself.
+
+:::note[Definition]
+Let $f$ have derivatives up to order $n$ at $a$. Its **Taylor polynomial** of degree $n$ around $a$ is
+
+$$
+T_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k.
+$$
+:::
+
+The number $a$ is the **centre**. The division by $k!$ makes the $k$-th derivative of $T_n$ at $a$ equal to $f^{(k)}(a)$. When $a=0$, the polynomial is also called a Maclaurin polynomial. The degree of $T_n$ is at most $n$, since the last coefficient may be $0$.
+
+### The error
+
+:::note[Theorem (Taylor)]
+Let $f$ have derivatives up to order $n+1$ on an open interval that contains $a$. Then for every $x\neq a$ in it there is a $c$ between $a$ and $x$ with
+
+$$
+f(x)-T_n(x)=\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}.
+$$
+:::
+
+This difference is the **remainder**. It looks like the next term, with the derivative taken at $c$ instead of $a$. We do not know $c$. But if $|f^{(n+1)}|\le M$ between $a$ and $x$, then
+
+$$
+|f(x)-T_n(x)|\le\frac{M\,|x-a|^{n+1}}{(n+1)!}.
+$$
+
+With $n=0$ the theorem is Lagrange's mean value theorem.
+
+<details>
+<summary>Proof</summary>
+
+Keep $x$ fixed and let the centre $t$ move from $a$ to $x$. Define
+
+$$
+\begin{aligned}
+F(t)&=f(x)-\sum_{k=0}^{n}\frac{f^{(k)}(t)}{k!}(x-t)^k,\\
+G(t)&=(x-t)^{n+1}.
+\end{aligned}
+$$
+
+When we differentiate $F$ with the product rule, the terms cancel in pairs and only one is left:
+
+$$
+F'(t)=-\frac{f^{(n+1)}(t)}{n!}(x-t)^n.
+$$
+
+Also $G'(t)=-(n+1)(x-t)^n$, which is not $0$ strictly between $a$ and $x$. Both $F(x)$ and $G(x)$ are $0$. By Cauchy's theorem there is a $c$ between $a$ and $x$ with
+
+$$
+\frac{F(a)}{G(a)}=\frac{F'(c)}{G'(c)}=\frac{f^{(n+1)}(c)}{(n+1)!}.
+$$
+
+The left side is also $\frac{F(x)-F(a)}{G(x)-G(a)}$, which is why the theorem applies. Since $F(a)=f(x)-T_n(x)$, multiplying by $G(a)$ gives the result.
+
+</details>
+
+For $\sin 0.5$, all derivatives are $\pm\sin$ or $\pm\cos$, so $M=1$. The polynomial of degree $7$ is also $T_8$, so the error is at most $\frac{0.5^9}{9!}$, which is below $0.00000001$. No calculator value of $\sin$ was needed.
+
+{/* check: $\frac{0.5^9}{9!}\approx 0.0000000054$ */}
+
+### Power series
+
+What if we never stop adding terms?
+
+:::note[Definition]
+A **power series** around $a$ is a series
+
+$$
+\sum_{n=0}^{\infty}c_n(x-a)^n.
+$$
+
+The numbers $c_n$ are its **coefficients**. (In this sum $(x-a)^0$ means $1$, also at $x=a$.)
+:::
+
+For each $x$ it is an ordinary series of numbers, which converges or not.
+
+:::note[Theorem]
+For every power series there is an $R$, either a number $R\ge 0$ or $\infty$, such that the series converges absolutely when $|x-a|<R$ and diverges when $|x-a|>R$.
+:::
+
+$R$ is the **radius of convergence**. The set of all $x$ where the series converges is the **interval of convergence**. At the two ends, $a-R$ and $a+R$, anything can happen, so you test them one by one.
+
+<details>
+<summary>Proof</summary>
+
+Take $a=0$. Suppose the series converges at some $d\neq 0$. Its terms $c_nd^n$ tend to $0$, so $|c_nd^n|\le M$ for some $M$. If $|x|<|d|$, put $q=\frac{|x|}{|d|}<1$. Then
+
+$$
+|c_nx^n|=|c_nd^n|\,q^n\le Mq^n,
+$$
+
+and comparison with a geometric series shows that $\sum|c_nx^n|$ converges. If the series converges only at $0$, then $R=0$. Otherwise let $R$ be the smallest number that no such $|d|$ exceeds (the least upper bound), or $\infty$ if there is no such number. When some number is not exceeded, a smallest one exists because the real numbers have no gaps. If $|x|<R$, some $d$ with $|d|>|x|$ gives convergence, so the series converges absolutely at $x$. If $|x|>R$, it diverges by the choice of $R$.
+
+</details>
+
+The ratio test, used for $x\neq 0$, usually finds $R$. Three examples show the possible kinds:
+
+| Series | Ratio of neighbours | $R$ |
+|---|---|---|
+| $\sum\frac{x^n}{n!}$ | $\frac{\lvert x\rvert}{n+1}\to 0$ | $\infty$ |
+| $\sum x^n$ | $\lvert x\rvert$ | $1$ |
+| $\sum n!\,x^n$ | $(n+1)\lvert x\rvert\to\infty$ for $x\neq 0$ | $0$ |
+
+### Differentiating and integrating term by term
+
+:::note[Theorem]
+Let $S(x)=\sum_{n=0}^{\infty}c_nx^n$ have radius $R>0$. For $|x|<R$:
+
+$$
+\begin{aligned}
+S'(x)&=\sum_{n=1}^{\infty}n\,c_nx^{n-1},\\[2ex]
+\int_0^xS(t)\,dt&=\sum_{n=0}^{\infty}\frac{c_n}{n+1}x^{n+1}.
+\end{aligned}
+$$
+
+The series for $S'$ has the same radius $R$. The same holds around any centre $a$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Pick $r$ and $s$ with $|x|<r<s<R$, and $h\neq 0$ with $|x+h|\le r$. Taylor's theorem for the function $x^n$, with $n\ge 2$, gives
+
+{/* condition: $(x+h)^n=x^n+n\,x^{n-1}h+\tfrac{n(n-1)}{2}\,\xi^{n-2}h^2$ */}
+
+$$
+(x+h)^n=x^n+n\,x^{n-1}h+\tfrac{n(n-1)}{2}\,\xi^{n-2}h^2
+$$
+
+for some $\xi$ between $x$ and $x+h$, so $|\xi|\le r$. Hence
+
+$$
+\left|\tfrac{(x+h)^n-x^n}{h}-n\,x^{n-1}\right|\le\tfrac{n(n-1)}{2}\,r^{n-2}|h|.
+$$
+
+The series $K=\sum\frac{n(n-1)}{2}|c_n|r^{n-2}$ converges: $|c_n|s^n$ is bounded, and the ratio test applies to $n(n-1)\left(\frac rs\right)^n$. In the same way the series $D(x)=\sum n\,c_nx^{n-1}$ converges. Adding the inequalities over $n$ gives
+
+$$
+\left|\frac{S(x+h)-S(x)}{h}-D(x)\right|\le K|h|.
+$$
+
+As $h\to 0$, this shows $S'(x)=D(x)$. The radius of $D$ cannot be larger than $R$, because $|c_nx^n|\le|x|\cdot|n\,c_nx^{n-1}|$ for $n\ge 1$.
+
+For the integral: the new terms are at most $|x|\cdot|c_nx^n|$, so the new series converges for $|x|<R$. By what we have just proved, its derivative is $S$. It is $0$ at $0$, so the fundamental theorem says it equals $\int_0^xS$.
+
+</details>
+
+So inside the radius we may differentiate $S$ again and again. At the centre only one term survives each time, which gives $c_n=\frac{S^{(n)}(0)}{n!}$. A power series is therefore built from the derivatives of its own sum.
+
+### Taylor series
+
+:::note[Definition]
+If $f$ has derivatives of every order at $a$, its **Taylor series** around $a$ is
+
+$$
+\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n.
+$$
+:::
+
+Its partial sums are the Taylor polynomials. So the series equals $f(x)$ exactly when the remainder $f(x)-T_n(x)$ tends to $0$.
+
+:::note[Theorem]
+$$
+\begin{aligned}
+e^x&=\sum_{n=0}^{\infty}\frac{x^n}{n!}\\[2ex]
+\sin x&=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!}\\[2ex]
+\cos x&=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{(2n)!}\\[2ex]
+\ln(1+x)&=\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n}\\[2ex]
+\arctan x&=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{2n+1}
+\end{aligned}
+$$
+
+The first three hold for every $x$. The fourth holds for $-1<x\le 1$ and the fifth for $-1\le x\le 1$.
+:::
+
+<details>
+<summary>Proof for exp, sin and cos</summary>
+
+Between $0$ and $x$, every derivative of $\sin$ and $\cos$ is at most $1$ in size, and every derivative of $e^x$ is at most $M=e^{|x|}$. So in all three cases
+
+$$
+|f(x)-T_n(x)|\le M\,\frac{|x|^{n+1}}{(n+1)!},
+$$
+
+with $M=1$ for $\sin$ and $\cos$. The series $\sum\frac{|x|^n}{n!}$ converges by the ratio test, so its terms tend to $0$. Hence the remainder tends to $0$.
+
+</details>
+
+<details>
+<summary>Proof for ln(1+x) and arctan</summary>
+
+The geometric series gives, for $|t|<1$,
+
+$$
+\begin{aligned}
+\frac{1}{1+t}&=1-t+t^2-t^3+\cdots\\
+\frac{1}{1+t^2}&=1-t^2+t^4-t^6+\cdots
+\end{aligned}
+$$
+
+Integrate term by term from $0$ to $x$. The left sides give $\ln(1+x)$ and $\arctan x$, so both series hold for $|x|<1$.
+
+**The end $x=1$.** For $0\le x<1$ the signs alternate and the terms decrease to $0$. So the error of a partial sum is at most the first term left out, which is at most its value at $x=1$. This bound does not depend on $x$, and the function and the partial sum are continuous, so letting $x\to 1$ shows that it also holds at $x=1$. As we take more terms, the bound tends to $0$.
+
+**The end $x=-1$ for arctan.** Both sides change sign when $x$ does, so this follows from $x=1$.
+
+</details>
+
+At $x=1$ these give two famous sums:
+
+$$
+\begin{aligned}
+\ln 2&=1-\tfrac12+\tfrac13-\tfrac14+\cdots\\
+\tfrac{\pi}{4}&=1-\tfrac13+\tfrac15-\tfrac17+\cdots
+\end{aligned}
+$$
+
+Outside $[-1,1]$ the terms eventually grow in size without bound, so the last two series diverge. That is what you saw at $x=2$. The function $\ln(1+x)$ is perfectly fine at $x=2$, but its series around $0$ is not. At $x=-1$ the series of $\ln(1+x)$ is $-\left(1+\frac12+\frac13+\cdots\right)$, which also diverges, and $\ln 0$ does not exist.
+
+## A worked example
+
+Let's find $\sqrt e=e^{0.5}$ with an error below $0.0001$.
+
+**1. Choose the polynomial.** Every derivative of $e^x$ is $e^x$, and it is $1$ at $0$. So
+
+$$
+T_n(x)=1+x+\frac{x^2}{2!}+\cdots+\frac{x^n}{n!}.
+$$
+
+**2. Bound the derivative.** Between $0$ and $0.5$ we have $e^c\le e^{0.5}$. Since $e<4$, this is less than $2$. So $M=2$.
+
+**3. Find the degree.** The error is at most $\frac{2\cdot 0.5^{n+1}}{(n+1)!}$.
+
+| $n$ | Error bound |
+|---|---|
+| 3 | about $0.0052$ |
+| 4 | about $0.00052$ |
+| 5 | about $0.000043$ |
+
+{/* check: $\frac{2\cdot 0.5^4}{4!}\approx 0.0052$, $\frac{2\cdot 0.5^5}{5!}\approx 0.00052$, $\frac{2\cdot 0.5^6}{6!}\approx 0.000043$ */}
+
+The first degree with a bound below $0.0001$ is $n=5$.
+
+**4. Add the terms.** The six terms of $T_5(0.5)$ are $1$, $0.5$, $0.125$, about $0.020833$, about $0.002604$ and about $0.000260$. Their sum is about $1.648698$, so $\sqrt e\approx 1.6487$.
+
+{/* check: $1+0.5+\frac{0.5^2}{2}+\frac{0.5^3}{6}+\frac{0.5^4}{24}+\frac{0.5^5}{120}\approx 1.648698$ */}
+
+## Your turn
+
+### With hints
+
+Find the interval of convergence of
+
+$$
+\sum_{n=1}^{\infty}\frac{(x-1)^n}{n\cdot 2^n}.
+$$
+
+<details>
+<summary>Hint 1: the ratio</summary>
+
+Divide the size of term $n+1$ by the size of term $n$. You get
+
+$$
+\frac{|x-1|}{2}\cdot\frac{n}{n+1}.
+$$
+
+</details>
+
+<details>
+<summary>Hint 2: the ends</summary>
+
+The limit of the ratio is $\frac{|x-1|}{2}$. It is below $1$ when $|x-1|<2$. Now put $x=3$ and $x=-1$ into the series.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+The centre is $1$ and $R=2$. At $x=3$ the series is $\sum\frac1n$, which diverges. At $x=-1$ it is $\sum\frac{(-1)^n}{n}$, which converges by the alternating series test. The interval of convergence is $[-1,3)$.
+
+</details>
+
+### On your own
+
+The function $e^{-x^2}$ has no antiderivative made of the usual elementary functions. (This can be proved, but we do not do it here.) Still, find $\int_0^1e^{-x^2}\,dx$ with an error below $0.001$.
+
+<details>
+<summary>Solution</summary>
+
+Put $-x^2$ in place of $x$ in the series of $e^x$:
+
+$$
+e^{-x^2}=1-x^2+\frac{x^4}{2}-\frac{x^6}{6}+\cdots
+$$
+
+Integrating term by term from $0$ to $1$ turns the integral into the sum of these numbers:
+
+$$
+1-\frac13+\frac1{10}-\frac1{42}+\frac1{216}-\frac1{1320}+\cdots
+$$
+
+The signs alternate and the sizes decrease to $0$. So the error is at most the first term we leave out. Since $\frac1{1320}<0.001$, five terms are enough:
+
+$$
+1-\frac13+\frac1{10}-\frac1{42}+\frac1{216}\approx 0.7475
+$$
+
+</details>
+
+## When the series and the function part ways
+
+A Taylor series can converge for every $x$ and still give the wrong function. Define $f(0)=0$ and, for $x\neq 0$,
+
+$$
+f(x)=e^{-1/x^2}.
+$$
+
+<Plot
+  x={[-3, 3]}
+  y={[-0.3, 1.2]}
+  height={240}
+  yTicks={[1]}
+  alt="Graph of e to the power −1/x². It is extremely flat around 0, where it lies almost on the x-axis, and rises towards 1 on both sides."
+  curves={[{ f: (x) => (x === 0 ? 0 : Math.exp(-1 / (x * x))), label: 'y=f(x)', at: 1.8, place: 'nw' }]}
+  points={[{ at: [0, 0], color: 'copper' }]}
+/>
+
+This function has derivatives of every order at $0$, and all of them are $0$. For the first one, put $t=\frac1h$. The difference quotient becomes $\frac{t}{e^{t^2}}$, and L'Hôpital's rule shows that it tends to $0$ as $t\to\pm\infty$. The higher derivatives work in a similar way.
+
+So its Taylor series around $0$ is $0+0x+0x^2+\cdots$. It equals $f(x)$ only at $x=0$. This is why we must check that the remainder tends to $0$.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Forgetting the factorial.** The coefficient of $x^k$ is $\frac{f^{(k)}(0)}{k!}$, not $f^{(k)}(0)$.
+- **Using a series outside its interval.** At $x=2$ the series for $\ln(1+x)$ diverges. Check the radius and the ends first.
+- **Taking the last term as the error.** The error is about what you left out. Use the remainder bound, or the next term for an alternating series whose terms decrease.
+- **Thinking that convergence means convergence to $f(x)$.** The function $e^{-1/x^2}$ shows that the remainder must be checked.
+:::
+
+## Check yourself
+
+<Question>
+A function has $f(0)=2$, $f'(0)=0$ and $f''(0)=6$. What is $T_2(x)$ around $0$?
+
+- [ ] $2+6x^2$
+  - The second derivative of this polynomial is not $6$. Which factorial is missing?
+- [ ] $2+6x+3x^2$
+  - The coefficient of $x$ comes from $f'(0)$.
+- [x] $2+3x^2$
+
+The coefficients are $2$, $0$ and $\frac{6}{2!}=3$.
+</Question>
+
+<Question>
+What is the radius of convergence of $\sum\frac{x^n}{3^n}$?
+
+- [ ] $\frac13$
+  - For which $x$ is $\left|\frac x3\right|$ below $1$?
+- [x] $3$
+- [ ] $\infty$
+  - Try $x=6$. Do the terms tend to $0$?
+
+It is a geometric series with ratio $\frac x3$, so it converges exactly when $|x|<3$.
+</Question>
+
+<Question>
+From earlier material: what is $\sum_{n=0}^{\infty}\left(\frac12\right)^n$?
+
+- [x] $2$
+- [ ] $1$
+  - That is the sum starting at $n=1$. Here the first term is for $n=0$.
+- [ ] $\infty$
+  - The ratio is below $1$ in size.
+
+The geometric series gives $\frac{1}{1-\frac12}=2$.
+</Question>
+
+<Question>
+You want $\ln 3$. Can you put $x=2$ into the series of $\ln(1+x)$?
+
+- [ ] Yes, with enough terms
+  - Do the terms $\frac{2^n}{n}$ get small?
+- [x] No, the series diverges there
+- [ ] No, because $\ln 3$ does not exist
+  - The logarithm is defined for every positive number.
+
+The series converges only for $-1<x\le 1$.
+</Question>
+
+<Question>
+Which series is that of $\cos x$?
+
+- [ ] $x-\frac{x^3}{6}+\frac{x^5}{120}-\cdots$
+  - What does this give at $x=0$, and what is $\cos 0$?
+- [ ] $1+x+\frac{x^2}{2}+\cdots$
+  - This one has no alternating signs. Which function is its own derivative?
+- [x] $1-\frac{x^2}{2}+\frac{x^4}{24}-\cdots$
+
+$\cos x$ has only even powers, and it is $1$ at $0$. Differentiating it term by term gives minus the series of $\sin x$.
+</Question>
+
+## Where it is used
+
+### How computers find sin
+
+A maths library can compute $\sin x$ with a polynomial. In [FDLIBM](https://www.netlib.org/fdlibm/k_sin.c), a widely known free library, the core routine handles only angles up to about $\frac\pi4$ and uses a polynomial of degree $13$. Its coefficients are close to those of Taylor, but adjusted so that the largest error on the whole interval is smaller. Other parts of the library first bring any angle into this range.
+
+The reason for the small range is what you saw in the picture: near the centre, a low degree is enough.
+
+### A series can be true and still useless
+
+The series of $e^x$ converges for every $x$. On a computer that is not the whole story:
+
+```python
+import math
+
+def exp_series(x, terms=200):
+    total, term = 0.0, 1.0
+    for n in range(terms):
+        total += term
+        term *= x / (n + 1)
+    return total
+
+print(exp_series(1))       # 2.7182818284590455
+print(exp_series(-30))     # 6.1030424788918156e-06
+print(1 / exp_series(30))  # 9.357622968840172e-14
+print(math.exp(-30))       # 9.357622968840175e-14
+```
+
+The second result is completely wrong. For $x=-30$, some terms are larger than $700$ billion and should cancel almost completely. The computer keeps only about $16$ digits, and the rounding errors are far larger than the answer. Using $e^{-30}=\frac{1}{e^{30}}$ adds only positive terms and works.
+
+### Why a training step goes downhill
+
+[Gradient descent](/mathematics/calculus-1/derivative/#training-an-ai-model), used to train AI models, relies on $T_1$. For a step $s=-\eta f'(x)$, where $\eta$ is a small positive number,
+
+$$
+f(x+s)\approx f(x)-\eta\,f'(x)^2.
+$$
+
+Since $\eta>0$, the term $\eta\,f'(x)^2$ is positive whenever $f'(x)\neq 0$. So for a small enough step the value of $f$ goes down.
+
+For $f(x)=x^2$, $x=4$ and $\eta=0.1$, the prediction is $16-0.1\cdot 64=9.6$. The true value is $f(3.2)=10.24$. The difference, $0.64$, is the remainder. Here it is exactly the square of the step, $0.8^2$, so the prediction is good only for small steps.
+
+{/* check: $16-0.1\cdot 8^2=9.6$, $3.2^2=10.24$, $10.24-9.6=0.64$ */}
+
+## Summary
+
+- The Taylor polynomial $T_n$ matches the value and the first $n$ derivatives of $f$ at the centre.
+- The error is $\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$ for some $c$ between $a$ and $x$.
+- A power series converges within a radius $R$ of its centre and diverges outside it. Test the ends separately.
+- Inside the radius you may differentiate and integrate term by term.
+- The series of $e^x$, $\sin x$ and $\cos x$ hold everywhere. That of $\ln(1+x)$ holds for $-1<x\le 1$, and that of $\arctan x$ for $-1\le x\le 1$.
+
+This is the last chapter of Calculus I. You started with numbers and functions, and you can now write some of the most important functions as sums of powers.
+
+## Watch and read more
+
+- [Power Series and Functions](https://openstax.org/books/calculus-volume-2/pages/6-1-power-series-and-functions) and [Taylor and Maclaurin Series](https://openstax.org/books/calculus-volume-2/pages/6-3-taylor-and-maclaurin-series), from the free textbook *Calculus Volume 2* by OpenStax, with many more exercises.
+- [Exploring the Infinite](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-5-exploring-the-infinite/), the part of an MIT course that covers series and Taylor series, with lectures and solved problems.

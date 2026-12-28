@@ -1,0 +1,490 @@
+---
+title: Sequences
+description: Lists of numbers that go on for ever. When they approach a limit, how to prove it with epsilon, rules for finding limits, and the number e.
+sidebar:
+  order: 2
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- say precisely what it means for a sequence to have a limit,
+- find, for a given error $\varepsilon$ (epsilon), the term from which all the rest are closer to the limit than $\varepsilon$,
+- calculate limits with rules and with the squeeze theorem,
+- show that a sequence given step by step has a limit, and find it,
+- explain what the number $e$ is.
+
+You need school algebra: powers, fractions and inequalities. From the chapter on [numbers and functions](/mathematics/calculus-1/numbers-and-functions/) you also need the absolute value, where $|x-a|$ is the distance between $x$ and $a$, and the logarithm $\ln$.
+
+## The problem
+
+A patient takes $100$ mg of a made-up medicine every morning. In one day the body removes half of what it holds. How much is in the body just after each dose?
+
+On the first day there are $100$ mg. By the next morning half is left, $50$ mg, and the new dose brings it to $150$ mg. So each amount comes from the one before: halve it and add $100$.
+
+{/* check: $n$ | $200-\frac{200}{2^n}$ */}
+
+| Day $n$ | Amount after the dose (mg) |
+|---|---|
+| 1 | 100 |
+| 2 | 150 |
+| 3 | 175 |
+| 4 | 187.5 |
+
+The doses never stop. Guess before you read on: does the amount grow without bound? If it doesn't, from which day on is it less than $1$ mg away from the value it approaches?
+
+The table suggests that the amounts approach $200$. Here is how much is missing to $200$ on each of these days:
+
+{/* check: $n$ | $\frac{200}{2^n}$ */}
+
+| Day $n$ | Missing to 200 (mg) |
+|---|---|
+| 1 | 100 |
+| 2 | 50 |
+| 3 | 25 |
+| 4 | 12.5 |
+
+The missing part is halved every day:
+
+$$
+200-x_n=\frac{200}{2^n}
+$$
+
+Here $x_n$ is the amount on day $n$. The formula stays true from one day to the next. If $x_n=200-d$, then the next amount is $\frac{200-d}{2}+100=200-\frac{d}{2}$, so the missing part $d$ is halved.
+
+Day $7$ misses $1.5625$ mg and day $8$ misses $0.78125$ mg. The missing part only gets smaller, so from day $8$ **on**, every amount is less than $1$ mg away from $200$.
+
+{/* check: $\frac{200}{2^7}=1.5625$, $\frac{200}{2^8}=0.78125$ */}
+
+That is the main idea of this chapter. A stricter demand, say $0.001$ mg, only means that we have to wait longer.
+
+A **sequence** is a list of numbers that goes on for ever, one number for each $n=1,2,3,\dots$ We write $a_n$ for the number in position $n$ and call it the $n$-th **term**. A sequence is a function whose inputs are the positive whole numbers. You can give it in two ways:
+
+- **by a formula** for the term, such as $a_n=\frac{1}{n}$, which gives $1,\frac12,\frac13,\dots$
+- **recursively**, by the first term and a rule that makes each term from the one before, such as $x_1=100$ and $x_{n+1}=\frac{x_n}{2}+100$.
+
+## The picture
+
+Each dot is a term: $n$ goes to the right and $a_n$ goes up. The number $L$ is the one we are testing as the limit. The Greek letter $\varepsilon$ (epsilon) is the error we accept. The blue band holds the heights less than $\varepsilon$ away from $L$.
+
+You choose $n_0$, the term where you start looking. The terms before it are faded and do not count. From $n_0$ on, a term inside the band stays dark, and a term outside it is a hollow copper dot.
+
+The first sequence is the medicine, measured in units of $100$ mg, so it approaches $2$. Guess first: with $\varepsilon=0.05$, what is the smallest $n_0$ that works? You can also drag the copper point at the bottom.
+
+<Explore scene="sequence-band" alt="Interactive picture: the terms of a sequence as dots, a horizontal band around L, and a line at the term n0">
+  <label for="shape">Sequence $a_n$</label>
+  <label for="L">Candidate limit $L$</label>
+  <label for="epsilon">Accepted error $\varepsilon$</label>
+  <label for="n0">Start at term $n_0$</label>
+  <label for="shrink">Make $\varepsilon$ smaller</label>
+
+  <p class="blue">$L$ = <output name="L" />, $\varepsilon$ = **<output name="epsilon" />**</p>
+  <p class="copper">$n_0$ = **<output name="n0" />**</p>
+  <p data-when="works">This $n_0$ works: every term from $n_0$ on is inside the band.</p>
+  <p data-when="fails">This $n_0$ does not work: term number <output name="bad" /> is too far from $L$. For that term $|a_n-L|$ = <output name="distance" />, which is not less than $\varepsilon$.</p>
+</Explore>
+
+The picture shows $30$ terms. It also checks a few terms beyond the edge before it says that $n_0$ works.
+
+Try these three:
+
+1. With the first sequence and $\varepsilon=0.05$, find the smallest $n_0$ that works.
+2. Choose $1+\frac{(-1)^n}{n}$, which jumps above and below $1$. What is the smallest $n_0$ for $\varepsilon=0.1$?
+3. Choose $(-1)^n$, which is $-1,1,-1,1,\dots$ Set $\varepsilon=0.5$. Can you find an $L$ and an $n_0$ that work?
+
+<details>
+<summary>Answers</summary>
+
+1. $n_0=6$. Term $5$ is $1.9375$, at distance $0.0625$ from $2$. Term $6$ is at distance $0.03125$, and later terms are closer still.
+2. $n_0=11$. Term $10$ is at distance exactly $0.1$, and we ask for **less** than $0.1$.
+3. No. The band has width $1$, and the terms $1$ and $-1$ are $2$ apart, so they are never both inside. However far you go, both values come again.
+
+   With $L=0$ and $\varepsilon=1.5$ every term is inside the band. That does not make $0$ the limit: an $n_0$ has to exist for **every** $\varepsilon$, and for $\varepsilon=0.5$ there is none.
+
+</details>
+
+{/* check: $2-\frac{2}{2^5}=1.9375$, $\frac{2}{2^5}=0.0625$, $\frac{2}{2^6}=0.03125$, $\frac{1}{10}=0.1$ */}
+
+## The definition
+
+The picture is a game. Someone names an error $\varepsilon$, and you answer with a position $n_0$. The sequence has the limit $L$ when you can always answer.
+
+:::note[Definition]
+The sequence $a_n$ **converges** to the real number $L$ if for every $\varepsilon>0$ there is a positive whole number $n_0$ such that
+
+$$
+\lvert a_n-L\rvert<\varepsilon\quad\forall n\ge n_0.
+$$
+
+Then $L$ is the **limit** of the sequence, and we write $\lim_{n\to\infty}a_n=L$, or $a_n\to L$. A sequence that converges to no real number **diverges**.
+:::
+
+The symbol $\forall$ means "for every". The number $n_0$ usually depends on $\varepsilon$: the smaller the error, the later you have to start. It does not have to be the smallest one that works.
+
+A sequence cannot have two limits. If it had limits $L$ and $M$ with $L\neq M$, take $\varepsilon$ equal to half the distance between them. From some position on, a term would be closer than $\varepsilon$ to both, and then $L$ and $M$ would be less than $2\varepsilon=|L-M|$ apart, which is impossible.
+
+:::note[Theorem]
+The sequence $(-1)^n$ diverges.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Suppose that $(-1)^n\to L$ and take $\varepsilon=1$. From some position on, every term is less than $1$ away from $L$. Among those terms there are both $1$ and $-1$. So
+
+$$
+\lvert 1-L\rvert<1,\qquad\lvert -1-L\rvert<1.
+$$
+
+The first inequality says that $L>0$, and the second that $L<0$. No number does both.
+
+</details>
+
+Some sequences diverge by growing. We write $a_n\to\infty$ when for every number $M$ there is an $n_0$ with $a_n>M$ for all $n\ge n_0$. The sequence $a_n=n^2$ does this. Such a sequence does not converge: whatever $L$ you try, from some position on all terms are larger than $L+1$, so they are more than $1$ away from $L$. The symbol $\infty$ is not a number.
+
+## A worked example
+
+Let's prove that $a_n=\frac{3n+1}{n+2}$ converges to $3$, and find $n_0$ for $\varepsilon=0.01$.
+
+**1. Write the distance from the limit and simplify it.**
+
+$$
+\begin{aligned}
+\left|\frac{3n+1}{n+2}-3\right|&=\left|\frac{3n+1-3n-6}{n+2}\right|\\[2ex]
+&=\frac{5}{n+2}
+\end{aligned}
+$$
+
+**2. Ask when it is smaller than $\varepsilon$.** Both $\varepsilon$ and $n+2$ are positive, so we may multiply and divide by them without turning the inequality round:
+
+$$
+\frac{5}{n+2}<\varepsilon
+$$
+
+holds exactly when
+
+$$
+n>\frac{5}{\varepsilon}-2.
+$$
+
+**3. Choose $n_0$.** Take any positive whole number larger than $\frac{5}{\varepsilon}-2$. Such a number exists for every $\varepsilon>0$, and this finishes the proof.
+
+**4. Put in the number.** For $\varepsilon=0.01$ we need $n>498$, so $n_0=499$. Term $498$ is at distance exactly $0.01$, which is not less than $0.01$.
+
+{/* check: $\frac{5}{0.01}-2=498$, $\frac{5}{498+2}=0.01$ */}
+
+## Your turn
+
+### With hints
+
+The sequence $a_n=\frac{2n}{n+1}$ converges to $2$. Find the smallest $n_0$ for $\varepsilon=0.001$.
+
+<details>
+<summary>Hint 1: the distance</summary>
+
+$$
+\left|\frac{2n}{n+1}-2\right|=\left|\frac{2n-2n-2}{n+1}\right|=\frac{2}{n+1}
+$$
+
+</details>
+
+<details>
+<summary>Hint 2: the inequality</summary>
+
+Solve $\frac{2}{n+1}<0.001$ for $n$. The denominator is positive.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+We need $n+1>2000$, so $n>1999$ and $n_0=2000$.
+
+{/* check: $\frac{2}{0.001}=2000$ */}
+
+</details>
+
+### On your own
+
+The sequence $0.9^n$ converges to $0$. From which term on is it smaller than $0.001$?
+
+<details>
+<summary>Solution</summary>
+
+We want $0.9^n<0.001$. The logarithm is increasing, so we may take $\ln$ of both sides, and $\ln(0.9^n)=n\ln 0.9$:
+
+$$
+n\ln 0.9<\ln 0.001.
+$$
+
+Now $\ln 0.9$ is **negative**, because $0.9<1=e^0$, so dividing by it turns the inequality round:
+
+$$
+n>\frac{\ln 0.001}{\ln 0.9}\approx 65.56.
+$$
+
+So $n_0=66$. The terms only get smaller, so all the later ones are below $0.001$ too.
+
+{/* check: $\frac{\ln 0.001}{\ln 0.9}\approx 65.56$ */}
+
+</details>
+
+## Rules for limits
+
+Going back to the definition every time is slow. A few known limits and some rules do most of the work.
+
+The known limits are these. A constant sequence $c,c,c,\dots$ has the limit $c$. Then $\frac1n\to 0$, because $\frac1n<\varepsilon$ when $n>\frac1\varepsilon$. And $q^n\to 0$ when $|q|<1$: for $q\neq 0$ the distance from $0$ is $|q^n|=|q|^n$, and the calculation with logarithms that you just did works with $|q|$ in place of $0.9$ and $\varepsilon$ in place of $0.001$. For $q=0$ every term is $0$.
+
+:::note[Theorem: algebra of limits]
+If $a_n\to A$ and $b_n\to B$, where $A$ and $B$ are real numbers, then
+
+- $a_n+b_n\to A+B$ and $a_n-b_n\to A-B$,
+- $a_n b_n\to AB$,
+- $\frac{a_n}{b_n}\to\frac{A}{B}$, provided that $B\neq 0$ and no $b_n$ is $0$.
+:::
+
+<details>
+<summary>Proof for the sum</summary>
+
+Take any $\varepsilon>0$. We give each sequence half of the error. There is an $n_1$ with $|a_n-A|<\frac\varepsilon2$ for $n\ge n_1$, and an $n_2$ with $|b_n-B|<\frac\varepsilon2$ for $n\ge n_2$. Let $n_0$ be the larger of the two. The distance of a sum is at most the sum of the distances, so for $n\ge n_0$
+
+$$
+\begin{aligned}
+&|(a_n+b_n)-(A+B)|\\
+&\quad\le|a_n-A|+|b_n-B|\\
+&\quad<\frac\varepsilon2+\frac\varepsilon2=\varepsilon.
+\end{aligned}
+$$
+
+</details>
+
+**Example.** What is the limit of $\frac{3n^2+n}{n^2+5}$? The top and the bottom both grow without bound, so the rules do not apply yet. Divide both by $n^2$, the largest power:
+
+$$
+\frac{3n^2+n}{n^2+5}=\frac{3+\frac1n}{1+\frac{5}{n^2}}
+$$
+
+Now the top tends to $3+0$ and the bottom to $1+0$, because $\frac{5}{n^2}=5\cdot\frac1n\cdot\frac1n$. The limit is $3$.
+
+:::note[Theorem: squeeze theorem]
+Suppose that $a_n\le b_n\le c_n$ from some position on. If $a_n\to L$ and $c_n\to L$, then $b_n\to L$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take any $\varepsilon>0$. From some position on, the three terms are in order, $a_n$ is larger than $L-\varepsilon$ and $c_n$ is smaller than $L+\varepsilon$. So
+
+$$
+L-\varepsilon<a_n\le b_n\le c_n<L+\varepsilon,
+$$
+
+which says that $|b_n-L|<\varepsilon$.
+
+</details>
+
+**Example.** The terms $\frac{\sin n}{n}$ go up and down without a simple pattern. But $\sin n$ is always between $-1$ and $1$, so
+
+$$
+-\frac1n\le\frac{\sin n}{n}\le\frac1n.
+$$
+
+Both ends tend to $0$, so $\frac{\sin n}{n}\to 0$.
+
+## Bounded and monotone sequences
+
+Sometimes we cannot guess the limit, but we can still show that there is one.
+
+A sequence is **increasing** if $a_{n+1}\ge a_n$ for every $n$, and **decreasing** if $a_{n+1}\le a_n$. In both cases we call it **monotone**. Equal neighbours are allowed, so a constant sequence is both increasing and decreasing. It is **bounded above** if there is a number that no term exceeds, **bounded below** if there is a number that no term goes under, and **bounded** if both.
+
+:::note[Theorem]
+An increasing sequence that is bounded above converges. So does a decreasing sequence that is bounded below.
+:::
+
+We do not prove it here. It rests on the fact that the real numbers have no gaps. In a picture: the terms can never move down, they cannot pass the ceiling, so they pile up at some height at or below it. The bound does not have to be the limit.
+
+Both conditions matter. The sequence $n$ is increasing and has no upper bound, and it goes to $\infty$. The sequence $(-1)^n$ is bounded and not monotone, and it diverges.
+
+## Recursive sequences
+
+Back to the medicine: $x_1=100$ and $x_{n+1}=\frac{x_n}{2}+100$. Suppose we had no formula for $x_n$.
+
+**1. It is bounded above by $200$.** The first term is below $200$. If a term is below $200$, then the next one is below $\frac{200}{2}+100=200$. So every term is below $200$.
+
+**2. It is increasing.** We have $x_{n+1}-x_n=100-\frac{x_n}{2}$, which is positive because $x_n<200$.
+
+{/* check: $\left(\frac{x}{2}+100\right)-x=100-\frac{x}{2}$ */}
+
+**3. So it has a limit $L$**, by the theorem above.
+
+**4. Find $L$.** The sequence $x_{n+1}$ is the same list without its first term, so it also tends to $L$. Take limits on both sides of the rule:
+
+$$
+L=\frac{L}{2}+100,
+$$
+
+so $L=200$.
+
+Step 3 cannot be skipped. For $x_1=1$ and $x_{n+1}=2x_n$, the same move gives $L=2L$, so $L=0$. But the terms are $1,2,4,8,\dots$ and there is no limit at all.
+
+## The number e
+
+Suppose a bank paid $100$% interest a year, and you put in $1$ euro. Paid once, at the end of the year, you have $2$ euros. Paid in two halves of $50$%, you have $1.5^2=2.25$ euros, because the second half also earns interest on the first. With $n$ payments you have
+
+$$
+a_n=\left(1+\frac1n\right)^n.
+$$
+
+{/* check: $n$ | $\left(1+\frac{1}{n}\right)^n$ */}
+
+| Payments $n$ | $a_n$ (euros) |
+|---|---|
+| 1 | 2 |
+| 2 | 2.25 |
+| 10 | ≈ 2.5937 |
+| 100 | ≈ 2.7048 |
+| 1000 | ≈ 2.7169 |
+| 10000 | ≈ 2.7181 |
+
+More payments give more money, but less and less more. One can prove that this sequence is increasing and that no term reaches $3$. We leave out that proof. By the theorem on monotone sequences it then has a limit, and that limit gets its own letter:
+
+:::note[Definition]
+$$
+e=\lim_{n\to\infty}\left(1+\frac1n\right)^n
+$$
+:::
+
+Its value is $e=2.71828\dots$ It is the base of the natural logarithm $\ln$. This sequence approaches it slowly: after $10000$ payments only the first three decimals are right.
+
+{/* check: $e\approx 2.71828$, $\left(1+\frac{1}{10000}\right)^{10000}\approx 2.7181$ */}
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Thinking that "getting closer" is enough.** The terms of $1+\frac1n$ get closer and closer to $0$, but never closer than $1$. A limit needs the distance to go below **every** $\varepsilon$.
+- **Looking for one term inside the band.** All the terms from $n_0$ on must be inside. The sequence $(-1)^n$ comes back to $1$ again and again, and still has no limit.
+- **Solving for $L$ before showing that it exists.** The equation says what the limit must be **if** there is one.
+- **Saying that $\left(1+\frac1n\right)^n\to 1$ because $1+\frac1n\to 1$.** The number of factors grows with $n$, so the product rule, which is about a fixed number of factors, does not apply.
+:::
+
+## Check yourself
+
+<Question>
+For $a_n=\frac1n$ and $\varepsilon=0.05$, what is the smallest $n_0$ that works?
+
+- [ ] $20$
+  - Look at term $20$: it equals $0.05$. Is that less than $0.05$?
+- [x] $21$
+- [ ] $19$
+  - Term $19$ is $\frac{1}{19}$, which is larger than $\frac{1}{20}$.
+
+We need $\frac1n<0.05$, that is, $n>20$.
+</Question>
+
+<Question>
+From earlier material: which $x$ satisfy $|x-3|<0.5$?
+
+- [ ] $x<3.5$
+  - Then $x=0$ would count, and it is $3$ away from $3$.
+- [ ] $-0.5<x<0.5$
+  - That is the distance from $0$. Here the distance is measured from $3$.
+- [x] $2.5<x<3.5$
+
+The distance from $x$ to $3$ is less than $0.5$. A band around $L$ is the same thing for the terms.
+</Question>
+
+<Question>
+What is the limit of $\dfrac{4n+1}{2n-3}$?
+
+- [x] $2$
+- [ ] $-\frac13$
+  - That comes from putting $n=0$. We want large $n$.
+- [ ] $4$
+  - The bottom grows too. Divide the top and the bottom by $n$.
+
+Dividing by $n$ gives $\frac{4+\frac1n}{2-\frac3n}$, which tends to $\frac42=2$.
+</Question>
+
+<Question>
+A sequence is bounded. Does it have to converge?
+
+- [ ] Yes
+  - Think of a sequence in the picture that stays between $-1$ and $1$.
+- [x] No
+
+The sequence $(-1)^n$ is bounded and diverges. With monotone added, the answer would be yes.
+</Question>
+
+<Question>
+Let $x_1=5$ and $x_{n+1}=\frac{x_n}{3}+4$. The sequence has a limit. Which one?
+
+- [ ] $4$
+  - You dropped the term $\frac{L}{3}$. It does not go to $0$, because $x_n$ does not.
+- [x] $6$
+- [ ] $\frac{17}{3}$
+  - That is the second term, not the limit.
+
+The limit satisfies $L=\frac{L}{3}+4$, so $\frac{2L}{3}=4$ and $L=6$.
+</Question>
+
+{/* check: $\frac{6}{3}+4=6$, $\frac{5}{3}+4=\frac{17}{3}$ */}
+
+## Where it is used
+
+### How a computer finds a square root
+
+Many programs do not have a formula for the answer. They make a sequence that approaches it, and stop when they are close enough. To find $\sqrt2$, start with $x_1=1$ and take
+
+$$
+x_{n+1}=\frac12\left(x_n+\frac{2}{x_n}\right).
+$$
+
+The first terms, rounded to five decimals, are $1$, $1.5$, $1.41667$, $1.41422$. With more decimals, the fourth is $1.414215\dots$, and $\sqrt2=1.414213\dots$, so they already agree in the first five decimals.
+
+{/* check: $\frac12(1+\frac{2}{1})=1.5$, $\frac12(1.5+\frac{2}{1.5})\approx 1.41667$, $\frac12(\frac{17}{12}+\frac{24}{17})\approx 1.41422$, $\sqrt2\approx 1.41421$ */}
+
+Why does it work? All terms are positive. From the second term on, $x_n^2\ge 2$, because
+
+$$
+x_{n+1}^2-2=\frac14\left(x_n-\frac{2}{x_n}\right)^2\ge 0.
+$$
+
+{/* check: $\left(\frac12\left(x+\frac{2}{x}\right)\right)^2-2=\frac14\left(x-\frac{2}{x}\right)^2$ */}
+
+Then $x_n-x_{n+1}=\frac{x_n^2-2}{2x_n}\ge 0$, so from the second term on the sequence is decreasing, and it is bounded below by $0$. Leaving out the first term does not change whether there is a limit, or what it is. So it has a limit $L$. Since $x_n^2\ge 2$ and $x_n>0$, every such term is at least $\sqrt2$. So is $L$: if $L$ were smaller than $\sqrt2$, none of those terms could be closer to it than $\sqrt2-L$. In particular $L\neq 0$, so we may take limits in the rule: $L=\frac12\left(L+\frac2L\right)$, which gives $L^2=2$.
+
+{/* check: $x-\frac12\left(x+\frac{2}{x}\right)=\frac{x^2-2}{2x}$ */}
+
+The same rule with $c$ in place of $2$ finds $\sqrt c$ for $c>0$. Any positive start works. This program starts from $c$ itself:
+
+```python
+def square_root(c, tol=1e-12):
+    x, steps = c, 0
+    while abs(x * x - c) > tol * c:
+        x = (x + c / x) / 2
+        steps += 1
+    return x, steps
+
+print(square_root(2))  # (1.414213562373095, 5)
+```
+
+The number `tol` plays a part like that of $\varepsilon$: it says how small an error we accept. We do not know $\sqrt c$, so the program measures how far $x^2$ is from $c$, compared with $c$. Training an AI model has the same shape. It makes its values step by step, $x_{n+1}$ from $x_n$, and asking whether the training settles down is asking whether a sequence converges.
+
+## Summary
+
+- A sequence has one term for each $n=1,2,3,\dots$, given by a formula or recursively.
+- $a_n\to L$ means: for every $\varepsilon>0$ there is an $n_0$ with $|a_n-L|<\varepsilon$ for all $n\ge n_0$.
+- When two sequences converge, their limits can be added, subtracted, multiplied and divided (not by a limit of $0$). The squeeze theorem handles terms trapped between two others.
+- A monotone and bounded sequence converges. For a recursive one, show this first and then solve for the limit.
+- $e$ is the limit of $\left(1+\frac1n\right)^n$.
+
+So far $n$ jumps from one whole number to the next. The next chapter, on limits, lets a variable $x$ approach a number continuously.
+
+## Watch and read more
+
+- [Sequences](https://openstax.org/books/calculus-volume-2/pages/5-1-sequences), from the free textbook *Calculus Volume 2* by OpenStax, with many exercises.
+- [Real Analysis](https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/), a full MIT course that proves the theorem on monotone sequences and the rules for limits. It is harder than this chapter.

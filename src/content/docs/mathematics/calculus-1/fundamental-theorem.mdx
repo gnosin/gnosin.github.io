@@ -1,0 +1,484 @@
+---
+title: The fundamental theorem
+description: Undoing a derivative gives integrals without sums. Antiderivatives, substitution, integration by parts, areas, volumes and improper integrals.
+sidebar:
+  order: 10
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- say why integration and differentiation undo each other,
+- work out a definite integral from an antiderivative,
+- find antiderivatives by substitution, by parts and with partial fractions,
+- find areas between curves and volumes of simple solids,
+- work out simple integrals over an endless interval or with an unbounded function.
+
+You need the [definite integral](/mathematics/calculus-1/integral/) and its rules, the [rules for derivatives](/mathematics/calculus-1/differentiation-rules/) and the fact from the [mean value theorem](/mathematics/calculus-1/mean-value-theorem/) that a function with derivative $0$ on an interval is constant.
+
+## The problem
+
+A pump is switched on, speeds up, slows down and stops. $t$ minutes after the start it delivers water at a rate of $\sin t$ cubic metres per minute, until it stops at $t=\pi$, after about $3.14$ minutes. How much water does it deliver?
+
+The total is the area under the curve of the rate, $\int_0^\pi\sin t\,dt$. We can estimate it with rectangles, taking each height from the middle:
+
+| Rectangles | Sum (m³) |
+|---|---|
+| 4 | 2.0523 |
+| 10 | 2.0082 |
+| 100 | 2.000082 |
+
+What do you guess the exact amount is? A table can only suggest it. To prove it from sums, we would need a formula for a sum of sines, as we needed one for a sum of squares in the last chapter.
+
+There is another way. Do not ask only for the total at the end. Ask how much water has come out by each moment, and how fast that amount grows.
+
+## The picture
+
+Call $A(x)$ the area under the curve of $f$ from a fixed start $a$ up to $x$. For the pump, $a=0$ and $A(x)$ is the water delivered in the first $x$ minutes.
+
+Guess first: as you move $x$ to the right, where will the graph of $A$ be steepest? Then try it. You can drag the points too.
+
+<Explore scene="area-so-far" alt="Interactive picture: the area under a curve from a to x draws a second graph">
+  <label for="shape">Function $f$</label>
+  <label for="x">Point $x$</label>
+  <label for="tangent">Show the tangent to the graph of $A$</label>
+
+  <p class="ink">Height of the curve $f(x)$ = <output name="height" /></p>
+  <p class="copper">Area so far $A(x)$ = **<output name="area" />**</p>
+  <p class="blue" data-when="tangent">Slope of the tangent to the graph of $A$ at $x$ = <output name="height" />, the height of the curve.</p>
+  <p data-when="up">The curve is above the axis, so the area grows.</p>
+  <p data-when="down">The curve is below the axis, so the area counts with a minus and $A$ goes down.</p>
+  <p data-when="flat">The height is $0$. For a moment the area neither grows nor shrinks.</p>
+</Explore>
+
+Now try these three:
+
+1. Choose $\sin x$, show the tangent and move $x$ from $0$ to about $3.14$. Where is the graph of $A$ steepest, and how much is $A$ at the end?
+2. Carry on to about $6.28$. What happens to $A$, and why?
+3. Choose $x^2$ and go to $x=2$. Which number from the last chapter do you find?
+
+<details>
+<summary>Answers</summary>
+
+1. It is steepest near $x=1.57$, that is $\frac\pi2$, where the curve is highest. At $x=\pi$ the area is $2$.
+2. The curve is below the axis, so $A$ goes back down and reaches $0$ at $2\pi$. The part below cancels the part above.
+3. $A(2)\approx 2.6667$, the distance $\frac83$ that the cart travelled.
+
+</details>
+
+So the slope of the new graph is the height of the old one: $A'(x)=f(x)$. The reason is that when $x$ moves a small step $h$ to the right, the area gains a thin strip, close to $f(x)\cdot h$.
+
+## The definition
+
+A reminder: $f'(x)$ is the limit of $\frac{f(x+h)-f(x)}{h}$ as $h\to 0$, and $\int_a^b f(x)\,dx$ is the limit of Riemann sums. Nothing in these two definitions mentions the other.
+
+:::note[Definition]
+Let $f$ be a function on an interval. A function $F$ is an **antiderivative** of $f$ there if $F$ is continuous on the interval and $F'(x)=f(x)$ at every point inside it.
+:::
+
+So finding an antiderivative means undoing a derivative. For $f(x)=2x$, both $x^2$ and $x^2+5$ are antiderivatives. There are no others than these shifted copies:
+
+:::note[Theorem]
+If $F$ and $G$ are antiderivatives of $f$ on the same interval, then $G(x)=F(x)+C$ for a constant $C$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+The function $G-F$ is continuous and has derivative $f-f=0$ inside the interval. By the mean value theorem, it is constant.
+
+</details>
+
+We write all of them at once as $\int f(x)\,dx=F(x)+C$, the **indefinite integral**. It has no limits and stands for a family of functions, while $\int_a^b f(x)\,dx$ is a number.
+
+Reading the table of derivatives backwards gives these, each on an interval where the formula makes sense:
+
+| $f(x)$ | An antiderivative |
+|---|---|
+| $x^r$, where $r\neq -1$ | $\frac{x^{r+1}}{r+1}$ |
+| $\frac1x$, where $x\neq 0$ | $\ln\lvert x\rvert$ |
+| $e^x$ | $e^x$ |
+| $\cos x$ | $\sin x$ |
+| $\sin x$ | $-\cos x$ |
+| $\frac{1}{1+x^2}$ | $\arctan x$ |
+
+For $x<0$, $\ln|x|=\ln(-x)$, and the chain rule gives it the derivative $\frac{-1}{-x}=\frac1x$. Sums and constant factors go term by term, as for derivatives.
+
+:::note[Theorem: the fundamental theorem of calculus]
+Let $f$ be continuous on $[a,b]$.
+
+1. The function $A(x)=\int_a^x f(t)\,dt$ is an antiderivative of $f$ on $[a,b]$. So $A'(x)=f(x)$ for $a<x<b$.
+
+2. If $F$ is any antiderivative of $f$ on $[a,b]$, then
+
+$$
+\int_a^b f(x)\,dx=F(b)-F(a).
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+**1.** Take $x$ in $[a,b]$ and $\varepsilon>0$. Since $f$ is continuous at $x$, there is a $\delta>0$ such that $f(t)$ lies between $f(x)-\varepsilon$ and $f(x)+\varepsilon$ when $t$ is in $[a,b]$ and $|t-x|<\delta$. Let $0<|h|<\delta$ with $x+h$ in $[a,b]$. The rule for neighbouring intervals gives
+
+{/* condition: $\frac{A(x+h)-A(x)}{h}=\frac1h\int_x^{x+h}f(t)\,dt.$ */}
+
+$$
+\frac{A(x+h)-A(x)}{h}=\frac1h\int_x^{x+h}f(t)\,dt.
+$$
+
+For $h>0$ the integral lies between $(f(x)-\varepsilon)\,h$ and $(f(x)+\varepsilon)\,h$, so the right side lies between $f(x)-\varepsilon$ and $f(x)+\varepsilon$. For $h<0$, swapping the limits changes the sign of both the integral and $h$, with the same result. So the quotient tends to $f(x)$. At $a$ and $b$ this holds from one side, so $A$ is continuous there too.
+
+**2.** By part 1 and the theorem above, $F(x)=A(x)+C$. Since $A(a)=0$,
+
+{/* condition: $\begin{aligned}F(b)-F(a)&=A(b)-A(a)\\&=\int_a^b f(x)\,dx.\end{aligned}$ */}
+
+$$
+\begin{aligned}
+F(b)-F(a)&=A(b)-A(a)\\
+&=\int_a^b f(x)\,dx.
+\end{aligned}
+$$
+
+</details>
+
+The difference $F(b)-F(a)$ is written $\bigl[F(x)\bigr]_a^b$. The constant $C$ cancels in it, so we pick $C=0$.
+
+With the agreement $\int_b^a f\,dx=-\int_a^b f\,dx$, the formula $F(b)-F(a)$ also holds when $b\le a$, as long as $f$ is continuous on $[b,a]$ and $F$ is an antiderivative of it there. In the same way, if $f$ is continuous on an open interval that contains $a$, then $A'(x)=f(x)$ at every $x$ in that interval, also at $a$ and to the left of it.
+
+**The pump.** An antiderivative of $\sin t$ is $-\cos t$, so
+
+$$
+\int_0^\pi\sin t\,dt=\bigl[-\cos t\bigr]_0^\pi=1-(-1)=2.
+$$
+
+The pump delivers exactly $2$ cubic metres. In the same way, one line gives the distance that the cart travelled, $\int_0^2x^2\,dx=\bigl[\frac{x^3}{3}\bigr]_0^2=\frac83$, and the area under $\frac1x$ from the picture of the last chapter, $\int_1^3\frac1x\,dx=\ln 3$.
+
+Part 1 says that every continuous function has an antiderivative. It does not say that there is a short formula for it. For $e^{-x^2/2}$, the curve behind the normal density, no formula made of the functions we know will do.
+
+### Substitution
+
+This is the chain rule read backwards.
+
+:::note[Theorem: substitution]
+Let $g'$ be continuous on $[a,b]$, and let $f$ be continuous on an open interval that contains all the values of $g$. Then
+
+$$
+\begin{aligned}
+&\int_a^b f(g(x))\,g'(x)\,dx\\
+&\qquad=\int_{g(a)}^{g(b)}f(u)\,du.
+\end{aligned}
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+Let $F$ be an antiderivative of $f$. By the chain rule, $F(g(x))$ has derivative $f(g(x))\,g'(x)$. So by the fundamental theorem both sides equal $F(g(b))-F(g(a))$.
+
+</details>
+
+**Example.** In $\int_0^{\sqrt\pi}2x\sin(x^2)\,dx$, the inside is $u=x^2$ and its derivative $2x$ stands next to it. We write $du=2x\,dx$. This is a short way to say that $g'(x)\,dx$, here $2x\,dx$, is replaced by $du$. The limits change too: $x=0$ gives $u=0$, and $x=\sqrt\pi$ gives $u=\pi$. So
+
+$$
+\int_0^{\sqrt\pi}2x\sin(x^2)\,dx=\int_0^\pi\sin u\,du=2.
+$$
+
+### Integration by parts
+
+This is the product rule read backwards.
+
+:::note[Theorem: integration by parts]
+Let $u'$ and $v'$ be continuous on $[a,b]$. Then
+
+$$
+\int_a^b uv'\,dx=\bigl[uv\bigr]_a^b-\int_a^b u'v\,dx.
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+The product rule says $(uv)'=u'v+uv'$. Integrate both sides from $a$ to $b$. By the fundamental theorem, the left side gives $\bigl[uv\bigr]_a^b$.
+
+</details>
+
+**Example.** In $\int_0^\pi x\sin x\,dx$ we choose $u=x$, because its derivative is simpler, and $v'=\sin x$, so $v=-\cos x$. Then
+
+$$
+\begin{aligned}
+&\int_0^\pi x\sin x\,dx\\
+&=\bigl[-x\cos x\bigr]_0^\pi+\int_0^\pi\cos x\,dx\\[2ex]
+&=\pi+0=\pi.
+\end{aligned}
+$$
+
+### Partial fractions
+
+A quotient of polynomials can often be split into simpler fractions. When $p\neq q$ and the top is a constant or has degree $1$, there are numbers $M$ and $N$ with
+
+$$
+\frac{cx+d}{(x-p)(x-q)}=\frac{M}{x-p}+\frac{N}{x-q}.
+$$
+
+Each term on the right has a logarithm as antiderivative, times a constant. If the degree of the top is $2$ or more, divide the polynomials first. That leaves a polynomial plus a fraction of the form above. Repeated factors, such as $(x-1)^2$, and factors with no real root, such as $x^2+1$, need other terms, which we leave out here.
+
+## A worked example
+
+Let's find $\int_2^3\frac{1}{x^2-1}\,dx$ with partial fractions.
+
+**1. Check that the theorem applies.** The function is undefined only at $1$ and $-1$. So it is continuous on $[2,3]$.
+
+**2. Factor the bottom and split.** Since $x^2-1=(x-1)(x+1)$, we look for
+
+{/* condition: $\frac{1}{(x-1)(x+1)}=\frac{M}{x-1}+\frac{N}{x+1}.$ */}
+
+$$
+\frac{1}{(x-1)(x+1)}=\frac{M}{x-1}+\frac{N}{x+1}.
+$$
+
+**3. Find $M$ and $N$.** Multiply by the bottom: $1=M(x+1)+N(x-1)$. The two sides are equal for every $x$ except perhaps $1$ and $-1$. Both are polynomials, so they are continuous, and they are equal at $1$ and $-1$ too. With $x=1$ we get $M=\frac12$, and with $x=-1$ we get $N=-\frac12$.
+
+**4. Write an antiderivative.**
+
+$$
+F(x)=\frac12\bigl(\ln|x-1|-\ln|x+1|\bigr)
+$$
+
+**5. Subtract the values at the ends.**
+
+$$
+\begin{aligned}
+&F(3)-F(2)\\
+&=\tfrac12(\ln 2-\ln 4)-\tfrac12(\ln 1-\ln 3)\\[2ex]
+&=\frac12\ln\frac32\approx 0.2027
+\end{aligned}
+$$
+
+**6. Check that it is reasonable.** On $[2,3]$ the function goes down from $\frac13$ to $\frac18$, and the interval has length $1$. So the integral must lie between $0.125$ and $0.334$.
+
+## Your turn
+
+### With hints
+
+Find $\int_0^1 x\,e^x\,dx$.
+
+<details>
+<summary>Hint 1: which method</summary>
+
+It is a product of two different kinds of function. Try integration by parts, and choose as $u$ the factor that gets simpler when you differentiate it.
+
+</details>
+
+<details>
+<summary>Hint 2: the parts</summary>
+
+Take $u=x$ and $v'=e^x$. Then $u'=1$ and $v=e^x$.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+$$
+\begin{aligned}
+\int_0^1 x\,e^x\,dx&=\bigl[x\,e^x\bigr]_0^1-\int_0^1 e^x\,dx\\[2ex]
+&=e-(e-1)=1.
+\end{aligned}
+$$
+
+</details>
+
+### On your own
+
+**a.** Find $\int_0^2(3x^2-2x+1)\,dx$. In the last chapter you needed three given integrals for it.
+
+**b.** Find $\int_0^1\frac{x}{x^2+1}\,dx$.
+
+<details>
+<summary>Solution</summary>
+
+**a.** An antiderivative is $x^3-x^2+x$. At $2$ it is $6$ and at $0$ it is $0$, so the integral is $6$.
+
+**b.** Put $u=x^2+1$. Then $du=2x\,dx$, so $x\,dx=\frac12\,du$, and $u$ goes from $1$ to $2$:
+
+$$
+\int_0^1\frac{x}{x^2+1}\,dx=\frac12\int_1^2\frac{du}{u}=\frac12\ln 2.
+$$
+
+</details>
+
+## Areas and volumes
+
+**Between two curves.** If $f$ and $g$ are continuous and $f(x)\ge g(x)$ on $[a,b]$, the area between them is $\int_a^b(f-g)\,dx$: each thin rectangle has height $f(x)-g(x)$. This holds below the axis too. When the curves cross, split the interval at the crossings, take upper minus lower on each part, and add.
+
+<Plot
+  x={[-0.2, 1.4]}
+  y={[-0.15, 1.4]}
+  equal
+  xTicks={[1]}
+  yTicks={[1]}
+  alt="The line y = x and the parabola y = x² from 0 to 1, with the region between them coloured."
+  areas={[{ under: (x) => x, over: (x) => x * x, on: [0, 1] }]}
+  curves={[
+    { f: (x) => x, label: 'y=x', at: 0.55, place: 'nw' },
+    { f: (x) => x * x, label: 'y=x^2', at: 0.8, place: 'se' },
+  ]}
+>
+The area between the line and the parabola from $0$ to $1$.
+</Plot>
+
+Here the area is $\int_0^1(x-x^2)\,dx=\frac12-\frac13=\frac16$.
+
+**Volume by slices.** Cut a solid into thin slices. If the slice at $x$ has area $S(x)$ and thickness $\Delta x$, its volume is about $S(x)\,\Delta x$. These terms form a Riemann sum. So when $S$ is continuous on $[a,b]$, the volume is $\int_a^b S(x)\,dx$.
+
+**A ball.** Cut a ball of radius $R$ at distance $x$ from its centre, with $x$ between $-R$ and $R$. The slice is a disc whose radius $r$ satisfies $r^2=R^2-x^2$, by Pythagoras. So $S(x)=\pi(R^2-x^2)$ and
+
+$$
+\begin{aligned}
+V&=\int_{-R}^{R}\pi(R^2-x^2)\,dx\\[2ex]
+&=\pi\left[R^2x-\frac{x^3}{3}\right]_{-R}^{R}=\frac43\pi R^3.
+\end{aligned}
+$$
+
+In the same way, turning the graph of a continuous $f\ge 0$ about the $x$ axis gives a solid of volume $\pi\int_a^b f(x)^2\,dx$.
+
+## Integrals that go on for ever
+
+So far the interval was closed and the function continuous on all of it. An **improper integral** drops one of these, and we reach it with a limit.
+
+:::note[Definition]
+Let $f$ be continuous for $x\ge a$. Then
+
+$$
+\int_a^\infty f(x)\,dx=\lim_{b\to\infty}\int_a^b f(x)\,dx.
+$$
+
+If $f$ is continuous on $(a,b]$ but not bounded near $a$, then
+
+$$
+\int_a^b f(x)\,dx=\lim_{c\to a^+}\int_c^b f(x)\,dx.
+$$
+
+When the limit is a real number, the integral **converges**. Otherwise it **diverges**.
+:::
+
+The same is done for $-\infty$, and when $f$ is unbounded near the right end. If $f$ is unbounded near a point inside the interval, split the integral at that point. If there is trouble at both ends, split it anywhere between them. Every part must converge on its own.
+
+**Endless but finite.**
+
+$$
+\int_1^b\frac{1}{x^2}\,dx=1-\frac1b\to 1
+$$
+
+The region goes on for ever, yet its area is $1$. With $\frac1x$ instead, $\int_1^b\frac1x\,dx=\ln b$ grows without bound, so $\int_1^\infty\frac1x\,dx$ diverges. Both curves tend to $0$, but only $\frac1{x^2}$ does so fast enough for a finite area.
+
+**Unbounded but finite.** The function $\frac{1}{\sqrt x}$ grows without bound near $0$, and still, as $c\to 0^+$,
+
+$$
+\int_c^1\frac{1}{\sqrt x}\,dx=2-2\sqrt c\to 2.
+$$
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Using the theorem across a gap.** The formula $\bigl[-\frac1x\bigr]_{-1}^{1}$ gives $-2$ for $\int_{-1}^1\frac{1}{x^2}\,dx$, though the function is positive. It is unbounded at $0$, and the integral diverges. First check where $f$ is continuous.
+- **Keeping the old limits after a substitution.** The new limits are $g(a)$ and $g(b)$. The other way is to go back to $x$ before putting in the limits.
+- **Integrating a product factor by factor.** In general, the product of antiderivatives of $u$ and $v$ is not an antiderivative of $uv$. Try substitution or parts.
+- **Forgetting $+C$.** An indefinite integral is a whole family. The constant matters when a starting value is given.
+:::
+
+## Check yourself
+
+<Question>
+What is the derivative of $A(x)=\int_0^x\cos(t^2)\,dt$?
+
+- [ ] $\sin(x^2)$
+  - That tries to find $A$ itself, and its derivative is not $\cos(x^2)$. Do you need $A$ to answer?
+- [x] $\cos(x^2)$
+- [ ] $-2x\sin(x^2)$
+  - That is the derivative of the function inside the integral. What does the theorem say about the area so far?
+
+The derivative of the area so far is the height of the curve at $x$.
+</Question>
+
+<Question>
+From earlier material: what is the derivative of $\sin(x^2)$?
+
+- [ ] $\cos(x^2)$
+  - The inside, $x^2$, changes too. Which rule accounts for it?
+- [ ] $\cos(2x)$
+  - The outside is differentiated at the inside, which stays as it is.
+- [x] $2x\cos(x^2)$
+
+By the chain rule, the derivative of the outside is multiplied by the derivative of the inside. Substitution undoes this.
+</Question>
+
+<Question>
+What is $\int_1^e\frac1x\,dx$?
+
+- [x] $1$
+- [ ] $\frac1e-1$
+  - That puts the limits into $\frac1x$. Which function has $\frac1x$ as its derivative?
+- [ ] $e-1$
+  - That is the length of the interval. Find an antiderivative first.
+
+$\ln e-\ln 1=1-0=1$.
+</Question>
+
+<Question>
+Which of these integrals converges?
+
+- [ ] $\int_1^\infty\frac1x\,dx$
+  - Its value up to $b$ is $\ln b$. Does that stop growing?
+- [ ] $\int_0^1\frac{1}{x^2}\,dx$
+  - Start at $c>0$ and see what happens as $c\to 0$.
+- [x] $\int_1^\infty\frac{1}{x^3}\,dx$
+
+Up to $b$ it equals $\frac12-\frac{1}{2b^2}$, which tends to $\frac12$.
+</Question>
+
+## Where it is used
+
+### Waiting times
+
+How long until the next request reaches a server? A common model for requests that arrive at random, independently of each other, at a steady average rate, uses the **exponential density** $p(t)=\lambda e^{-\lambda t}$ for $t\ge 0$. Here $\lambda$ is the average number of requests per second. The probability of waiting between $a$ and $b$ seconds is $\int_a^b p(t)\,dt$.
+
+Suppose that $\lambda=2$. An antiderivative of $2e^{-2t}$ is $-e^{-2t}$, so the probability of waiting at most $1$ second is $1-e^{-2}$, about $86\%$. The improper integral $\int_0^\infty p(t)\,dt$ is $1$, as a total probability must be.
+
+The average waiting time is $\int_0^\infty t\,p(t)\,dt$. Integration by parts, together with the fact that $b\,e^{-\lambda b}\to 0$ as $b\to\infty$, shows that it equals $\frac1\lambda$, here half a second. The fact follows from [l'Hôpital's rule](/mathematics/calculus-1/mean-value-theorem/): $\frac{b}{e^{\lambda b}}$ has the same limit as $\frac{1}{\lambda e^{\lambda b}}$, which is $0$. A short program agrees, using middle sums up to $20$ seconds, beyond which very little is left:
+
+```python
+import math
+
+def t_times_p(t):
+    return t * 2 * math.exp(-2 * t)
+
+def middle_sum(f, a, b, n):
+    width = (b - a) / n
+    return sum(f(a + (i + 0.5) * width) for i in range(n)) * width
+
+print(round(middle_sum(t_times_p, 0, 20, 100000), 4))  # 0.5
+```
+
+Simulations and AI models that work with random times or random noise rest on integrals like these. Where a formula for the antiderivative exists, it replaces thousands of additions by a few operations.
+
+## Summary
+
+- An antiderivative of $f$ is a function with derivative $f$. On an interval, any two differ by a constant.
+- For continuous $f$, the area so far, $\int_a^x f$, has derivative $f(x)$, and $\int_a^b f=F(b)-F(a)$ for every antiderivative $F$.
+- Substitution undoes the chain rule, parts undo the product rule, and partial fractions split a quotient into simpler ones.
+- Areas between curves integrate the difference of the heights, and volumes integrate the areas of the slices.
+- An improper integral is a limit of ordinary ones. It converges when that limit is a real number.
+
+An improper integral can add up a region that never ends and still give a finite number. The next chapter, on series, asks the same of a sum with infinitely many terms.
+
+## Watch and read more
+
+- [The Fundamental Theorem of Calculus](https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus), from the free textbook *Calculus Volume 1* by OpenStax, with many more exercises.
+- [Single Variable Calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/), a full MIT course with lectures and solved problems.

@@ -1,0 +1,461 @@
+---
+title: Differentiation rules
+description: The sum, product, quotient and chain rules, the derivative of an inverse, the derivatives of the elementary functions and higher derivatives.
+sidebar:
+  order: 6
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- differentiate sums, products and quotients without going back to the definition,
+- use the chain rule on a function inside another function,
+- find the derivative of an inverse function,
+- use the derivatives of powers, exponentials, logarithms and trigonometric functions,
+- compute second and higher derivatives.
+
+You need [the derivative](/mathematics/calculus-1/derivative/) as the limit of the difference quotient, and the fact that a differentiable function is continuous. You also need [limits](/mathematics/calculus-1/limits/), among them $\frac{\sin x}{x}\to 1$, and [inverse functions and logarithms](/mathematics/calculus-1/numbers-and-functions/). The proof of the inverse rule uses a theorem from [continuity](/mathematics/calculus-1/continuity/).
+
+## The problem
+
+An animation on a screen enlarges a rectangle. At one instant it is $5$ cm wide and $3$ cm high. At that instant the width is growing at $2$ cm per second and the height at $1$ cm per second. How fast is the area growing?
+
+Guess a number before you read on. A tempting guess is $2\cdot 1=2$ cm² per second.
+
+To test the guess, take a width $u(x)=3+2x$ and a height $v(x)=2+x$, where $x$ is the time in seconds. At $x=1$ they give the sizes and the rates above. The area is $u(x)\,v(x)$, and at $x=1$ it is $15$ cm². Now wait a short time $h$ and see how much area has been added.
+
+{/* check: $h$ | $(3+2(1+h))(3+h)-15$ | $\frac{(3+2(1+h))(3+h)-15}{h}$ */}
+
+| Time $h$ (s) | Area added (cm²) | Average rate (cm²/s) |
+|---|---|---|
+| 1 | 13 | 13 |
+| 0.5 | 6 | 12 |
+| 0.1 | 1.12 | 11.2 |
+| 0.01 | 0.1102 | 11.02 |
+
+The rates approach $11$, not $2$. Where does $11$ come from? The picture shows it.
+
+## The picture
+
+Draw the area as a rectangle with sides $u$ and $v$. After a time $h$ the sides have grown by $\Delta u=u(x+h)-u(x)$ and $\Delta v=v(x+h)-v(x)$. The sign $\Delta$, "delta", means "the change in". The new area consists of the old rectangle and three new pieces: a strip on the right, a strip on top and a small corner.
+
+Guess first: as $h$ gets smaller, each piece gets smaller. But what happens to each piece **divided by $h$**?
+
+<Explore scene="product-rule" alt="Interactive picture: a rectangle with sides u and v that grows by a strip on the right, a strip on top and a small corner">
+  <label for="pair">Sides</label>
+  <label for="x">Time $x$</label>
+  <label for="h">Step $h$</label>
+  <label for="shrink">Make $h$ 10 times smaller</label>
+
+  <p class="muted">Old area $u\,v$ = <output name="area" /></p>
+  <p class="blue">Right strip: $\dfrac{\Delta u\cdot v}{h}$ = **<output name="right" />**</p>
+  <p class="copper">Top strip: $\dfrac{u\cdot\Delta v}{h}$ = **<output name="top" />**</p>
+  <p class="ink">Corner: $\dfrac{\Delta u\cdot\Delta v}{h}$ = **<output name="corner" />**</p>
+  <p>All three together = <output name="total" /></p>
+  <p>The two strips approach $u'v+uv'$ = <output name="limit" /></p>
+  <p data-when="zero">With $h=0$ nothing has been added, and each fraction is $\frac{0}{0}$.</p>
+</Explore>
+
+Try these:
+
+1. Keep the first choice with $x=1$. Press the button a few times. What do the three fractions approach?
+2. Choose $u=x$ and $v=x$. The rectangle is a square with area $x^2$. Why are the two strips equal?
+3. Choose $u=x^2$ and $v=x$, so that the area is $x^3$. What does the total approach at $x=1$?
+
+<details>
+<summary>Answers</summary>
+
+1. The right strip gives $6=2\cdot 3$: the rate of the width times the height. The top strip gives $5=5\cdot 1$: the width times the rate of the height. The corner gives a number that goes to $0$. So the total approaches $11$.
+2. Both sides grow in the same way, so the total approaches $x+x=2x$, the derivative of $x^2$.
+3. It approaches $3$, which is $3x^2$ at $x=1$.
+
+</details>
+
+The corner is small in two directions at once. Its area divided by $h$ is $\frac{\Delta u}{h}\cdot\Delta v$: a number that stays near $u'$, times a number that goes to $0$. Only the two strips count.
+
+## The definition
+
+A reminder: the derivative of $f$ at $x$ is $f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}$. We also write $(f)'$ for the derivative of an expression, as in $(x^2)'=2x$.
+
+### Sums and products
+
+:::note[Theorem: sum, constant multiple, product]
+Let $u$ and $v$ be differentiable at $x$, and let $c$ be a constant. Then $u+v$, $cu$ and $uv$ are differentiable at $x$, and
+
+$$
+\begin{aligned}
+(u+v)'&=u'+v',\\
+(cu)'&=c\,u',\\
+(uv)'&=u'v+uv'.
+\end{aligned}
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+For the sum and the constant multiple, the difference quotient splits into the quotients of $u$ and $v$, and the limit laws apply.
+
+For the product, write $\Delta u=u(x+h)-u(x)$ and $\Delta v$ in the same way. The three pieces of the picture are
+
+$$
+\begin{aligned}
+&u(x+h)\,v(x+h)-u(x)\,v(x)\\
+&\quad=\Delta u\,v(x)+u(x)\,\Delta v+\Delta u\,\Delta v.
+\end{aligned}
+$$
+
+This is algebra, so it also holds when $\Delta u$ or $\Delta v$ is negative. Divide by $h$:
+
+$$
+\frac{\Delta u}{h}\,v(x)+u(x)\,\frac{\Delta v}{h}+\frac{\Delta u}{h}\,\Delta v.
+$$
+
+As $h\to 0$ we have $\frac{\Delta u}{h}\to u'(x)$ and $\frac{\Delta v}{h}\to v'(x)$. Also $\Delta v\to 0$, because a differentiable function is continuous. So the three terms tend to $u'v$, $uv'$ and $0$.
+
+</details>
+
+**Powers.** The derivative of a constant is $0$, and $(x)'=1$. Then the product rule gives $(x^3)'=(x^2\cdot x)'=2x\cdot x+x^2\cdot 1=3x^2$. Repeating this step, for every $n=1,2,3,\dots$
+
+$$
+(x^n)'=n\,x^{n-1}.
+$$
+
+For $n=1$ read $x^0$ as $1$.
+
+So every polynomial can be differentiated term by term: $(4x^3-5x+7)'=12x^2-5$.
+
+### Quotients
+
+:::note[Theorem: quotient]
+If $u$ and $v$ are differentiable at $x$ and $v(x)\neq 0$, then
+
+$$
+\left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^2}.
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+First take $\frac1v$. Since $v$ is continuous and $v(x)\neq 0$, also $v(x+h)\neq 0$ for small $h$. Then
+
+$$
+\begin{aligned}
+&\frac1h\left(\frac{1}{v(x+h)}-\frac{1}{v(x)}\right)\\[2ex]
+&\quad=-\frac{\Delta v}{h}\cdot\frac{1}{v(x+h)\,v(x)},
+\end{aligned}
+$$
+
+which tends to $-\frac{v'(x)}{v(x)^2}$. Now apply the product rule to $u\cdot\frac1v$:
+
+$$
+u'\cdot\frac1v-u\cdot\frac{v'}{v^2}=\frac{u'v-uv'}{v^2}.
+$$
+
+</details>
+
+For $x\neq 0$ and a whole number $n\ge 1$, the quotient rule gives $\left(\frac{1}{x^n}\right)'=-\frac{n}{x^{n+1}}$. So the power rule also holds for negative whole exponents.
+
+### The chain rule
+
+In $\sin(x^2)$ one function sits inside another. If the inner one changes $3$ times as fast as $x$, and the outer one $2$ times as fast as the inner one, then the whole changes $2\cdot 3=6$ times as fast as $x$. The rates multiply.
+
+:::note[Theorem: chain rule]
+If $f$ is differentiable at $x$ and $g$ is differentiable at $f(x)$, then $g(f(x))$ is differentiable at $x$, and
+
+$$
+\big(g(f(x))\big)'=g'(f(x))\cdot f'(x).
+$$
+:::
+
+For example, $\big((x^2+1)^{10}\big)'=10\,(x^2+1)^9\cdot 2x$: the derivative of the outside, with the inside left as it is, times the derivative of the inside.
+
+<details>
+<summary>Proof</summary>
+
+Let $b=f(x)$ and $k=f(x+h)-f(x)$. We would like to multiply and divide by $k$, but $k$ may be $0$. So we define, for $k\neq 0$,
+
+$$
+q(k)=\frac{g(b+k)-g(b)}{k}-g'(b),
+$$
+
+and $q(0)=0$. Then for every small $k$, including $0$,
+
+$$
+g(b+k)-g(b)=\big(g'(b)+q(k)\big)\,k.
+$$
+
+Divide both sides by $h$:
+
+$$
+\begin{aligned}
+&\frac{g(f(x+h))-g(f(x))}{h}\\[2ex]
+&\quad=\big(g'(b)+q(k)\big)\cdot\frac{k}{h}.
+\end{aligned}
+$$
+
+As $h\to 0$ we have $k\to 0$, because $f$ is continuous, and therefore $q(k)\to 0$. Also $\frac{k}{h}\to f'(x)$. So the limit is $g'(b)\cdot f'(x)$.
+
+</details>
+
+### Inverse functions
+
+The graph of $f^{-1}$ is the mirror image of the graph of $f$ across the line $y=x$. The mirror swaps "across" and "up", so a tangent with slope $m\neq 0$ becomes a tangent with slope $\frac1m$.
+
+:::note[Theorem: derivative of an inverse]
+Let $f$ be continuous and strictly monotone on an open interval, and differentiable at a point $a$ of it with $f'(a)\neq 0$. Let $b=f(a)$. Then
+
+$$
+(f^{-1})'(b)=\frac{1}{f'(a)}.
+$$
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take $y\neq b$ near $b$ and let $x=f^{-1}(y)$. Then $x\neq a$, and
+
+$$
+\frac{f^{-1}(y)-f^{-1}(b)}{y-b}=\frac{x-a}{f(x)-f(a)}.
+$$
+
+By a theorem from the chapter on continuity, the inverse of a continuous, strictly monotone function is continuous, so $x\to a$ as $y\to b$. The right side is $1$ divided by the difference quotient of $f$, so it tends to $\frac{1}{f'(a)}$.
+
+</details>
+
+### The elementary functions
+
+**Sine.** By the addition formula from school trigonometry, $\sin(x+h)=\sin x\cos h+\cos x\sin h$. So the difference quotient is
+
+$$
+\sin x\cdot\frac{\cos h-1}{h}+\cos x\cdot\frac{\sin h}{h}.
+$$
+
+We know that $\frac{\sin h}{h}\to 1$. Also $\cos h-1=-2\sin^2\frac h2$, which comes from $\cos 2t=1-2\sin^2t$, used in the chapter on limits. So
+
+$$
+\begin{aligned}
+\frac{\cos h-1}{h}&=-\sin\left(\frac h2\right)\cdot\frac{\sin(h/2)}{h/2}\\[2ex]
+&\to 0\cdot 1=0.
+\end{aligned}
+$$
+
+Hence $(\sin x)'=\cos x$. The same steps with $\cos(x+h)=\cos x\cos h-\sin x\sin h$ give $(\cos x)'=-\sin x$, and the quotient rule gives $(\tan x)'=\frac{1}{\cos^2x}$. Angles are in radians.
+
+**Exponential.** Here $\frac{e^{x+h}-e^x}{h}=e^x\cdot\frac{e^h-1}{h}$. For $h=0.1,\ 0.01,\ 0.001$ the last fraction is about $1.0517,\ 1.0050,\ 1.0005$. In the chapter on [sequences](/mathematics/calculus-1/sequences/), $e$ was the limit of $\left(1+\frac1n\right)^n$. For this base, and for no other, the fraction tends to $1$. We accept this here without proof. So $(e^x)'=e^x$: the function is its own derivative.
+
+**Logarithm.** $\ln$ is the inverse of $e^x$. With $y=e^a$, the inverse rule gives $(\ln y)'=\frac{1}{e^a}=\frac1y$.
+
+**Other powers and bases.** For $x>0$ and any real $r$, write $x^r=e^{r\ln x}$. The chain rule gives $e^{r\ln x}\cdot\frac rx=r\,x^{r-1}$. In the same way $b^x=e^{x\ln b}$ has derivative $b^x\ln b$, for $b>0$.
+
+**Inverse trigonometric functions.** Let $y=\sin a$ with $-\frac\pi2<a<\frac\pi2$. The inverse rule gives $\frac{1}{\cos a}$. There $\cos a>0$, so $\cos a=\sqrt{1-y^2}$, which gives the formula for $\arcsin$ in the table below. For $y=\cos a$ with $0<a<\pi$ we have $\sin a>0$, so we get $-\frac{1}{\sin a}=-\frac{1}{\sqrt{1-y^2}}$. For $y=\tan a$ with $-\frac\pi2<a<\frac\pi2$ we get $\cos^2a$, and $\frac{1}{\cos^2a}=1+\tan^2a=1+y^2$, so the derivative is $\frac{1}{1+y^2}$.
+
+| $f(x)$ | $f'(x)$ | Holds for |
+|---|---|---|
+| $x^n$, $n\neq 0$ a whole number | $n\,x^{n-1}$ | all $x$ if $n\ge 1$, $x\neq 0$ if $n<0$ |
+| $x^r$ | $r\,x^{r-1}$ | $x>0$, for any real $r$ |
+| $e^x$ | $e^x$ | all $x$ |
+| $b^x$ | $b^x\ln b$ | all $x$, $b>0$ |
+| $\ln x$ | $\frac1x$ | $x>0$ |
+| $\sin x$ | $\cos x$ | all $x$ |
+| $\cos x$ | $-\sin x$ | all $x$ |
+| $\tan x$ | $\frac{1}{\cos^2x}$ | $\cos x\neq 0$ |
+| $\arcsin x$ | $\frac{1}{\sqrt{1-x^2}}$ | $\lvert x\rvert<1$ |
+| $\arccos x$ | $-\frac{1}{\sqrt{1-x^2}}$ | $\lvert x\rvert<1$ |
+| $\arctan x$ | $\frac{1}{1+x^2}$ | all $x$ |
+
+### Higher derivatives
+
+The derivative $f'$ is a function, so we may differentiate it again. The result is the **second derivative** $f''$. Then come $f'''$ and, after $n$ steps, $f^{(n)}$, as long as each derivative exists. If $s(t)$ is position, then $s'(t)$ is velocity and $s''(t)$ is **acceleration**, the rate at which velocity changes.
+
+For $f(x)=x^4$ we get $4x^3$, $12x^2$, $24x$, $24$ and then $0$. For $\sin x$ we get $\cos x$, $-\sin x$, $-\cos x$ and then $\sin x$ again.
+
+## A worked example
+
+Let's differentiate $f(x)=x^2\sin 3x$.
+
+**1. Find the last operation.** To compute $f(x)$ you would finish by multiplying $x^2$ by $\sin 3x$. So we start with the product rule, with $u=x^2$ and $v=\sin 3x$.
+
+**2. Differentiate $u$.** By the power rule, $u'=2x$.
+
+**3. Differentiate $v$.** Here $3x$ sits inside the sine. By the chain rule, $v'=3\cos 3x$.
+
+**4. Put the pieces together.**
+
+$$
+f'(x)=2x\sin 3x+3x^2\cos 3x
+$$
+
+## Your turn
+
+### With hints
+
+Differentiate $f(x)=\frac{x}{x^2+1}$, and find where the tangent is horizontal.
+
+<details>
+<summary>Hint 1: which rule?</summary>
+
+The last operation is a division, so use the quotient rule with $u=x$ and $v=x^2+1$. The bottom is never $0$.
+
+</details>
+
+<details>
+<summary>Hint 2: the pieces</summary>
+
+$u'=1$ and $v'=2x$. Now write $\frac{u'v-uv'}{v^2}$.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+$$
+f'(x)=\frac{(x^2+1)-x\cdot 2x}{(x^2+1)^2}=\frac{1-x^2}{(x^2+1)^2}
+$$
+
+The tangent is horizontal where $f'(x)=0$, that is, at $x=1$ and $x=-1$.
+
+</details>
+
+### On your own
+
+1. Differentiate $\ln(\cos x)$ for $-\frac\pi2<x<\frac\pi2$.
+2. Differentiate $x^x$ for $x>0$.
+
+<details>
+<summary>Solutions</summary>
+
+1. The chain rule gives $\frac{1}{\cos x}\cdot(-\sin x)=-\tan x$.
+2. Neither the power rule nor the exponential rule applies, because both the base and the exponent change. Write $x^x=e^{x\ln x}$. The exponent has derivative $\ln x+x\cdot\frac1x=\ln x+1$. So
+
+$$
+(x^x)'=x^x\,(\ln x+1).
+$$
+
+</details>
+
+## Where the rules stop
+
+Each rule asks for something. When that is missing, the rule says nothing, and you go back to the definition.
+
+**A factor without a derivative.** $|x|$ has no derivative at $0$, so the product rule cannot be used for $x\,|x|$ there. Yet the derivative exists: the difference quotient is $\frac{h|h|}{h}=|h|\to 0$.
+
+**An inverse where $f'=0$.** The function $x^3$ has derivative $0$ at $0$. Its inverse $\sqrt[3]{x}$ has a vertical tangent there, and no derivative.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Writing $(uv)'=u'v'$.** Multiplying the two changes gives the corner, and the corner does not count. The two strips give $u'v+uv'$.
+- **Forgetting the inner derivative.** $(\sin 3x)'$ is $3\cos 3x$, not $\cos 3x$.
+- **Swapping the terms in the quotient rule.** The top is $u'v-uv'$. Test it on $\frac{x}{1}$: the result must be $1$.
+- **Using the power rule on $2^x$.** The variable is in the exponent, so $(2^x)'=2^x\ln 2$, not $x\,2^{x-1}$.
+:::
+
+## Check yourself
+
+<Question>
+At some instant a rectangle is $4$ cm wide and $10$ cm high. The width grows at $3$ cm per second and the height shrinks at $1$ cm per second. How fast is the area changing, in cm² per second?
+
+- [ ] $-3$
+  - You multiplied the two rates. Which two strips change the area?
+- [x] $26$
+- [ ] $34$
+  - The height is shrinking, so its rate is negative.
+
+The two strips give $3\cdot 10+4\cdot(-1)=26$.
+</Question>
+
+<Question>
+What is the derivative of $e^{-x^2}$?
+
+- [ ] $e^{-x^2}$
+  - The exponent is not just $x$. There is a function inside.
+- [ ] $-x^2\,e^{-x^2-1}$
+  - The power rule is for a variable base and a fixed exponent.
+- [x] $-2x\,e^{-x^2}$
+
+The outer derivative is $e^{-x^2}$ and the inner one is $-2x$.
+</Question>
+
+<Question>
+From earlier material: what is $\lim_{h\to 0}\frac{\tan 2h}{h}$?
+
+- [ ] $1$
+  - The limit $\frac{\sin t}{t}\to 1$ needs the same $t$ above and below.
+- [x] $2$
+- [ ] $0$
+  - Both the top and the bottom tend to $0$, so this tells you nothing yet.
+
+$\frac{\tan 2h}{h}=2\cdot\frac{\sin 2h}{2h}\cdot\frac{1}{\cos 2h}\to 2$. It is also the derivative of $\tan 2x$ at $0$.
+</Question>
+
+<Question>
+Let $f(x)=x^3+x$. It is strictly increasing, and $f(1)=2$. What is $(f^{-1})'(2)$?
+
+- [ ] $\frac{1}{13}$
+  - You took $f'$ at $2$. Take it at the point $a$ with $f(a)=2$.
+- [x] $\frac14$
+- [ ] $4$
+  - That is $f'(1)$. The inverse has the reciprocal slope.
+
+$f'(x)=3x^2+1$, so $f'(1)=4$ and $(f^{-1})'(2)=\frac14$.
+</Question>
+
+## Where it is used
+
+### Training a neural network
+
+A neural network is a long chain of functions, so its derivatives come from the chain rule. **Backpropagation**, the method used to train networks, applies that rule from the output back to the input.
+
+Here is the smallest case, one artificial neuron. It multiplies an input $x$ by a weight $w$, adds $b$, and passes the result through the function $\sigma(z)=\frac{1}{1+e^{-z}}$. The quotient and chain rules give $\sigma'(z)=\frac{e^{-z}}{(1+e^{-z})^2}$. Since $1-\sigma(z)=\frac{e^{-z}}{1+e^{-z}}$, this equals $\sigma(z)\,(1-\sigma(z))$. The error $L=(p-y)^2$ compares the output $p$ with the wanted value $y$.
+
+```python
+import math
+
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))
+
+def loss(w, b, x, y):
+    return (sigmoid(w * x + b) - y) ** 2
+
+w, b, x, y = 0.5, 0.0, 2.0, 1.0
+
+# forward: the values, from the inside out
+z = w * x + b
+p = sigmoid(z)
+
+# backward: one derivative for each link, multiplied
+dL_dp = 2 * (p - y)
+dp_dz = p * (1 - p)
+dL_dw = dL_dp * dp_dz * x
+dL_db = dL_dp * dp_dz * 1
+
+print(round(p, 4), round(dL_dw, 4), round(dL_db, 4))  # 0.7311 -0.2115 -0.1058
+
+h = 1e-6
+print(round((loss(w + h, b, x, y) - loss(w, b, x, y)) / h, 4))  # -0.2115
+print(round(loss(w, b, x, y), 4), round(loss(w - 0.1 * dL_dw, b - 0.1 * dL_db, x, y), 4))  # 0.0723 0.0669
+```
+
+The difference quotient agrees with the chain rule. The last line changes $w$ and $b$ a little: from each it subtracts $0.1$ times the derivative of $L$ with respect to that number. The error drops from $0.0723$ to $0.0669$. A large network does the same for a very large number of weights at once.
+
+## Summary
+
+- Sum and constant multiple go term by term. For a product, $(uv)'=u'v+uv'$: two strips, while the corner vanishes.
+- A quotient has derivative $\frac{u'v-uv'}{v^2}$, where $v\neq 0$.
+- Chain rule: the derivative of the outside, taken at the inside, times the derivative of the inside.
+- An inverse function has the reciprocal slope at the matching point, when that slope is not $0$.
+- $e^x$ is its own derivative, $(\ln x)'=\frac1x$ and $(\sin x)'=\cos x$.
+
+Now you can find the derivative of almost any formula. The next chapter, on the mean value theorem, shows what the derivative tells us about the function on a whole interval.
+
+## Watch and read more
+
+- [Differentiation Rules](https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules), from the free textbook *Calculus Volume 1* by OpenStax, with many exercises.
+- [The Chain Rule](https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule), from the same book.
+- [Single Variable Calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/), a full MIT course with lectures and solved problems.

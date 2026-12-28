@@ -1,0 +1,505 @@
+---
+title: The mean value theorem
+description: What the derivative says about a whole interval. The theorems of Fermat, Rolle, Lagrange and Cauchy, rising and falling functions, and l'Hôpital's rules.
+sidebar:
+  order: 7
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- use the mean value theorem to connect an average rate with a rate at one instant,
+- prove the theorems of Fermat, Rolle, Lagrange and Cauchy,
+- find where a function rises and falls from the sign of its derivative,
+- compute limits of the forms $\frac{0}{0}$ and $\frac{\infty}{\infty}$ with l'Hôpital's rules.
+
+You need [the derivative](/mathematics/calculus-1/derivative/) and the [differentiation rules](/mathematics/calculus-1/differentiation-rules/). From [continuity](/mathematics/calculus-1/continuity/) you need one theorem: a continuous function on a closed interval $[a,b]$ has a largest and a smallest value.
+
+## The problem
+
+A motorway has a speed limit of $100$ km/h. A car passes a camera, and $5$ minutes later it passes a second camera $10$ km further on. Each camera measures the speed of the car as it goes by, and both read $60$ km/h.
+
+Can anyone prove that the car broke the limit? Decide before you read on.
+
+The average speed is easy to find. $5$ minutes is $\frac{1}{12}$ of an hour, so
+
+$$
+\frac{10}{1/12}=120
+$$
+
+kilometres per hour. If the driver had stayed at $100$ km/h or less all the way, the car could not have covered $10$ km in $5$ minutes. That sounds right. But an average is a statement about the whole trip, and a speed limit is about single instants. We need a theorem that links the two. It says that at some instant the speed was **exactly** $120$ km/h.
+
+## The picture
+
+Here is one way the car could have driven: after $t$ minutes it has travelled
+
+$$
+s(t)=t+\frac{3t^2}{5}-\frac{2t^3}{25}
+$$
+
+{/* check: $1+\frac{3\cdot 25}{5}-\frac{2\cdot 125}{25}+4=10$ */}
+
+kilometres. On the graph, the average speed is the slope of the line through the two ends, called the **chord**. The speed at one instant is the slope of the tangent. So we are looking for a tangent parallel to the chord.
+
+Take a second line, parallel to the chord, and slide it up or down. Guess first: what happens to the points where it crosses the curve? Drag the hollow point, or use the slider.
+
+<Explore scene="parallel-line" alt="Interactive picture: a line parallel to the chord of a curve slides until it touches the curve">
+  <label for="shape">Curve</label>
+  <label for="car">The car</label>
+  <label for="k">Slide the line</label>
+  <label for="a">Left end $a$</label>
+  <label for="b">Right end $b$</label>
+  <label for="touch">Slide until it touches</label>
+
+  <p class="muted">Slope of the chord $\dfrac{f(b)-f(a)}{b-a}$ = <output name="chord" /> = **<output name="m" />**</p>
+  <p data-when="car">On the road, $t$ is in minutes, and this slope is an average speed of <output name="speed" /> km/h.</p>
+  <p data-when="start">The line lies on the chord. Slide it.</p>
+  <p data-when="crossing">The line crosses the curve. Slide it further.</p>
+  <p data-when="missing">The line has no point in common with the curve between $a$ and $b$.</p>
+  <p class="blue" data-when="touching">The line touches the curve at $c$ = **<output name="c" />**. Here $f'(c)$ = <output name="tangent" />, the slope of the chord.</p>
+  <p data-when="second">There is a second such point on the other side of the chord.</p>
+  <p class="copper" data-when="corner">The line meets the curve at the corner. There is no tangent there, so this is not a $c$.</p>
+  <p data-when="straight">Between $a$ and $b$ the graph is a straight line with the slope of the chord. Every point there is a $c$.</p>
+</Explore>
+
+Try these:
+
+1. With the car, slide the line up until two crossing points merge into one. Then do the same downwards. At which times was the speed exactly $120$ km/h?
+2. Choose $x^2$ and move the ends. Where is $c$, compared with $a$ and $b$?
+3. Choose $|x|$ with $a=-1$ and $b=2$. Can you find a point where the line is tangent to the curve?
+
+<details>
+<summary>Answers</summary>
+
+1. At about $t=1.06$ and $t=3.94$ minutes. The theorem promises at least one such instant, and here there are two.
+2. Always halfway: $c=\frac{a+b}{2}$.
+3. No. The slope of the curve is $-1$ on the left and $1$ on the right, never the slope $\frac13$ of the chord. The line leaves the curve at the corner without being tangent to it.
+
+</details>
+
+The last part shows what can go wrong at a corner. So we will ask for a derivative at every point between the ends. Now we can say exactly what is true.
+
+## The definition
+
+We build on two things. The derivative is $f'(c)=\lim_{h\to 0}\frac{f(c+h)-f(c)}{h}$. And a continuous function on $[a,b]$ takes a largest and a smallest value there.
+
+We go in four steps. Each theorem is used to prove the next.
+
+### Fermat: at a highest point the slope is zero
+
+:::note[Theorem (Fermat)]
+Let $f$ be defined on an open interval around $c$, with $f(x)\le f(c)$ for all $x$ in it, or $f(x)\ge f(c)$ for all $x$ in it. If $f$ is differentiable at $c$, then $f'(c)=0$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take the case $f(x)\le f(c)$. Then $f(c+h)-f(c)\le 0$ for small $h$. If $h>0$, the difference quotient is $\le 0$, so its limit is $\le 0$. If $h<0$, we divide by a negative number, so the quotient is $\ge 0$ and its limit is $\ge 0$. Both one-sided limits equal $f'(c)$. So $f'(c)\le 0$ and $f'(c)\ge 0$, which gives $f'(c)=0$.
+
+In the other case, apply this to $-f$.
+
+</details>
+
+The converse is false: $f(x)=x^3$ has $f'(0)=0$, but $0$ is neither a highest nor a lowest point.
+
+### Rolle: equal ends give a flat tangent
+
+:::note[Theorem (Rolle)]
+Let $f$ be continuous on $[a,b]$ and differentiable on $(a,b)$, with $f(a)=f(b)$. Then there is a $c$ in $(a,b)$ with $f'(c)=0$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Since $f$ is continuous on $[a,b]$, it has a largest and a smallest value there. If both are taken at the ends, they are equal, because $f(a)=f(b)$. Then $f$ is constant and $f'(c)=0$ at every $c$ in $(a,b)$. Otherwise one of them is taken at a point $c$ inside $(a,b)$, and Fermat's theorem gives $f'(c)=0$.
+
+</details>
+
+### Lagrange: the mean value theorem
+
+:::note[Theorem (Lagrange, the mean value theorem)]
+Let $f$ be continuous on $[a,b]$ and differentiable on $(a,b)$. Then there is a $c$ in $(a,b)$ with
+
+$$
+f'(c)=\frac{f(b)-f(a)}{b-a}.
+$$
+:::
+
+This is Rolle's theorem for a tilted chord, and the line you slid shows why it is true.
+
+<details>
+<summary>Proof</summary>
+
+Let $m=\frac{f(b)-f(a)}{b-a}$ and subtract the chord from the function:
+
+$$
+g(x)=f(x)-f(a)-m(x-a).
+$$
+
+This $g(x)$ is the height of the curve above the chord, negative where the curve is below it. It is continuous on $[a,b]$ and differentiable on $(a,b)$, and $g(a)=0=g(b)$. By Rolle's theorem there is a $c$ with $g'(c)=0$. Since $g'(x)=f'(x)-m$, this says $f'(c)=m$.
+
+</details>
+
+For the car, $s$ is differentiable, so at some instant $c$ we have $s'(c)=2$ km per minute, that is, $120$ km/h. This holds for every way of driving in which the speed exists at each instant. The limit was broken.
+
+### Cauchy: two functions at once
+
+:::note[Theorem (Cauchy)]
+Let $f$ and $g$ be continuous on $[a,b]$ and differentiable on $(a,b)$, with $g'(x)\neq 0$ on $(a,b)$. Then there is a $c$ in $(a,b)$ with
+
+$$
+\frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(c)}{g'(c)}.
+$$
+:::
+
+With $g(x)=x$ it becomes Lagrange's theorem. The point is that the **same** $c$ serves both functions.
+
+<details>
+<summary>Proof</summary>
+
+First, $g(b)\neq g(a)$: otherwise Rolle's theorem would give a point with $g'=0$. Now let
+
+$$
+\begin{aligned}
+k(x)={}&\bigl(f(b)-f(a)\bigr)\,g(x)\\
+&-\bigl(g(b)-g(a)\bigr)\,f(x).
+\end{aligned}
+$$
+
+A short calculation shows that $k(a)$ and $k(b)$ are both equal to $f(b)g(a)-f(a)g(b)$. By Rolle's theorem, $k'(c)=0$ for some $c$:
+
+$$
+\bigl(f(b)-f(a)\bigr)g'(c)=\bigl(g(b)-g(a)\bigr)f'(c).
+$$
+
+Divide by $g'(c)$ and by $g(b)-g(a)$, which are not $0$.
+
+</details>
+
+### The sign of the derivative
+
+An **interval** here may be open or closed, bounded or not, but it is one piece. A function is **strictly increasing** on it when $f(x_1)<f(x_2)$ for all $x_1<x_2$ in it, and **strictly decreasing** when $f(x_1)>f(x_2)$ for all $x_1<x_2$ in it.
+
+:::note[Theorem]
+Let $f$ be continuous on an interval and differentiable at its interior points.
+
+- If $f'(x)>0$ at every interior point, $f$ is strictly increasing on the interval.
+- If $f'(x)<0$ at every interior point, $f$ is strictly decreasing on it.
+- If $f'(x)=0$ at every interior point, $f$ is constant on it.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take any $x_1<x_2$ in the interval. The mean value theorem on $[x_1,x_2]$ gives a $c$ between them with
+
+$$
+f(x_2)-f(x_1)=f'(c)\,(x_2-x_1).
+$$
+
+Here $x_2-x_1>0$. So the left side has the sign of $f'(c)$: positive, negative or zero.
+
+</details>
+
+The last line has a useful consequence: if $f'=g'$ on an interval, then $(f-g)'=0$, so $f$ and $g$ differ by a constant.
+
+### L'Hôpital's rules
+
+A limit of $\frac{f(x)}{g(x)}$ has the form $\frac{0}{0}$ when both $f$ and $g$ tend to $0$, and the form $\frac{\infty}{\infty}$ when both $\lvert f(x)\rvert$ and $\lvert g(x)\rvert$ tend to $\infty$, that is, they pass every number and stay above it. The form alone does not tell you the limit.
+
+:::note[Theorem (l'Hôpital)]
+Let $x$ tend to $a$, where $a$ is a number (from one side or from both) or $\pm\infty$. Let $f$ and $g$ be differentiable at all points near $a$, except perhaps at $a$ itself, with $g'(x)\neq 0$ at all these points. For a limit from one side, only the points on that side count. For $a=\infty$, "near $a$" means for all large enough $x$, and for $a=-\infty$, for all $x$ below some number. Suppose that either
+
+- $f(x)\to 0$ and $g(x)\to 0$, or
+- $\lvert f(x)\rvert\to\infty$ and $\lvert g(x)\rvert\to\infty$.
+
+If $\dfrac{f'(x)}{g'(x)}\to L$, where $L$ is a number or $\pm\infty$, then $\dfrac{f(x)}{g(x)}\to L$.
+:::
+
+You differentiate the top and the bottom **separately**. This is not the quotient rule.
+
+<details>
+<summary>Proof of the rule for 0/0</summary>
+
+Let $a$ be a number and take $x>a$. Set $f(a)=g(a)=0$, which makes both functions continuous at $a$ from the right. Cauchy's theorem on $[a,x]$ gives a $c$ between $a$ and $x$ with
+
+$$
+\frac{f(x)}{g(x)}=\frac{f(x)-f(a)}{g(x)-g(a)}=\frac{f'(c)}{g'(c)}.
+$$
+
+As $x\to a$, the point $c$ is squeezed towards $a$, so the right side tends to $L$. The left side of $a$ works in the same way.
+
+For $x\to\infty$, put $x=\frac1t$ and let $t\to 0$ from the right. By the chain rule both derivatives get the same factor $-\frac{1}{t^2}$, which cancels. For $x\to-\infty$, let $t\to 0$ from the left.
+
+</details>
+
+<details>
+<summary>Proof of the rule for ∞/∞</summary>
+
+We show the case of a number $L$ and $x\to a$ from the right. Take $a<x<y$. Cauchy's theorem gives a $c$ in $(x,y)$ with
+
+$$
+\frac{f(x)-f(y)}{g(x)-g(y)}=\frac{f'(c)}{g'(c)}.
+$$
+
+Solving for $\frac{f(x)}{g(x)}$ gives
+
+$$
+\frac{f(x)}{g(x)}=\frac{f'(c)}{g'(c)}\left(1-\frac{g(y)}{g(x)}\right)+\frac{f(y)}{g(x)}.
+$$
+
+Choose any $\varepsilon>0$. Take $y$ so close to $a$ that $\frac{f'(c)}{g'(c)}$ is within $\varepsilon$ of $L$ for every $c$ in $(a,y)$. Now keep $y$ fixed and let $x\to a$. Since $\lvert g(x)\rvert\to\infty$, both $\frac{g(y)}{g(x)}$ and $\frac{f(y)}{g(x)}$ tend to $0$. The factor $\frac{f'(c)}{g'(c)}$ stays between $L-\varepsilon$ and $L+\varepsilon$, so its product with $\frac{g(y)}{g(x)}$ also tends to $0$. So in the end $\frac{f(x)}{g(x)}$ is within $2\varepsilon$ of $L$. The other cases are similar.
+
+This proof only used $\lvert g(x)\rvert\to\infty$.
+
+</details>
+
+## A worked example
+
+### Where does a function rise and fall?
+
+Take $f(x)=x^3-6x^2+9x$.
+
+**1. Differentiate and factor.**
+
+$$
+f'(x)=3x^2-12x+9=3(x-1)(x-3)
+$$
+
+**2. Find where $f'$ is zero.** At $x=1$ and $x=3$. These cut the line into three intervals.
+
+**3. Find the sign on each.** $f'$ is continuous and has no other roots, so one test point in each interval is enough: $f'(0)=9$, $f'(2)=-3$ and $f'(4)=9$.
+
+**4. Read the result.** $f$ is strictly increasing on $(-\infty,1]$, strictly decreasing on $[1,3]$ and strictly increasing on $[3,\infty)$. So $(1,4)$ is higher than the points near it, and $(3,0)$ is lower than the points near it.
+
+{/* check: $1-6+9=4$, $27-54+27=0$ */}
+
+<Plot
+  x={[-0.5, 4.5]}
+  y={[-2, 6]}
+  height={300}
+  alt="Graph of x³ − 6x² + 9x. It rises up to (1, 4), falls to (3, 0) and rises again."
+  curves={[{ f: (x) => x ** 3 - 6 * x ** 2 + 9 * x, label: 'y=f(x)', at: 2.2, place: 'ne' }]}
+  lines={[
+    { from: [0.4, 4], to: [1.6, 4], color: 'blue' },
+    { from: [2.4, 0], to: [3.6, 0], color: 'blue' },
+  ]}
+  points={[
+    { at: [1, 4], color: 'copper' },
+    { at: [3, 0], color: 'copper' },
+  ]}
+>
+The tangent is flat where the curve turns, as Fermat's theorem says.
+</Plot>
+
+### A limit of the form 0/0
+
+Find $\lim_{x\to 0}\frac{1-\cos x}{x^2}$.
+
+**1. Check the form.** As $x\to 0$, both $1-\cos x$ and $x^2$ tend to $0$. The rule may be used.
+
+**2. Differentiate top and bottom separately.** This gives $\frac{\sin x}{2x}$.
+
+**3. Check the form again.** It is still $\frac{0}{0}$, so we may apply the rule a second time and get $\frac{\cos x}{2}$.
+
+**4. Take the limit.** $\frac{\cos x}{2}\to\frac12$. So, going back one step at a time,
+
+$$
+\lim_{x\to 0}\frac{1-\cos x}{x^2}=\frac12.
+$$
+
+## Your turn
+
+### With hints
+
+Show that $\ln(1+x)\le x$ for every $x>-1$.
+
+<details>
+<summary>Hint 1: one function instead of two</summary>
+
+Study $h(x)=x-\ln(1+x)$. You have to show that $h(x)\ge 0$.
+
+</details>
+
+<details>
+<summary>Hint 2: the derivative</summary>
+
+$$
+h'(x)=1-\frac{1}{1+x}=\frac{x}{1+x}
+$$
+
+What is its sign for $-1<x<0$, and for $x>0$?
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Here $1+x>0$, so $h'$ has the sign of $x$. So $h$ is strictly decreasing on $(-1,0]$ and strictly increasing on $[0,\infty)$. Its smallest value is $h(0)=0$. Therefore $h(x)\ge 0$, that is, $\ln(1+x)\le x$.
+
+</details>
+
+### On your own
+
+**1.** Find the point $c$ of the mean value theorem for $f(x)=\sqrt{x}$ on $[0,4]$.
+
+<details>
+<summary>Solution</summary>
+
+$f$ is continuous on $[0,4]$ and differentiable on $(0,4)$. The slope of the chord is $\frac{2-0}{4-0}=\frac12$. We solve $f'(c)=\frac{1}{2\sqrt{c}}=\frac12$, which gives $\sqrt{c}=1$, so $c=1$.
+
+No derivative is needed at $0$, where the tangent is vertical.
+
+</details>
+
+**2.** Find $\lim_{x\to 0^+}x\ln x$. The limit is from the right.
+
+<details>
+<summary>Solution</summary>
+
+This is not a quotient yet: one factor tends to $0$ and the other to $-\infty$. Write it as
+
+$$
+x\ln x=\frac{\ln x}{1/x},
+$$
+
+which has the form $\frac{\infty}{\infty}$. The quotient of the derivatives is
+
+$$
+\frac{1/x}{-1/x^2}=-x,
+$$
+
+which tends to $0$. So $\lim_{x\to 0^+}x\ln x=0$.
+
+</details>
+
+## Where the theorems stop working
+
+**A corner or a jump.** $|x|$ on $[-1,2]$ is continuous but not differentiable at $0$, and no $c$ exists. Now take the function that equals $x$ for $x<1$ and equals $0$ at $x=1$. On $[0,1]$ both ends have the value $0$, yet the derivative is $1$ everywhere inside. Continuity at the ends is needed too.
+
+**A domain in two pieces.** $f(x)=-\frac1x$ has $f'(x)=\frac{1}{x^2}>0$ wherever it is defined. It rises on $(-\infty,0)$ and on $(0,\infty)$, but not on both together: $f(-1)=1$ and $f(1)=-1$.
+
+{/* check: $-\frac{1}{-1}=1$, $-\frac{1}{1}=-1$ */}
+
+**Increasing with a flat point.** $x^3$ is strictly increasing although its derivative is $0$ at $0$. So "strictly increasing" does not give $f'>0$.
+
+**No limit for the derivatives.** L'Hôpital's rule works in one direction only. As $x\to\infty$,
+
+$$
+\frac{x+\sin x}{x}=1+\frac{\sin x}{x}\to 1.
+$$
+
+The quotient of the derivatives is $1+\cos x$, which has no limit. This says nothing about the first limit. You have to use another method.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Using l'Hôpital without checking the form.** $\lim_{x\to 1}\frac{x^2+1}{x+1}=1$, by putting in $x=1$. The quotient of the derivatives is $2x$, which tends to $2$. That is not the limit we want.
+- **Differentiating the whole fraction with the quotient rule.** Differentiate the top and the bottom separately.
+- **Forgetting the conditions.** Before you use Rolle or Lagrange, say why $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$.
+- **Expecting the theorem to give $c$.** It only says that some $c$ exists. To find it you must solve an equation, and there may be several solutions.
+:::
+
+## Check yourself
+
+<Question>
+For $f(x)=x^2$ on $[1,5]$, which $c$ satisfies the equation of the mean value theorem?
+
+- [ ] $6$
+  - That is the slope of the chord. Which point has a tangent with this slope?
+- [x] $3$
+- [ ] $13$
+  - That is the average of $f(1)$ and $f(5)$. The theorem is about slopes.
+
+The chord has slope $\frac{25-1}{5-1}=6$, and $f'(c)=2c=6$ gives $c=3$.
+</Question>
+
+<Question>
+$f'(x)=(x-2)^2$ for every real $x$. What can you say about $f$?
+
+- [x] It is strictly increasing on the whole line.
+- [ ] It decreases before $2$ and increases after $2$.
+  - Then $f'$ could not be positive anywhere before $2$. What is the sign of a square?
+- [ ] It is constant near $2$.
+  - $f'$ is $0$ at one point only, not on an interval.
+
+$f'>0$ on $(-\infty,2)$ and on $(2,\infty)$, so $f$ is strictly increasing on $(-\infty,2]$ and on $[2,\infty)$. The two share the point $2$, so $f$ is strictly increasing everywhere.
+</Question>
+
+<Question>
+From earlier material: what is the derivative of $f(x)=x\,e^{-x}$?
+
+- [ ] $-e^{-x}$
+  - You multiplied the two derivatives. A product needs the product rule.
+- [ ] $(1+x)\,e^{-x}$
+  - Look again at the derivative of $e^{-x}$. The chain rule gives it a sign.
+- [x] $(1-x)\,e^{-x}$
+
+By the product and chain rules, $f'(x)=e^{-x}-x\,e^{-x}$. So $f$ rises up to $x=1$ and falls after it.
+</Question>
+
+<Question>
+What is $\lim_{x\to\infty}\frac{\ln x}{x}$?
+
+- [ ] $1$
+  - $\frac{\infty}{\infty}$ does not mean $1$. Differentiate the top and the bottom.
+- [x] $0$
+- [ ] It does not exist, because both parts grow without bound.
+  - That is the form $\frac{\infty}{\infty}$. It does not decide the limit.
+
+The quotient of the derivatives is $\frac{1/x}{1}$, which tends to $0$.
+</Question>
+
+## Where it is used
+
+### How much can the output change?
+
+Rearranged, the mean value theorem reads $f(x)-f(y)=f'(c)(x-y)$. So if $\lvert f'\rvert\le M$ on an interval, then for all $x$ and $y$ in it
+
+$$
+\lvert f(x)-f(y)\rvert\le M\,\lvert x-y\rvert.
+$$
+
+This turns a fact about the derivative into a guarantee: the error in the output is at most $M$ times the error in the input.
+
+One function used in neural networks is the **sigmoid** $\sigma(x)=\frac{1}{1+e^{-x}}$. The rules of the last chapter give $\sigma'=\sigma\,(1-\sigma)$. This is never more than $\frac14$, because
+
+$$
+\frac14-\sigma(1-\sigma)=\left(\sigma-\frac12\right)^2\ge 0.
+$$
+
+So changing the input by $0.1$ changes the output by at most $0.025$.
+
+```python
+import math
+
+def sigmoid(x):
+    return 1 / (1 + math.exp(-x))
+
+print(sigmoid(0.1) - sigmoid(0))  # 0.024979187478940013
+print(sigmoid(5.1) - sigmoid(5))  # 0.0006330494327004832
+print(0.25 ** 10)                 # 9.5367431640625e-07
+```
+
+{/* check: $0.25\cdot 0.1=0.025$ */}
+
+The last line shows a known difficulty. In a chain of $10$ sigmoids, the chain rule multiplies $10$ such slopes, so their product is below one millionth. The weights of a network also enter the product, but small factors like these can make early layers learn very slowly.
+
+## Summary
+
+- Fermat: at a highest or lowest point inside an interval, a derivative that exists is $0$. Rolle: equal values at the ends give some $c$ with $f'(c)=0$.
+- Lagrange: some $c$ has $f'(c)=\frac{f(b)-f(a)}{b-a}$, a tangent parallel to the chord. Cauchy does the same for a quotient of two changes.
+- For a continuous function on an interval, $f'>0$ inside it makes $f$ strictly increasing, $f'<0$ strictly decreasing and $f'=0$ constant. Strictly increasing does not give $f'>0$ everywhere.
+- L'Hôpital: for $\frac{0}{0}$ or $\frac{\infty}{\infty}$, the limit of $\frac{f'}{g'}$, when it exists or is infinite, is the limit of $\frac{f}{g}$.
+
+The next chapter, on studying functions, uses the derivative and the second derivative to find the largest and smallest values and to draw a graph.
+
+## Watch and read more
+
+- [The Mean Value Theorem](https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem), from the free textbook *Calculus Volume 1* by OpenStax, with more exercises.
+- [L'Hôpital's Rule](https://openstax.org/books/calculus-volume-1/pages/4-8-lhopitals-rule), from the same book, with other forms such as $0\cdot\infty$ and $1^\infty$.

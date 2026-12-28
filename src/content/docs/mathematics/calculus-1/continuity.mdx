@@ -1,0 +1,382 @@
+---
+title: Continuity
+description: Functions that never jump. The kinds of discontinuity, why a sign change traps a solution, and when a function has a largest and a smallest value.
+sidebar:
+  order: 4
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- decide whether a function is continuous at a point, and name the kind of discontinuity if it is not,
+- show that an equation has a solution, and trap it in an interval as short as you like,
+- say when a function is sure to have a largest and a smallest value,
+- find the range of a continuous, strictly monotone function and know that its inverse is continuous.
+
+You need [limits](/mathematics/calculus-1/limits/), including limits from the left and from the right, and [intervals](/mathematics/calculus-1/numbers-and-functions/): $[a,b]$ contains its ends and $(a,b)$ does not. For the last part you also need [inverse functions](/mathematics/calculus-1/numbers-and-functions/).
+
+## The problem
+
+You want a water tank with a square base that is $1$ metre taller than it is wide. It must hold exactly $1$ cubic metre. How wide should it be?
+
+If the width is $x$ metres, the height is $x+1$ metres, so the volume in cubic metres is $V(x)=x^2(x+1)$. You need $V(x)=1$.
+
+{/* check: $x$ | $x^2(x+1)$ */}
+
+| Width $x$ (m) | Volume $V(x)$ (m³) |
+|---|---|
+| 0 | 0 |
+| 0.5 | 0.375 |
+| 1 | 2 |
+
+Before you read on, guess the width. Is there one that gives exactly $1$?
+
+A width of $0.5$ m is too small and $1$ m is too big. Trying more values gets us closer: $V(0.7)=0.833$ is too small and $V(0.8)=1.152$ is too big. School algebra gives no formula to solve $x^3+x^2=1$ with.
+
+It seems clear that some width in between gives exactly $1$. But not every quantity behaves like that. Say a car park charges $2$ euros for up to one hour and $4$ euros for longer. The price goes from $2$ to $4$, yet no stay ever costs $3$. So what stops the volume from jumping over $1$?
+
+## The picture
+
+Solving $x^3+x^2=1$ is the same as finding where $f(x)=x^3+x^2-1$ is $0$. Such a point is called a **root** of $f$. Here $f(0)<0$ and $f(1)>0$, so on the way from $0$ to $1$ the graph gets from below the axis to above it.
+
+We can trap the root. Take the middle $m$ of the interval and look at the sign of $f(m)$. If $f(m)=0$, you have found a root and can stop. Otherwise keep the half whose two ends still have opposite signs, and do the same again. This is called **bisection**.
+
+Guess first: which half will you keep the first time, the left or the right?
+
+<Explore scene="bisection" alt="Interactive picture: an interval around a root is halved again and again, keeping the half where the function changes sign">
+  <label for="shape">Function</label>
+  <label for="jump">A function with a jump</label>
+  <label for="n">Number of halvings</label>
+  <label for="once">Halve once</label>
+  <label for="zoom">Zoom in on the interval</label>
+
+  <p>Interval from $a$ = **<output name="a" />** to $b$ = **<output name="b" />**, length <output name="length" /></p>
+  <p class="copper">Middle $m$ = <output name="m" />, value $f(m)$ = <output name="fm" /></p>
+  <p data-when="near">$f(m)$ is so close to $0$ that it rounds to $0$, but it is not exactly $0$.</p>
+  <p data-when="left">The sign changes in the left half, between $a$ and $m$. The next step keeps that half.</p>
+  <p data-when="right">The sign changes in the right half, between $m$ and $b$. The next step keeps that half.</p>
+  <p data-when="trapped">The interval is now shorter than $0.001$. Zoom in: the root is still inside.</p>
+  <p data-when="empty">The interval closes in on $0.6$, but there is no root there. The graph jumps over the axis.</p>
+</Explore>
+
+Now try these three:
+
+1. Choose $x^3+x^2-1$ and halve twice. In which interval is the width of the tank now?
+2. How many halvings make the interval shorter than $0.01$?
+3. Choose the function with a jump and halve ten times. Does the method find a root?
+
+<details>
+<summary>Answers</summary>
+
+1. In $[0.75,1]$. The first step keeps $[0.5,1]$ and the second keeps $[0.75,1]$.
+2. Seven. The length is halved each time, and $\frac{1}{128}<0.01<\frac{1}{64}$.
+3. No. The sign changes at $0.6$, but the function goes from $-0.4$ to $0.6$ there without taking the values in between. Bisection needs a graph without jumps.
+
+</details>
+
+## The definition
+
+A reminder about limits: $\lim_{x\to a}f(x)=L$ means that $f(x)$ gets as close to $L$ as we like when $x$ is close enough to $a$ but not equal to $a$. The value $f(a)$ plays no part. Continuity asks that value to agree with the limit.
+
+:::note[Definition]
+Let $f$ be a function defined on an open interval that contains $a$. We say that $f$ is **continuous** at $a$ if
+
+$$
+\lim_{x\to a}f(x)=f(a).
+$$
+
+A function is continuous on an interval if it is continuous at every point of it. At an end that belongs to the interval, we use the limit from inside: from the right at the left end, from the left at the right end.
+:::
+
+So three things must hold: the limit exists, $f$ has a value at $a$, and the two are equal.
+
+You rarely need to check this point by point. Polynomials, rational functions, $\sqrt[n]{x}$, $|x|$, $\sin x$, $\cos x$, $e^x$ and $\ln x$ are continuous wherever they are defined. So are their sums, differences, products, quotients and compositions, on every interval where these are defined. For example, $\cos(x^2+1)$ is continuous everywhere.
+
+### The sign near a point
+
+:::note[Theorem: sign preservation]
+If $f$ is continuous at $a$ and $f(a)>0$, then $f(x)>0$ for every $x$ close enough to $a$. The same holds with $<0$.
+:::
+
+<details>
+<summary>Proof</summary>
+
+Take $\varepsilon=f(a)$, which is positive. Since $f(x)\to f(a)$, there is a $\delta>0$ such that $|f(x)-f(a)|<f(a)$ whenever $|x-a|<\delta$. Then $f(x)-f(a)>-f(a)$, that is, $f(x)>0$. For $f(a)<0$, apply this to $-f$.
+
+</details>
+
+### Bolzano's theorem
+
+:::note[Theorem: Bolzano]
+If $f$ is continuous on $[a,b]$ and $f(a)$ and $f(b)$ have opposite signs, then there is at least one $x_0$ in $(a,b)$ with $f(x_0)=0$.
+:::
+
+This is what the picture relies on. It also says that a continuous function with no root on an interval keeps the same sign on all of it.
+
+The theorem does not say how many roots there are. It does not work backwards either: $(x-1)^2$ has a root at $1$ without changing sign.
+
+### The values in between
+
+:::note[Intermediate value theorem]
+If $f$ is continuous on $[a,b]$ and $y$ is a number between $f(a)$ and $f(b)$, then there is an $x_0$ in $[a,b]$ with $f(x_0)=y$.
+:::
+
+This answers the question about the tank. The polynomial $V$ is continuous on $[0,1]$, and $1$ lies between $V(0)=0$ and $V(1)=2$. So some width gives exactly $1$ cubic metre. It is Bolzano's theorem for the function $V(x)-1$.
+
+### The largest and the smallest value
+
+A function is **bounded** on an interval if all its values there stay between two fixed numbers.
+
+:::note[Theorem: bounded and extreme values]
+If $f$ is continuous on a closed interval $[a,b]$, then $f$ is bounded on it. It also takes a smallest value $m$ and a largest value $M$ there.
+:::
+
+Together with the intermediate value theorem, this says that the values of $f$ on $[a,b]$ fill exactly the interval $[m,M]$.
+
+The interval has to be closed. On $(0,1]$ the function $\frac1x$ is continuous but has no upper bound. On $(0,1)$ the function $x$ is bounded, yet it has no largest value: it comes as close to $1$ as we like and never reaches it.
+
+### Monotone functions: range and inverse
+
+A function is **strictly increasing** if $x_1<x_2$ always gives $f(x_1)<f(x_2)$, and **strictly decreasing** if it always gives $f(x_1)>f(x_2)$. In both cases it is called **strictly monotone**.
+
+:::note[Theorem]
+Let $f$ be continuous and strictly monotone on an interval. Then its values form an interval, and $f$ has an inverse on it. The inverse is continuous and strictly monotone in the same direction.
+:::
+
+To find the range of a continuous, strictly increasing function, look at the two ends. On $[a,b]$ it is $[f(a),f(b)]$. On $(a,b)$ it is the interval between the limits at $a$ from the right and at $b$ from the left, without those ends. A limit here may also be $\infty$ or $-\infty$, which means that the values grow beyond every number or fall below every negative number: the range of $\ln x$ on $(0,\infty)$ is $\mathbb{R}$. An end that belongs to the interval gives an end that belongs to the range. For a decreasing function the two ends swap places.
+
+For example, $x^3$ and $x^2$ are strictly increasing on $[0,\infty)$, so $x^3+x^2-1$ is too. On $[0,1]$ its range is $[-1,1]$. On all of $[0,\infty)$ it takes the value $0$ at most once, so the tank has exactly one possible width.
+
+## A worked example
+
+Let's show that $e^x=3-x$ has exactly one solution, and find where it is.
+
+**1. Turn it into a question about a root.** Put $f(x)=e^x+x-3$. We need $f(x)=0$.
+
+**2. Check continuity.** $f$ is a sum of continuous functions, so it is continuous everywhere.
+
+**3. Find two points with opposite signs.**
+
+$$
+\begin{aligned}
+f(0)&=e^0+0-3=-2<0\\[2ex]
+f(1)&=e-2\approx 0.718>0
+\end{aligned}
+$$
+
+By Bolzano's theorem there is a root in $(0,1)$.
+
+**4. Show that there is only one.** Both $e^x$ and $x$ are strictly increasing, so $f$ is too. A strictly increasing function takes each value at most once.
+
+**5. Trap the root.** The middle is $0.5$ and $f(0.5)\approx -0.851<0$, so the root is in $(0.5,1)$. Next, $f(0.75)\approx -0.133<0$, so it is in $(0.75,1)$.
+
+## Your turn
+
+### With hints
+
+For which number $c$ is this function continuous everywhere?
+
+$$
+f(x)=\begin{cases}cx+1 & x<2\\ x^2-c & x\ge 2\end{cases}
+$$
+
+<details>
+<summary>Hint 1: where can it go wrong?</summary>
+
+Each branch is a polynomial, so it is continuous. Only the point $2$, where the branches meet, needs checking.
+
+</details>
+
+<details>
+<summary>Hint 2: the two sides</summary>
+
+The limit from the left is $2c+1$. The limit from the right, which is also $f(2)$, is $4-c$.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+They must be equal: $2c+1=4-c$, so $c=1$. Then both sides give $3$.
+
+{/* condition: $2c+1=4-c$ */}
+
+</details>
+
+### On your own
+
+Show that $g(x)=x^3-4x+1$ has exactly three roots, and give an interval of length $1$ for each.
+
+<details>
+<summary>Solution</summary>
+
+$g$ is a polynomial, so it is continuous everywhere. We look for changes of sign:
+
+{/* check: $x$ | $x^3-4x+1$ */}
+
+| $x$ | $g(x)$ |
+|---|---|
+| −3 | −14 |
+| −2 | 1 |
+| 0 | 1 |
+| 1 | −2 |
+| 2 | 1 |
+
+The sign changes in $(-3,-2)$, in $(0,1)$ and in $(1,2)$, so by Bolzano's theorem each of them holds a root. A polynomial of degree $3$ has at most three roots, so there are no others.
+
+</details>
+
+## Kinds of discontinuity
+
+Let $f$ be defined on an open interval that contains $a$. If it is not continuous at $a$, we say it has a **discontinuity** there. The one-sided limits tell us which kind.
+
+**Removable.** The limit exists, but $f(a)$ is different from it. Giving $f(a)$ the value of the limit repairs the function.
+
+<Plot
+  x={[-1, 3]}
+  y={[-0.5, 4]}
+  height={260}
+  xTicks={[1]}
+  yTicks={[1, 2]}
+  alt="A straight line with a hole at the point (1, 2) and a single dot below it at (1, 1)."
+  curves={[{ f: (x) => x + 1, label: 'y=f(x)', at: 2.2, place: 'nw' }]}
+  points={[{ at: [1, 2], open: true }, { at: [1, 1], color: 'copper' }]}
+>
+Here $f(1)=1$, while $f(x)=x+1$ for $x\neq 1$. The limit at $1$ is $2$.
+</Plot>
+
+**Jump.** Both one-sided limits are real numbers, but they are different. No choice of $f(a)$ can repair this.
+
+<Plot
+  x={[-1, 3]}
+  y={[-0.5, 4]}
+  height={260}
+  xTicks={[1]}
+  yTicks={[1, 3]}
+  alt="Pieces of two parallel lines. At x = 1 the graph jumps from height 1 up to height 3."
+  curves={[
+    { f: (x) => x, on: [-0.5, 1], label: 'y=x', at: 0.5, place: 'n' },
+    { f: (x) => x + 2, on: [1, 2], label: 'y=x+2', at: 1.5, place: 'se' },
+  ]}
+  points={[{ at: [1, 1], open: true }, { at: [1, 3], color: 'copper' }]}
+>
+Here $f(x)=x$ for $x<1$ and $f(x)=x+2$ for $x\ge 1$. The limit from the left is $1$. The limit from the right is $3$, which is also $f(1)$.
+</Plot>
+
+**Infinite.** On at least one side of $a$, $f(x)$ grows beyond every number and stays there: whatever number $M$ you choose, $f(x)>M$ for every $x$ on that side close enough to $a$. Or it falls below every negative number in the same way. We then write that the one-sided limit is $\infty$ or $-\infty$, although these are not real numbers. An example is $f(x)=\frac{1}{x^2}$ for $x\neq 0$ with $f(0)=0$.
+
+There are also stranger cases, where a one-sided limit does not exist at all. The function $\sin\frac1x$, with any value at $0$, swings between $-1$ and $1$ faster and faster as $x\to 0$.
+
+What about $\frac1x$ by itself? It is continuous at every point where it is defined, and $0$ is not one of them. So it is a continuous function, although its graph has two separate pieces.
+
+Some books, including the one linked at the end, also say that $\frac1x$ has a discontinuity at $0$. Here we use the word only where $f$ is defined.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Using Bolzano without continuity.** $\frac1x$ is negative at $-1$ and positive at $1$, but it is never $0$. It is not defined on all of $[-1,1]$. Check continuity on the whole interval first.
+- **Reading "same sign at both ends" as "no root".** $x^2-1$ equals $3$ at both $-2$ and $2$, and has two roots between them.
+- **Expecting a largest value on an open interval.** The theorem needs $[a,b]$. On $(0,1)$ the function $x$ has neither a largest nor a smallest value.
+- **Thinking that a limit is enough.** For continuity the limit must also equal $f(a)$.
+:::
+
+## Check yourself
+
+<Question>
+Let $f(x)=\frac{x^2-9}{x-3}$ for $x\neq 3$. Which value of $f(3)$ makes $f$ continuous?
+
+- [ ] $0$
+  - Putting $x=3$ into the top alone gives $0$, but the bottom is $0$ too. Simplify first.
+- [x] $6$
+- [ ] No value does
+  - The formula has no value at $3$, but the limit there may still exist. Factor the top.
+
+For $x\neq 3$ the fraction equals $x+3$, which tends to $6$. Choosing $f(3)=6$ fills the hole in the graph.
+</Question>
+
+<Question>
+$f$ is continuous on $[1,4]$ with $f(1)=2$ and $f(4)=7$. Which of these is certain?
+
+- [x] $f(x)=5$ has a solution in $(1,4)$
+- [ ] The largest value of $f$ on $[1,4]$ is $7$
+  - The graph may go higher than $7$ between the ends and come back down.
+- [ ] $f$ has no root in $(1,4)$
+  - Nothing stops the graph from dipping below the axis and coming back.
+
+$5$ lies between $2$ and $7$, so the intermediate value theorem applies.
+</Question>
+
+<Question>
+On which interval does Bolzano's theorem guarantee a root of $x^3+x-3$?
+
+- [ ] $(0,1)$
+  - The values at the ends are $-3$ and $-1$. They have the same sign.
+- [ ] $(2,3)$
+  - The values at both ends are positive.
+- [x] $(1,2)$
+
+The values are $-1$ at $1$ and $7$ at $2$, so the sign changes.
+
+{/* check: $1^3+1-3=-1$, $2^3+2-3=7$, $0^3+0-3=-3$ */}
+</Question>
+
+<Question>
+From earlier material: what is $\lim_{x\to 0}\frac{\sin x}{x}$, with $x$ in radians?
+
+- [ ] $0$
+  - The top tends to $0$, but so does the bottom. The two shrink together.
+- [x] $1$
+- [ ] It does not exist
+  - The fraction has no value at $0$. A limit does not need one.
+
+So the function that equals $\frac{\sin x}{x}$ for $x\neq 0$ and $1$ at $0$ is continuous at $0$.
+</Question>
+
+## Where it is used
+
+### Solving equations with a computer
+
+Bisection is one way a computer solves equations that have no handy formula. It is slow but dependable: for a continuous function with a sign change, it always closes in on a root. SciPy, a scientific library for Python, offers it as `bisect`. Here is our own version, applied to the tank:
+
+```python
+def bisect(f, a, b, width):
+    steps = 0
+    while b - a > width:
+        m = (a + b) / 2
+        if f(a) * f(m) <= 0:  # <= keeps m as an end when f(m) is 0
+            b = m
+        else:
+            a = m
+        steps += 1
+    return (a + b) / 2, steps
+
+def tank(x):
+    return x**3 + x**2 - 1
+
+x, steps = bisect(tank, 0, 1, 1e-6)
+print(f"{x:.5f}", steps)  # 0.75488 20
+```
+
+So the tank should be about $75.5$ cm wide. Twenty halvings were enough, because $2^{20}=1\,048\,576$: the interval of length $1$ became shorter than one millionth.
+
+A computer keeps only a limited number of digits, so it rounds the values of $f$. Very close to a root even the sign can come out wrong, and asking for a tiny width does not always help.
+
+## Summary
+
+- $f$ is continuous at $a$ when $\lim_{x\to a}f(x)=f(a)$. A discontinuity can be removable, a jump, infinite or wilder.
+- A continuous function with opposite signs at $a$ and $b$ has a root between them, and bisection traps it.
+- It takes every value between $f(a)$ and $f(b)$.
+- On a closed interval it is bounded and has a smallest and a largest value.
+- If it is also strictly monotone, its range is an interval and its inverse is continuous.
+
+A continuous graph has no jumps, but it can still have sharp corners. The next chapter, on the derivative, asks how steep a graph is at one point.
+
+## Watch and read more
+
+- [Continuity](https://openstax.org/books/calculus-volume-1/pages/2-4-continuity), from the free textbook *Calculus Volume 1* by OpenStax, with many more exercises.
+- [`scipy.optimize.bisect`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.bisect.html), the documentation of the bisection function in SciPy.

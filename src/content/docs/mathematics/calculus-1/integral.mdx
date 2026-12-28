@@ -1,0 +1,452 @@
+---
+title: The integral
+description: Adding up thinner and thinner rectangles. What the definite integral means, which functions have one and which rules it follows.
+sidebar:
+  order: 9
+# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+draft: true
+---
+
+import Explore from '@components/Explore.astro';
+import Plot from '@components/Plot.astro';
+import Question from '@components/Question.astro';
+
+After this chapter you will be able to:
+
+- estimate an area or a total with rectangles, from below and from above,
+- say what the definite integral is, as a limit of sums,
+- work out a simple integral from those sums,
+- say which functions are sure to have an integral,
+- use the rules for sums, constants, inequalities and intervals.
+
+You need the area of a rectangle, the [limit of a sequence](/mathematics/calculus-1/sequences/), the [limit of a function](/mathematics/calculus-1/limits/) with $\varepsilon$ and $\delta$, and the idea of a [continuous function](/mathematics/calculus-1/continuity/).
+
+## The problem
+
+A cart starts from rest and keeps speeding up. After $t$ seconds its speed is $v(t)=t^2$ metres per second. How far does it travel in the first $2$ seconds?
+
+At a constant speed, distance is speed times time. Here the speed changes all the time, from $0$ to $4$ m/s. Guess a distance before you read on.
+
+We cut the $2$ seconds into $4$ pieces of $0.5$ s each. The cart only gets faster, so during each piece its speed is at least the speed at the start of the piece and at most the speed at the end.
+
+| Piece (s) | Speed at the start (m/s) | Speed at the end (m/s) |
+|---|---|---|
+| $0$ to $0.5$ | 0 | 0.25 |
+| $0.5$ to $1$ | 0.25 | 1 |
+| $1$ to $1.5$ | 1 | 2.25 |
+| $1.5$ to $2$ | 2.25 | 4 |
+
+Multiply each speed by $0.5$ s and add. With the speeds at the start the cart covers $1.75$ m, and with the speeds at the end $3.75$ m. The true distance lies between the two.
+
+{/* check: $0.5\cdot(0+0.25+1+2.25)=1.75$, $0.5\cdot(0.25+1+2.25+4)=3.75$ */}
+
+Shorter pieces squeeze the distance more tightly. With $n$ equal pieces we get:
+
+{/* check: $n$ | $\frac{4(n-1)(2n-1)}{3n^2}$ | $\frac{4(n+1)(2n+1)}{3n^2}$ */}
+
+| Pieces $n$ | At least (m) | At most (m) |
+|---|---|---|
+| 4 | 1.75 | 3.75 |
+| 10 | 2.28 | 3.08 |
+| 100 | 2.6268 | 2.7068 |
+| 1000 | 2.662668 | 2.670668 |
+
+Both columns seem to close in on one number. Which one? We will find it exactly in the worked example.
+
+## The picture
+
+In the graph of the speed, "speed times time" for one piece is the area of a rectangle: its width is the time and its height is the speed. So the two sums above are areas of rows of rectangles, one row under the curve and one row reaching above it. The distance is the area between the curve and the horizontal axis.
+
+Guess first: for $x^2$ with heights from the left end, if you make the rectangles twice as many, what happens to the difference between their sum and the area?
+
+<Explore scene="riemann-sum" alt="Interactive picture: rectangles that fill the region under a curve">
+  <label for="shape">Function</label>
+  <label for="rule">Height taken from</label>
+  <label for="left">the left end</label>
+  <label for="middle">the middle</label>
+  <label for="right">the right end</label>
+  <label for="n">Number $n$</label>
+  <label for="double">Twice as many rectangles</label>
+
+  <p class="copper">Sum of the rectangles = **<output name="sum" />**</p>
+  <p class="ink">Area under the curve = **<output name="area" />**</p>
+  <p>Sum minus area = <output name="error" /></p>
+</Explore>
+
+The picture knows the exact area of each shape. The next chapter shows how to find such areas quickly.
+
+Now try these three:
+
+1. Choose $x^2$ and the left end. Start with $4$ rectangles and double them again and again. What happens to the difference?
+2. Keep $x^2$ and $n=4$. Compare the left end, the middle and the right end. Which comes closest?
+3. Choose $\frac1x$. Is the sum from the left end too large or too small? Why is it the other way round for $x^2$?
+
+<details>
+<summary>Answers</summary>
+
+1. The difference is about $-0.92$, $-0.48$, $-0.24$, $-0.12$ and $-0.06$ for $4$, $8$, $16$, $32$ and $64$ rectangles. Each doubling roughly halves it.
+2. The middle. Its difference is about $-0.04$, while the ends are off by about $-0.92$ and $1.08$. Each rectangle from the middle has a part that sticks out and a part that is missing, and they nearly cancel.
+3. Too large. The function $\frac1x$ goes down, so the left end is the highest point of each piece. The function $x^2$ goes up from $0$ to $2$, so there the left end is the lowest point.
+
+</details>
+
+## The definition
+
+A reminder about limits: we write $a_n\to L$ when the terms $a_n$ get as close to $L$ as we like, as long as $n$ is large enough. In the definition below, $\varepsilon$ is again the error we accept, and $\delta$ says how narrow the pieces must be.
+
+Take a function $f$ on a closed interval $[a,b]$. Cut the interval at points
+
+$$
+a=x_0<x_1<\dots<x_n=b.
+$$
+
+The pieces need not be equal. Piece number $i$ goes from $x_{i-1}$ to $x_i$ and has width $\Delta x_i=x_i-x_{i-1}$. In each piece choose any point $c_i$. The number
+
+$$
+S=\sum_{i=1}^{n}f(c_i)\,\Delta x_i
+$$
+
+is a **Riemann sum**. The sign $\sum$ means "add up": here, the terms for $i=1$, then $i=2$, and so on up to $i=n$. Each term is the area of one rectangle, counted as negative when $f(c_i)<0$.
+
+:::note[Definition]
+We say that $f$ is **integrable** on $[a,b]$ if there is a number $I$ with this property: for every $\varepsilon>0$ there is a $\delta>0$ such that $|S-I|<\varepsilon$ for every Riemann sum $S$ whose pieces all have width less than $\delta$. The number $I$ is the **definite integral** of $f$ from $a$ to $b$, written
+
+$$
+\int_a^b f(x)\,dx=I.
+$$
+:::
+
+In words: once all the pieces are narrow enough, the sum is close to $I$, however we cut and whichever points we choose.
+
+There can be only one such number. If two different numbers had this property, a sum with narrow enough pieces would be less than half their distance away from both, which is impossible.
+
+The sign $\int$ is a stretched S, for "sum". The numbers $a$ and $b$ are the **limits of integration**. The $dx$ stands where $\Delta x_i$ stood and names the variable. The letter itself does not matter: $\int_a^b f(x)\,dx$ and $\int_a^b f(t)\,dt$ are the same number.
+
+### Which functions have an integral
+
+:::note[Theorem]
+If $f$ is continuous on $[a,b]$, then $f$ is integrable on $[a,b]$.
+
+If $f$ is monotone on $[a,b]$, that is, it never goes down or it never goes up, then $f$ is integrable on $[a,b]$.
+:::
+
+We do not prove this theorem here. A monotone function may have jumps, so the second part covers functions that the first one does not.
+
+The theorem is useful in practice. When we know that $f$ is integrable, every choice of narrow pieces leads to the same number. So we may pick the most convenient one: $n$ equal pieces of width $\Delta x=\frac{b-a}{n}$ and their right ends. Then
+
+$$
+\int_a^b f(x)\,dx
+=\lim_{n\to\infty}\sum_{i=1}^{n}f(a+i\,\Delta x)\,\Delta x.
+$$
+
+### The rules
+
+:::note[Theorem]
+Let $f$ and $g$ be integrable on $[a,b]$ and let $k$ be a constant.
+
+1. $f+g$ and $kf$ are integrable, with
+
+$$
+\begin{aligned}
+\int_a^b(f+g)\,dx&=\int_a^b f\,dx+\int_a^b g\,dx,\\[2ex]
+\int_a^b kf\,dx&=k\int_a^b f\,dx.
+\end{aligned}
+$$
+
+2. If $f(x)\le g(x)$ for every $x$ in $[a,b]$, then $\int_a^b f\,dx\le\int_a^b g\,dx$.
+
+3. $|f|$ is integrable, and $\left|\int_a^b f\,dx\right|\le\int_a^b|f|\,dx$.
+
+4. If $a<c<b$, then $f$ is also integrable on $[a,c]$ and on $[c,b]$, and
+
+$$
+\int_a^b f\,dx=\int_a^c f\,dx+\int_c^b f\,dx.
+$$
+:::
+
+<details>
+<summary>Proof of rules 1 and 2</summary>
+
+Call the two integrals $I$ and $J$. Use the same cuts and the same points $c_i$ for both functions, with sums $S_f$ and $S_g$.
+
+**Rule 1.** The Riemann sum of $f+g$ is $S_f+S_g$. When the pieces are narrow enough, $S_f$ is within $\frac{\varepsilon}{2}$ of $I$ and $S_g$ is within $\frac{\varepsilon}{2}$ of $J$. So $S_f+S_g$ is within $\varepsilon$ of $I+J$. The sum for $kf$ is $kS_f$, which is within $|k|\,\varepsilon$ of $kI$ when $S_f$ is within $\varepsilon$ of $I$.
+
+**Rule 2.** Every width is positive, so $S_f\le S_g$. Suppose that $I>J$ and let $\varepsilon=\frac{I-J}{2}$. With narrow enough pieces, $S_f>I-\varepsilon$ and $S_g<J+\varepsilon$. But $I-\varepsilon=J+\varepsilon$, so $S_f>S_g$. This is impossible, so $I\le J$.
+
+</details>
+
+We leave out the proofs of rules 3 and 4.
+
+A constant function $k$ gives one rectangle, so $\int_a^b k\,dx=k(b-a)$. With rule 2, this shows that if $f$ is integrable and $m\le f(x)\le M$ on $[a,b]$, then
+
+$$
+m(b-a)\le\int_a^b f(x)\,dx\le M(b-a).
+$$
+
+So far $a<b$. It is convenient to agree also that
+
+$$
+\int_a^a f\,dx=0,\qquad\int_b^a f\,dx=-\int_a^b f\,dx.
+$$
+
+With these two agreements, rule 4 holds for $a$, $b$ and $c$ in any order, as long as $f$ is integrable on an interval that contains all three.
+
+## A worked example
+
+Let's find the distance that the cart travels, $\int_0^2 x^2\,dx$.
+
+**1. Check that the integral exists.** The function $x^2$ is continuous on $[0,2]$, so it is integrable. We may use equal pieces and right ends.
+
+**2. Cut the interval.** Each of the $n$ pieces has width $\frac{2}{n}$, and the right end of piece $i$ is $\frac{2i}{n}$.
+
+**3. Write the sum.**
+
+$$
+\begin{aligned}
+S_n&=\sum_{i=1}^{n}\left(\frac{2i}{n}\right)^2\cdot\frac{2}{n}\\[2ex]
+&=\frac{8}{n^3}\left(1^2+2^2+\dots+n^2\right)
+\end{aligned}
+$$
+
+The factor $\frac{8}{n^3}$ is the same in every term, so it comes out of the sum.
+
+**4. Use the formula for the sum of the squares.**
+
+$$
+1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}{6}
+$$
+
+{/* check: $1^2+2^2+3^2+4^2=30$, $\frac{4\cdot 5\cdot 9}{6}=30$ */}
+
+For $n=4$, both sides are $30$.
+
+<details>
+<summary>Proof of the formula for every n</summary>
+
+Call the right side $F(n)$. Then $F(1)=1$. Also
+
+$$
+\begin{aligned}
+&F(n)-F(n-1)\\
+&=\frac{n}{6}\bigl((n+1)(2n+1)\\
+&\qquad-(n-1)(2n-1)\bigr)\\[2ex]
+&=\frac{n}{6}\cdot 6n=n^2.
+\end{aligned}
+$$
+
+So $F$ starts at $1^2$ and grows by exactly the next square at each step, as the sum on the left does.
+
+</details>
+
+Therefore
+
+$$
+S_n=\frac{4(n+1)(2n+1)}{3n^2}.
+$$
+
+**5. Take the limit.** Divide the top and the bottom by $n^2$:
+
+$$
+S_n=\frac{4}{3}\left(1+\frac1n\right)\left(2+\frac1n\right)\to\frac{8}{3}.
+$$
+
+So
+
+$$
+\int_0^2 x^2\,dx=\frac83.
+$$
+
+The cart travels $\frac83$ metres, about $2.67$ m, inside the bounds of the table.
+
+## Your turn
+
+### With hints
+
+Find $\int_0^3 2x\,dx$ from Riemann sums. Work on paper and open a hint only if you get stuck.
+
+<details>
+<summary>Hint 1: the pieces</summary>
+
+With $n$ equal pieces, each has width $\frac3n$, and the right end of piece $i$ is $\frac{3i}{n}$.
+
+</details>
+
+<details>
+<summary>Hint 2: the sum</summary>
+
+$$
+S_n=\sum_{i=1}^{n}2\cdot\frac{3i}{n}\cdot\frac3n=\frac{18}{n^2}\left(1+2+\dots+n\right)
+$$
+
+You may use $1+2+\dots+n=\frac{n(n+1)}{2}$.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+$$
+S_n=\frac{18}{n^2}\cdot\frac{n(n+1)}{2}=9+\frac9n\to 9
+$$
+
+The function is continuous, so $\int_0^3 2x\,dx=9$. It agrees with the triangle under the line, with base $3$ and height $6$: its area is $\frac12\cdot 3\cdot 6=9$.
+
+</details>
+
+### On your own
+
+**a.** You know that $\int_0^2 x^2\,dx=\frac83$, that $\int_0^2 x\,dx=2$ and that $\int_0^2 1\,dx=2$. Find $\int_0^2(3x^2-2x+1)\,dx$.
+
+**b.** Without working out the integral, show that
+
+$$
+1\le\int_0^1\sqrt{1+x^2}\,dx\le\sqrt2.
+$$
+
+<details>
+<summary>Solution</summary>
+
+**a.** Split the sum and take the constants outside:
+
+$$
+3\cdot\frac83-2\cdot 2+2=6.
+$$
+
+**b.** The function is continuous, so it is integrable. For $0\le x\le 1$ we have $1\le 1+x^2\le 2$, so $1\le\sqrt{1+x^2}\le\sqrt2$. The interval has length $1$, so the integral lies between $1\cdot 1$ and $\sqrt2\cdot 1$.
+
+</details>
+
+## Below the axis
+
+An integral is not always an area. Where $f$ is negative, the terms $f(c_i)\,\Delta x_i$ are negative. So the integral counts the area above the axis with a plus and the area below it with a minus.
+
+<Plot
+  x={[-0.5, 3.5]}
+  y={[-1.4, 2.4]}
+  height={280}
+  xTicks={[1, 3]}
+  yTicks={[-1, 2]}
+  alt="Graph of y = x − 1 from 0 to 3. A small triangle lies below the axis from 0 to 1 and a larger one above it from 1 to 3."
+  areas={[
+    { under: (x) => x - 1, on: [0, 1], color: 'blue' },
+    { under: (x) => x - 1, on: [1, 3], color: 'copper' },
+  ]}
+  curves={[{ f: (x) => x - 1, on: [0, 3], label: 'y=x-1', at: 2.2, place: 'nw' }]}
+>
+The triangle below the axis has area $\frac12$ and the one above has area $2$.
+</Plot>
+
+So $\int_0^3(x-1)\,dx=2-\frac12=\frac32$. The total area of the two triangles is $\int_0^3|x-1|\,dx=\frac52$.
+
+For the cart this makes sense. A negative speed would mean that it rolls backwards. The integral of the speed then gives its final position measured from the start, with a minus if it ends up behind it. The integral of $|v|$ gives how much ground it covers.
+
+## A function without an integral
+
+Not every function is integrable. Let $f(x)=1$ when $x$ is rational, that is, a fraction of two whole numbers, and $f(x)=0$ when it is not.
+
+Every piece of $[0,1]$, however narrow, contains numbers of both kinds. If we choose a rational $c_i$ in every piece, the Riemann sum is $1$. If we choose an irrational $c_i$ in every piece, it is $0$. No number $I$ is less than $\frac12$ away from both $0$ and $1$, so the definition fails for $\varepsilon=\frac12$, and $f$ is not integrable on $[0,1]$. It is neither continuous nor monotone, so the theorem did not promise anything.
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- **Adding heights and forgetting the widths.** A Riemann sum adds $f(c_i)\,\Delta x_i$, not $f(c_i)$ alone.
+- **Reading every integral as an area.** Parts below the axis count with a minus. For an area, integrate $|f|$.
+- **Splitting a product.** In general $\int_a^b fg\,dx$ is not $\int_a^b f\,dx\cdot\int_a^b g\,dx$. The rules cover sums and constant factors.
+- **Thinking that the left sum is always too small.** That holds for a function that never goes down. For one that never goes up, the left sum is at least as large as the integral.
+:::
+
+## Check yourself
+
+<Question>
+For $f(x)=x^2$ on $[0,2]$, what is the Riemann sum with $2$ equal pieces and left ends?
+
+- [ ] $5$
+  - That uses the right end of each piece.
+- [x] $1$
+- [ ] $2.5$
+  - That takes the heights from the middle of each piece.
+
+The pieces have width $1$ and left ends $0$ and $1$. So the sum is $0^2\cdot 1+1^2\cdot 1=1$.
+</Question>
+
+<Question>
+From earlier material: what is the limit of $\frac{(n+1)(2n+1)}{6n^2}$ as $n\to\infty$?
+
+- [x] $\frac13$
+- [ ] $0$
+  - The top grows too. Look at the highest power of $n$ on the top and on the bottom.
+- [ ] $\frac16$
+  - Multiply out the top. What is the number in front of $n^2$?
+
+Divide by $n^2$: the fraction is $\frac16\left(1+\frac1n\right)\left(2+\frac1n\right)$, which tends to $\frac{2}{6}=\frac13$. It is the integral of $x^2$ from $0$ to $1$.
+</Question>
+
+<Question>
+Suppose that $\int_1^4 f\,dx=7$ and $\int_1^2 f\,dx=2$. What is $\int_4^2 f\,dx$?
+
+- [ ] $5$
+  - That is the integral from $2$ to $4$. Look at the order of the limits.
+- [ ] $-9$
+  - Split $[1,4]$ at $2$: which part is left when you take away the part from $1$ to $2$?
+- [x] $-5$
+
+From $2$ to $4$ the integral is $7-2=5$. Swapping the limits changes the sign.
+</Question>
+
+<Question>
+What is $\int_{-1}^{1}x\,dx$?
+
+- [ ] $1$
+  - That is the total area of the two triangles. One of them is below the axis.
+- [x] $0$
+- [ ] $\frac12$
+  - That is the area of one triangle. Count both, each with its sign.
+
+The triangle below the axis and the one above are equal, so they cancel.
+</Question>
+
+## Where it is used
+
+### Probabilities of measurements
+
+Many quantities in statistics and AI, such as the random noise in a measurement, are described by a curve called a **density**. The probability that the value lies between $a$ and $b$ is the integral of the density from $a$ to $b$. The best known one is the standard normal curve:
+
+$$
+p(x)=\frac{1}{\sqrt{2\pi}}\,e^{-x^2/2}
+$$
+
+The next chapter finds integrals by undoing a derivative. That does not give a formula here, because no formula made of the functions we know has this $p$ as its derivative. So a computer approximates the integral. Riemann sums with middle points do it in a few lines:
+
+```python
+import math
+
+def p(x):
+    return math.exp(-x**2 / 2) / math.sqrt(2 * math.pi)
+
+def middle_sum(f, a, b, n):
+    width = (b - a) / n
+    return sum(f(a + (i + 0.5) * width) for i in range(n)) * width
+
+for n in [4, 10, 100]:
+    print(n, round(middle_sum(p, -1, 1, n), 4))
+# 4 0.6878
+# 10 0.6835
+# 100 0.6827
+```
+
+So a value with this density lands between $-1$ and $1$ with a probability of about $68\%$.
+
+## Summary
+
+- A Riemann sum adds value times width over the pieces of $[a,b]$.
+- The definite integral is the number that these sums approach as the widest piece shrinks to $0$.
+- Continuous functions and monotone functions on $[a,b]$ are integrable.
+- Area below the axis counts with a minus.
+- Integrals of sums and constant multiples split, a larger function has a larger integral, and neighbouring intervals add up.
+
+Working out an integral from sums takes effort even for $x^2$. The next chapter, on the fundamental theorem, shows that integrals can often be found by undoing a derivative.
+
+## Watch and read more
+
+- [The Definite Integral](https://openstax.org/books/calculus-volume-1/pages/5-2-the-definite-integral), from the free textbook *Calculus Volume 1* by OpenStax, with many more exercises.
+- [Single Variable Calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/), a full MIT course with lectures and solved problems.

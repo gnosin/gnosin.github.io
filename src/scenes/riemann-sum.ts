@@ -25,7 +25,7 @@ export default defineScene({
   values: {
     shape: { options: shapes },
     rule: { options: rules },
-    n: { min: 1, max: 60, step: 1, start: 4 },
+    n: { min: 1, max: 64, step: 1, start: 4 },
   },
   draw: ({ shape: { f, F, on: [a, b], x, y }, rule, n }) => {
     const width = (b - a) / n;
@@ -42,6 +42,6 @@ export default defineScene({
     };
   },
   actions: {
-    double: ({ n }) => ({ n: 2 * n }),
+    double: ({ n }) => ({ n: 2 * n <= 64 ? 2 * n : n }),
   },
 });
