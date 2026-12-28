@@ -71,6 +71,21 @@ test('κάθε όνομα μενού θέλει γραμμή στα labels', () 
   assert.match(texts(run(EN, EL.replace('Show = ', 'Show: '))), /γράφεται/);
 });
 
+test('οι καρτέλες έχουν τις ίδιες εκδόσεις παντού', () => {
+  const tabs = (body, ...names) => `${body}\n<Tabs syncKey="windows">\n${names.map((n) => `<TabItem label="${n}">\n\ntext\n\n</TabItem>\n`).join('')}</Tabs>\n`;
+  const both = ['Windows 11', 'Windows 10'];
+  assert.equal(texts(run(tabs(EN, ...both), tabs(EL, ...both))), '');
+  assert.match(texts(run(tabs(EN, ...both), tabs(EL, 'Windows 11'))), /ίδιες με τις αγγλικές/);
+  assert.match(texts(run(tabs(EN, ...both), EL)), /ίδιες με τις αγγλικές/);
+  assert.match(texts(run(tabs(tabs(EN, ...both), 'Windows 11'))), /οι πρώτες της σελίδας/);
+  assert.match(texts(run(tabs(EN, ...both).replace(' syncKey="windows"', ''))), /syncKey/);
+});
+
+test('ένα όνομα μπορεί να το είδε κάποιος στο πρόγραμμα', () => {
+  assert.equal(texts(run(EN, EL.replace(/(Λήψεις \|) \S+/, '$1 seen:Windows-10-22H2'))), '');
+  assert.match(texts(run(EN, EL.replace(/(Λήψεις \|) \S+/, '$1 seen:'))), /επίσημη πηγή/);
+});
+
 test('το tested πάει μαζί με το reviewed', () => {
   assert.match(texts(run(EN, EL, { draft: false, reviewed: '2027-01-15' })), /Λείπει το tested/);
   assert.equal(texts(run(EN, EL, { draft: false, reviewed: '2027-01-15', tested: 'Windows 11 25H2' })), '');

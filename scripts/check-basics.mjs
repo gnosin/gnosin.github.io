@@ -10,7 +10,10 @@
 //   {/* labels:                                       στα ελληνικά, μία φορά: πώς λέγεται κάθε κουμπί και μενού
 //   Downloads = Λήψεις | https://support.microsoft.com/el-gr/…
 //   Pin to = Καρφίτσωμα | ?                           το ? σημαίνει ότι δεν βρέθηκε και θα το δει άνθρωπος
+//   Browse Folders = Αναζήτηση φακέλων | seen:Windows-10-22H2   κάποιος το είδε στο ίδιο το πρόγραμμα, σε αυτή την έκδοση
 //   */}
+//
+// Όταν τα βήματα διαφέρουν ανά έκδοση, μπαίνουν σε καρτέλες: <Tabs syncKey="windows"> με ένα <TabItem label="…"> για καθεμία.
 import { withoutCode } from './markup.mjs';
 
 /** Όσοι φτιάχνουν τα προγράμματα. Μια πηγή είναι δεκτή όταν ανήκει σε αυτούς. */
@@ -23,6 +26,14 @@ const isOfficial = (url) => {
   const host = URL.canParse(url) ? new URL(url).hostname : '';
   return url.startsWith('https://') && OFFICIAL.some((name) => host === name || host.endsWith(`.${name}`));
 };
+/** Οι καρτέλες της σελίδας: θέση και ποιες εκδόσεις έχει καθεμία, π.χ. «Windows 11, Windows 10». */
+export const tabsOf = (body) =>
+  [...withoutCode(body).matchAll(/^<Tabs\b([^>]*)>([\s\S]*?)^<\/Tabs>/gm)].map((m) => ({
+    index: m.index,
+    synced: /syncKey="\w+"/.test(m[1]),
+    versions: [...m[2].matchAll(/^<TabItem label="([^"]+)"/gm)].map((t) => t[1]).join(', '),
+  }));
+
 const same = (a, b) => a.trim().toLocaleLowerCase('el') === b.trim().toLocaleLowerCase('el');
 
 /** Οι αριθμημένες λίστες, δηλαδή τα βήματα: πού αρχίζει η καθεμία, το κείμενό της και πόσα βήματα έχει. */
@@ -64,6 +75,12 @@ export function checkBasics({ english, greek }) {
   }
   if (!english) return problems;
 
+  const tabs = tabsOf(english.body);
+  for (const { index, synced, versions } of tabs) {
+    if (!synced) report('✗', 'en', index, 'Οι καρτέλες θέλουν syncKey, για να αλλάζουν όλες μαζί.');
+    if (versions !== tabs[0].versions) report('✗', 'en', index, `Οι καρτέλες έχουν «${versions}», οι πρώτες της σελίδας «${tabs[0].versions}».`);
+  }
+
   const steps = stepsOf(english.body);
   for (const { index, text } of steps) if (!text.startsWith('1. ')) report('✗', 'en', index, 'Η λίστα δεν αρχίζει από το 1. Κάτι τη σπάει στη μέση, ίσως ένα σχόλιο.');
   if (!steps.length) report('✗', 'en', undefined, 'Το κεφάλαιο δεν έχει βήματα (αριθμημένη λίστα).');
@@ -85,6 +102,8 @@ export function checkBasics({ english, greek }) {
   if (danger >= 0 && (box < 0 || box > danger)) report('!', 'en', danger, 'Ενέργεια που δεν αναιρείται. Η προειδοποίηση (:::caution) μπαίνει πριν από αυτήν.');
 
   if (!greek) return problems;
+  const greekTabs = tabsOf(greek.body);
+  if (greekTabs.map((t) => t.versions).join(' | ') !== tabs.map((t) => t.versions).join(' | ')) report('✗', 'el', greekTabs[0]?.index, 'Οι καρτέλες δεν είναι ίδιες με τις αγγλικές.');
   const greekSteps = stepsOf(greek.body);
   steps.forEach(({ count }, i) => {
     if (greekSteps[i] && greekSteps[i].count !== count) report('✗', 'el', greekSteps[i].index, `Η λίστα έχει ${greekSteps[i].count} βήματα, στα αγγλικά ${count}.`);
@@ -96,7 +115,7 @@ export function checkBasics({ english, greek }) {
   for (const { index, line, en, el, url } of labels) {
     if (!en) report('✗', 'el', index, `Το «${line}» γράφεται: English = Ελληνικά | https://…`);
     else if (url === '?') report('!', 'el', index, `Το «${el}» (${en}) δεν βρέθηκε σε επίσημη σελίδα. Δες το στην οθόνη.`);
-    else if (!isOfficial(url)) report('✗', 'el', index, `Δεν είναι επίσημη πηγή: ${url}`);
+    else if (!/^seen:\w+(?:[-.]\w+)+$/.test(url) && !isOfficial(url)) report('✗', 'el', index, `Δεν είναι επίσημη πηγή: ${url}`);
     if (en && !shown.some((name) => same(name, el))) report('✗', 'el', index, `Το «${el}» είναι στα labels αλλά όχι με έντονα στη σελίδα.`);
   }
   const missing = new Set(steps.flatMap((s) => namesOf(s.text)).filter((name) => !labels.some((l) => l.en && same(l.en, name))));

@@ -25,7 +25,7 @@ Use these headings in this order. Leave a section out only when it has nothing t
 | `## Summary` | 3–5 points, then one sentence about the next chapter. |
 | `## Read more` | One to three official pages. |
 
-A chapter is 120 to 220 lines. If the brief does not fit, say so instead of squeezing it in.
+A chapter is 120 to 220 lines, or up to 320 when it has tabs for two versions. If the brief does not fit, say so instead of squeezing it in.
 
 ## Steps
 
@@ -45,7 +45,33 @@ A chapter is 120 to 220 lines. If the brief does not fit, say so instead of sque
 - Names that the reader types or that change from one computer to another go in backticks: `budget.xlsx`.
 - Say "click", "double-click" and "right-click". Say where on the screen to look.
 - Give one way to do a thing. A shortcut can come after it, in one sentence.
-- When Windows 10 differs, say it in the same step, in one sentence.
+
+### Windows 11 and Windows 10
+
+When the steps differ, each version gets its own complete list, in tabs. The reader chooses once and every tab on the page follows. Steps that are the same in both versions stay outside the tabs, once.
+
+```mdx
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/… */}
+
+1. Press **Win+E**. File Explorer opens on a page called **Home**.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/… */}
+
+1. Press **Win+E**. File Explorer opens on a page called **Quick access**.
+
+</TabItem>
+</Tabs>
+```
+
+- Always both tabs, in this order, with nothing indented. Import them with `import { TabItem, Tabs } from '@astrojs/starlight/components';`.
+- Inside a tab, never mention the other version.
+- Check that the source is about that version. Many Microsoft pages have a part for each.
 
 ## Danger
 

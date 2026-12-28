@@ -7,6 +7,7 @@ sidebar:
 draft: true
 ---
 
+import { TabItem, Tabs } from '@astrojs/starlight/components';
 import Question from '@components/Question.astro';
 import Tested from '@components/Tested.astro';
 
@@ -19,7 +20,9 @@ After this chapter you will be able to:
 - choose the folder when you save your work
 - find a file by its date or by searching
 
-You need a computer with Windows 11. The steps also say where Windows 10 is different. For one task you need an internet connection and the browser Microsoft Edge.
+You need a computer with Windows 11 or Windows 10. Where the steps differ, choose your version once and the whole page follows. To see which one you have, open **Start → Settings → System → About** and look under **Windows specifications**. For one task you need an internet connection and the browser Microsoft Edge.
+
+Normal support for Windows 10 ended in October 2025. Until 12 October 2027 you can still sign up for extra security updates at home, in some cases free. [Microsoft's page](https://www.microsoft.com/en-us/windows/extended-security-updates) says how (checked on 28 December 2026).
 
 ## The problem
 
@@ -51,13 +54,30 @@ Two things decide where a file is:
 
 ### Look inside your folders
 
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
 {/* source: https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows */}
 
-1. Press **Win+E**. File Explorer opens. In Windows 11 it starts on a page called **Home**; in Windows 10, on **Quick access**.
+1. Press **Win+E**. File Explorer opens on a page called **Home**.
 2. On the left, click **Downloads**. You see what is in that folder, or nothing if it is empty.
 3. On the left, click **Documents**. Now you see another folder.
 4. Click **Pictures**. You see what is in that folder.
 5. Click **Desktop**. You see what is in this one. Each click shows one folder.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. Press **Win+E**. File Explorer opens on a page called **Quick access**.
+2. On the left, click **Downloads**. You see what is in that folder, or nothing if it is empty.
+3. On the left, click **Documents**. Now you see another folder.
+4. Click **Pictures**. You see what is in that folder.
+5. Click **Desktop**. You see what is in this one. Each click shows one folder.
+
+</TabItem>
+</Tabs>
 
 **Win** is the key with the Windows logo, near the bottom left of the keyboard.
 
@@ -76,6 +96,9 @@ Two things decide where a file is:
 If you save with the name of a file that is already in that folder, you can replace the old file and lose what was in it. If a message asks whether to replace a file, say no and type another name.
 :::
 
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
 {/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
 {/* source: https://support.microsoft.com/en-us/windows/experience/how-to-reset-the-hosts-file-back-to-the-default */}
 
@@ -87,19 +110,53 @@ If you save with the name of a file that is already in that folder, you can repl
 6. Click in the box **File name** and press **Ctrl+A** to select the name that is there. Type `class list`. It replaces the old name.
 7. Click **Save**. The window closes, and the name of your file appears at the top of Notepad, perhaps with `.txt` after it.
 
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+{/* source: https://support.microsoft.com/en-us/windows/experience/how-to-reset-the-hosts-file-back-to-the-default */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. An empty page opens.
+2. Type `Bring my ID and two photos`. The words appear on the page.
+3. Click **File → Save As**. A window opens that asks where to save and under what name.
+4. Look at the left of that window. If you see no folders there, first click **Browse Folders** at the bottom. Then click **Documents** on the left. The window now shows the Documents folder.
+5. Click in the box **File name** and press **Ctrl+A** to select the name that is there. Type `class list`. It replaces the old name.
+6. Click **Save**. The window closes, and the name of your file appears at the top of Notepad, perhaps with `.txt` after it.
+
+</TabItem>
+</Tabs>
+
 **Save as** asks for a folder and a name. The next time you save the same file, **Ctrl+S** keeps your changes in the same place without asking.
 
 ### Find a file by its date
 
 Use this when you remember when you saved it, but not its name.
 
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
 {/* source: https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows */}
 {/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
 
 1. Press **Win+E**. File Explorer opens.
 2. On the left, click **Documents**. You see its files.
-3. At the top, click **View → Details**. Each file is now on one line, with columns. In Windows 10, click the **View** tab and then **Details**.
+3. At the top, click **View → Details**. Each file is now on one line, with columns.
 4. Click the column heading **Date modified**. The files are put in order of date. If the oldest are at the top, click it once more.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. On the left, click **Documents**. You see its files.
+3. At the top, click the tab **View**. A strip with buttons opens. If you do not see **Details** in it, make the window larger.
+4. In the strip, click **Details**. Each file is now on one line, with columns.
+5. Click the column heading **Date modified**. The files are put in order of date. If the oldest are at the top, click it once more.
+
+</TabItem>
+</Tabs>
 
 `class list` is now near the top. For the form, do the same in Downloads.
 
@@ -107,12 +164,31 @@ Use this when you remember when you saved it, but not its name.
 
 Use this when you remember a word from its name.
 
-{/* source: https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/find-your-files-and-apps-in-windows */}
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
 
-1. Press **Win+E**. File Explorer opens on **Home**. In Windows 10, click **This PC** on the left.
+{/* source: https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/find-your-files-and-apps-in-windows */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. Press **Win+E**. File Explorer opens on **Home**.
 2. Click the search box, at the top right of the window. A cursor blinks in it.
-3. Type `class` and press **Enter**. Files that match appear; look for `class list` among them. The search may take a while.
+3. Type `class`. Files that match appear as you type; look for `class list` among them.
 4. Double-click the file you want. It opens.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/find-your-files-and-apps-in-windows */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. On the left, click **This PC**. The search will now look in the whole computer.
+3. Click the search box, at the top right of the window. A cursor blinks in it.
+4. Type `class list` and press **Enter**. Files that match appear. The search may take a while.
+5. Double-click your file, and only a file you know. It opens.
+
+</TabItem>
+</Tabs>
 
 To look in one folder only, click that folder on the left before you search.
 
@@ -121,24 +197,49 @@ To look in one folder only, click that folder on the left before you search.
 <details>
 <summary>I do not see Downloads or Documents on the left</summary>
 
-- There is no list on the left at all: in Windows 11, click **View → Show → Navigation pane**. In Windows 10, click the **View** tab, then **Navigation pane**, and in the menu that opens click **Navigation pane** again.
-- The list is there, but the folder is missing from it (Windows 11): click **Home** on the left, then the **Up** arrow to the left of the address bar. You see your folders. Right-click the one you want and choose **Pin to Quick access**.
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+- There is no list on the left at all: click **View → Show → Navigation pane**.
+- The list is there, but the folder is missing from it: click **Home** on the left, then the **Up** arrow to the left of the address bar. You see your folders. Right-click the one you want and choose **Pin to Quick access**.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+- There is no list on the left at all: click the tab **View**, then **Navigation pane**, and in the menu that opens click **Navigation pane** again.
+- The list is there, but the folder is missing from it: click **This PC** on the left. You see your folders. Right-click the one you want and choose **Pin to Quick access**.
+
+</TabItem>
+</Tabs>
 
 </details>
 
 <details>
 <summary>The form is not in Downloads</summary>
 
-It may have been saved in another folder. In File Explorer, click **This PC** on the left and search there for a word from its name. This search is slower but looks in more places. If you find nothing, download the form again and watch which folder is used.
+It may have been saved in another folder. In File Explorer, click **This PC** on the left and search there for a word from its name. This search can take a while. If you find nothing, download the form again and watch which folder is used.
 
 </details>
 
 <details>
 <summary>The search finds nothing</summary>
 
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
 - Type less: one short word, or only the first letters.
-- Check which folder is open. Click **This PC** on the left and search again. It is slower but looks in more places.
+- Click **This PC** on the left and search again. It is slower but looks in more places.
 - The file may have a name you did not expect. Look by date instead.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+- Check that **This PC** was selected on the left, and wait until the search has finished.
+- Type less: one short word, or only the first letters.
+- The file may have a name you did not expect. Look by date instead.
+
+</TabItem>
+</Tabs>
 
 </details>
 
@@ -153,7 +254,7 @@ Use new practice files only.
 <summary>Help</summary>
 
 - For the first task, follow "Save your work in a folder you choose" and click **Desktop** on the left instead of **Documents**.
-- For the second, follow "Search for a file" and type `class`.
+- For the second, follow "Search for a file" and type `class list`.
 
 </details>
 

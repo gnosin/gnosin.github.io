@@ -16,7 +16,7 @@ Read the chapter and check, in this order:
 
 1. **Danger.** Can a step delete, overwrite, send, pay, install or share something? Is the warning before the step, and does it say how to go back? Does anything teach a habit that a scammer could use?
 2. **Sources.** Open every page in the `source` comments. Is each button, menu and key there, with the same name, for the same version of the program? Is the page still current?
-3. **The path.** Follow the steps from the first to the last, doing only what is written. Is a click missing? Does each step start where the one before it ended? What does the reader see if their computer is a little different: Windows 10, a work computer, OneDrive turned on, a small screen?
+3. **The path.** Follow the steps from the first to the last, doing only what is written. Is a click missing? Does each step start where the one before it ended? When there are tabs for two versions, follow each one separately, from its first step to its last. What does the reader see if their computer is a little different: a work computer, OneDrive turned on, a small screen?
 4. **If something goes wrong.** Are the likeliest failures there, and does the advice help?
 5. **Questions.** Is exactly one option right, and is every other option really wrong? Does each explanation answer the mistake behind that option?
 6. **The brief.** Is everything under "Covers" in the chapter, and nothing that it rules out?

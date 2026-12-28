@@ -30,11 +30,13 @@ Pin to = Καρφίτσωμα | ?
 - The address is the official Greek page where you read the name.
 - On the page the name stays exactly as on the screen, in bold and in the nominative: "Κάνε κλικ στο **Λήψεις**", "στον φάκελο **Έγγραφα**".
 - Keys stay as they are: **Ctrl+S**, **Win+E**.
+- `seen:Windows-10-22H2` in place of the address means that a person read the name in the program itself, in that version. Never write it yourself, and never change it.
 - A name that the Greek program shows in English stays in English, with its own line.
 
 ## What stays the same
 
 - The structure: the same headings, lists, steps, boxes and questions in the same order.
+- `<Tabs>` and `<TabItem>` with their settings, in the same places.
 - `<Tested />`, `order` and `draft`. The title comes from `npm run -s brief -- <slug>`.
 - Leave out the comments `{/* source: … */}`. Only the English page needs them.
 - Names of files in backticks may become Greek when the reader makes them up: `budget.xlsx` can be `έξοδα.xlsx`.

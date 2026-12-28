@@ -138,28 +138,28 @@ const files: Chapter[] = [
     title: { en: 'Find your files', el: 'Βρες τα αρχεία σου' },
     covers:
       'What a file and a folder are; File Explorer and the folders that are already there (Desktop, Documents, Downloads, Pictures); where a download goes; Save As and choosing the folder; finding a file by date and with search. Do not cover renaming, moving, deleting, file extensions or OneDrive settings.',
-    system: 'Windows 11. Say where Windows 10 differs.',
+    system: 'Windows 11 and Windows 10, in tabs where the steps differ.',
   },
   {
     slug: 'organise-your-files',
     title: { en: 'Organise your files', el: 'Τακτοποίησε τα αρχεία σου' },
     covers:
       'New folder; names that you will understand in a year; copy, cut, paste and drag, and the difference between copying and moving; undo; delete and bring back from the Recycle Bin, and which deletions do not go there.',
-    system: 'Windows 11. Say where Windows 10 differs.',
+    system: 'Windows 11 and Windows 10, in tabs where the steps differ.',
   },
   {
     slug: 'file-types',
     title: { en: 'File types', el: 'Είδη αρχείων' },
     covers:
       'What an extension is and how to show it; the usual types for text, pictures, sound and compressed files; Open with; extract a ZIP; why an unexpected program or script in an email is dangerous.',
-    system: 'Windows 11. Say where Windows 10 differs.',
+    system: 'Windows 11 and Windows 10, in tabs where the steps differ.',
   },
   {
     slug: 'backups',
     title: { en: 'Backups', el: 'Αντίγραφα ασφαλείας' },
     covers:
       'What can go wrong and what a backup is; one copy on an external drive and one somewhere else; copying your folders to a USB drive and removing it safely; checking that the copy opens; why syncing alone is not a backup.',
-    system: 'Windows 11. Say where Windows 10 differs.',
+    system: 'Windows 11 and Windows 10, in tabs where the steps differ.',
   },
 ];
 
