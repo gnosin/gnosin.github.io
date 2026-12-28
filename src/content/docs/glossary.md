@@ -120,3 +120,6 @@ The words we use in the guides, in both languages. Greek terminology for AI is n
 | Extension | Επέκταση | The dot and letters at the end of a file name, such as `.txt`, that show its type. |
 | ZIP file | Αρχείο ZIP | A compressed file that packs one or more files together. |
 | Macro | Μακροεντολή | A small program inside a document. |
+| Backup | Αντίγραφο ασφαλείας | A second copy of your files, kept apart from the first, for when the first is lost. |
+| Sync | Συγχρονισμός | Keeping files the same in two places, such as your computer and the internet, so a change reaches both. |
+| Ransomware | Ransomware (λυτρισμικό) | A harmful program that locks your files and asks for money. |

@@ -1,0 +1,317 @@
+---
+title: Backups
+description: Copy your folders to a USB drive, check that the copy opens, remove the drive safely, and see why syncing alone is not a backup.
+sidebar:
+  order: 4
+# Draft until a person has done the steps on a computer. Then replace draft with, for example, reviewed: 2027-01-15 and tested: Windows 11 25H2
+draft: true
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+import Question from '@components/Question.astro';
+import Tested from '@components/Tested.astro';
+
+<Tested />
+
+After this chapter you will be able to:
+
+- say what a backup is and where to keep the copies
+- copy a folder to a USB drive and check that the copy opens
+- remove the drive safely
+- explain why syncing alone is not a backup
+
+You need a computer with Windows 11 or Windows 10, and a USB drive: a memory stick or an external hard disk. You should know how to make folders, copy files and save a file, as in the earlier chapters. All the practice uses new files that you make for it.
+
+## The problem
+
+One morning your laptop does not start. On it are years of family photos, your CV and the accounts of a small club. There is no other copy. A repair shop may get some of it back, or none. A copy on a drive in the drawer would have saved what was in it.
+
+## How it works
+
+A **backup** is a second copy of your files, kept apart from the first, that you can use when the first is lost. Files can be lost in many ways:
+
+- the computer or its disk breaks
+- it is stolen, dropped, or damaged by water or fire
+- you delete or overwrite a file by mistake
+- **ransomware**, a harmful program, locks your files and asks for money
+
+One copy can fail too. A common rule is called 3-2-1. In its usual form, you keep **three** copies of your files, on at least **two** kinds of storage, with **one** of them offline, which means not connected to anything. It is wise to keep one copy in another place, so that one fire or burglary cannot take everything. {/* source: https://www.microsoft.com/en-us/security/blog/2017/03/28/world-backup-day-is-as-good-as-any-to-back-up-your-data/ */}
+
+| Copy | Where it can be |
+|---|---|
+| The files you work with | Your computer |
+| A backup | A USB drive, unplugged and put away |
+| Another backup | Somewhere else: a second drive at a relative's home or at work, or an online storage service |
+
+The third copy is your choice. Files that only sync do not count as a backup, as you will see below. In an online service, keep a separate folder with the date too, and never use it instead of the drive. A company then holds your files, so read its terms and protect the account with a strong password. Do not take private files to work, or work files home, without permission.
+
+Each backup goes into a folder with the date in its name, such as `backup 2027-01-15`. Year, month, day keeps them in order. A new backup gets a new folder, so it does not overwrite the old one. If a file was already damaged when you copied it, the older copy may still be good.
+
+A backup on a drive that stays plugged in can be lost together with the computer. Ransomware can lock a connected drive too. So unplug the drive when the backup is done.
+
+### Syncing is not a backup
+
+Services such as OneDrive **sync** files: they keep them the same on your computer and on the internet. That helps when a computer breaks, but a change travels too. Microsoft says that when you delete an online-only file, you delete it from OneDrive on all devices and online. A damaged file can be synced as well. {/* source: https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-windows */}
+
+OneDrive can often undo this, within limits. Checked on 28 December 2026:
+
+- Deleted files can be restored for 30 days with a personal account, and usually for 93 days with a work or school account. {/* source: https://support.microsoft.com/en-us/onedrive/restore-deleted-files-or-folders-in-onedrive */}
+- Taking the whole OneDrive back to a day in the last 30 days needs a Microsoft 365 subscription or a work or school account. {/* source: https://support.microsoft.com/en-us/onedrive/restore-your-onedrive */} You may also notice the damage too late, or lose access to the account, so keep a backup of your own.
+
+## Step by step
+
+### Make a practice folder
+
+:::caution[Before you start]
+If Documents already has a folder called `backup practice`, use another name, such as `backup practice second`, in all the steps below. If a message asks whether to replace a file, click **No**, or you would lose what was in it.
+:::
+
+{/* source: https://support.microsoft.com/en-us/office/create-a-new-folder-cbbfb6f5-59dd-4e5d-95f6-a12577952e17 */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. On the left, click **Documents**. You see your own files.
+3. Press **Ctrl+Shift+N**. A new folder appears, with its name ready to be changed.
+4. Type `backup practice`. The words replace the name of the folder.
+5. Press **Enter**. The folder now has its name.
+
+### Write a practice note
+
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. A page to write on opens.
+2. Press **Ctrl+N**. You get an empty page.
+3. Type `Backup test`. The words appear on the page.
+4. Click **File → Save as**. A window opens that asks where to save and under what name.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. An empty page opens.
+2. Type `Backup test`. The words appear on the page.
+3. Click **File → Save As**. A window opens that asks where to save and under what name.
+
+</TabItem>
+</Tabs>
+
+Now save the note in your practice folder.
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+
+1. On the left of the window, click **Documents**. If you see no folders there, first click **Browse Folders** at the bottom.
+2. Double-click the folder `backup practice`. It opens. If you do not see it, there may be another **Documents** on the left, for example under OneDrive. Look there.
+3. Click in the box **File name**, press **Ctrl+A** and type `backup note`. The new name replaces the old one.
+4. Click **Save**. The window closes, and the note is in your folder.
+5. Close Notepad. File Explorer is still there.
+
+### Connect the drive and make a folder for the backup
+
+:::caution[Before you start]
+- **A drive that you found, or do not know, stays unplugged.** It can carry malware, a harmful program, that may install itself when you connect it. Do not plug it in to see whose it is.
+- **If Windows says that you need to format the drive, click Cancel.** Formatting can delete everything on a drive. The drive may hold files that this computer cannot read, or it may be faulty. Use another drive for your backup.
+- A drive of your own with files on it can be used. Your backup goes in its own new folder. Do not delete the other files.
+- If you think that the computer has a harmful program on it, do not connect a drive that holds a good backup.
+:::
+
+{/* source: https://support.microsoft.com/en-us/windows/security/how-malware-can-infect-your-pc */}
+{/* source: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/format */}
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. On the left, click **This PC**. Under **Devices and drives** you see the disks of the computer.
+3. Plug your USB drive into the computer. After a moment, a new drive appears in the list. That is yours. If another window or a message about the drive opens, close it.
+4. Double-click the new drive. It opens, and you see what is on it, if anything.
+5. Press **Ctrl+Shift+N**. A new folder appears.
+6. Type `backup 2027-01-15`, with today's date in place of this one. The words replace the name of the folder.
+7. Press **Enter**. The folder for this backup is ready.
+
+The drive has a name and a letter, such as `E:`. The letter can be different on another computer, or the next time. Know your drive by its name and by what is on it.
+
+### Copy the folder to the drive
+
+:::caution[Before you start]
+Copy, do not cut: **Ctrl+X** would move the folder, and you would again have only one copy. Do not drag. If a message asks whether to replace or merge files or folders, stop and cancel: you are in the wrong folder, such as an old backup.
+:::
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/backup-recovery/move-your-files-to-a-new-windows-pc-using-an-external-storage-device */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+
+1. On the left, click **Documents**. You see the folder `backup practice`.
+2. Click `backup practice` once. It is highlighted.
+3. Press **Ctrl+C**. Nothing seems to happen, but the computer now remembers the folder.
+4. On the left, click **This PC**. You see the drives.
+5. Double-click your USB drive. It opens.
+6. Double-click the new folder that you made for this backup. It is empty. If it is not, stop: this is the wrong folder.
+7. Press **Ctrl+V**. The folder `backup practice` appears here. Wait until any progress window has closed.
+
+### Remove the drive safely
+
+Do this every time, before you pull the drive out. Close Notepad and File Explorer first.
+
+{/* source: https://support.microsoft.com/en-us/windows/safely-remove-hardware-in-windows-1ee6677d-4e6c-4359-efca-fd44b9cec369 */}
+
+1. At the right end of the taskbar, find the icon **Safely Remove Hardware and Eject Media**. If you do not see it, click the small arrow **Show hidden icons**.
+2. Right-click the icon. A menu opens.
+3. Click **Eject** followed by the name of your drive. This can be the name of its maker; look for the letter of your drive next to it or below it. The message **Safe To Remove Hardware** appears. If you miss it, look for the icon again. If the icon is gone, or your drive is no longer in its menu, you can go on. If the drive is still in the menu, do not pull it out.
+4. Pull out the drive. The backup is now away from the computer.
+
+### Check that the copy opens
+
+A copy is only useful if it opens. Check it from the drive, not from the computer.
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/backup-recovery/move-your-files-to-a-new-windows-pc-using-an-external-storage-device */}
+
+1. Plug the drive in again. Windows finds it.
+2. Press **Win+E**. File Explorer opens.
+3. On the left, click **This PC**. You see your USB drive.
+4. Double-click the drive. It opens.
+5. Double-click the folder with the date. You see `backup practice`.
+6. Double-click `backup practice`. You see `backup note`.
+7. Double-click `backup note`. It opens, and you read `Backup test`.
+
+Close it without changing it. Then remove the drive safely again and put it in a safe place. Anyone who has the drive may be able to read your files.
+
+### Back up your own folders
+
+:::caution[Before you start]
+- Make a new folder for every backup, with today's date and a name that is not on the drive yet. Never paste over your only good copy.
+- Keep at least the previous backup until you have checked the new one.
+- Treat anything that you delete from a USB drive as gone for good. When space runs out, delete only your oldest backup, after you have opened files from a newer one.
+:::
+
+Now do the same with your real files. First get ready:
+
+- Save your work and close the programs that use your files.
+- If you use OneDrive, files with a blue cloud are only on the internet. Connect to the internet, right-click each folder or file that has one, click **Always keep on this device** and wait for a green circle with a white tick. This needs free space on the computer. While a blue cloud is left, the backup may not be complete.
+- Connect the drive and make a folder such as `backup 2027-01-15 my files`, with today's date. Inside it, make an empty folder for each place that you will copy: `Documents`, `Desktop` and so on.
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/backup-recovery/move-your-files-to-a-new-windows-pc-using-an-external-storage-device */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+{/* source: https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-windows */}
+{/* source: https://support.microsoft.com/en-us/onedrive/back-up-your-folders-with-onedrive */}
+
+1. On the left, click **Documents**. You see your files and folders.
+2. Press **Ctrl+A**. Everything is highlighted.
+3. Press **Alt+Enter**. A window shows how many files and folders there are, and their **Size**. Write these down and close the window.
+4. Press **Ctrl+C**. The computer remembers them all.
+5. On the left, click **This PC**. The free space of your drive must be larger than the size you wrote down. Open the drive, then the new dated folder, then its folder `Documents`. It is empty.
+6. Press **Ctrl+V**. Wait until the progress window has closed.
+7. Press **Ctrl+A**, then **Alt+Enter**. You see the same numbers of files and folders as before. If there are fewer, the backup is not complete: see "If something goes wrong" below.
+
+Do the same for **Desktop**, **Downloads**, **Pictures**, **Music**, **Videos** and anywhere else where you save things, each into its own empty folder on the drive. Leave out a place that has nothing in it. If you see **OneDrive** on the left, look there too: it can have a Documents folder of its own, with other files. Email, and photos that are only on your phone, are not in this backup. At the end, remove the drive safely, plug it in again and open a few files from each folder on it.
+
+Choose a day to do this again, for example the first Sunday of each month. Ask yourself how much work you could bear to lose: that is how often to back up. Make your third copy in the same way on a second drive, or put a dated folder in the online service you chose.
+
+## If something goes wrong
+
+<details>
+<summary>There is not enough space, or some files are not copied</summary>
+
+{/* source: https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison */}
+
+The backup is not complete, so do not count on it. If you skip a file, it is not in the backup. Cancel the copy if it is still running. Click the dated folder that you made for this copy once, press **F2** and add the word `incomplete` to its name. If space ran out, use a larger drive, or copy only your most important files. To make room on the same drive, delete the folder that you have just named `incomplete`, not an older backup. Your files are still on the computer. If files are missing for another reason, close all programs, look for blue clouds and copy again into a new folder. If only one very large file fails, such as a video of 4 GB or more, the drive may use a system called FAT32, which cannot hold it. Use another drive. Do not format one that has files on it.
+
+</details>
+
+<details>
+<summary>Windows says the drive is in use, or I cannot find the icon to eject it</summary>
+
+Do not pull it out yet. Wait for copying to finish. Close File Explorer and every program that has a file from the drive open, then try **Eject** again. If it still refuses, or there is no icon, shut down the computer and unplug the drive when the computer is off.
+
+</details>
+
+<details>
+<summary>The drive does not appear under This PC</summary>
+
+Remove it and plug it into another USB socket. If Windows asks to format it, click **Cancel**. A drive that still does not appear is not one to trust with a backup. If it holds your only copy of something, stop using it and ask someone who recovers files.
+
+</details>
+
+<details>
+<summary>A file is lost and I need it from the backup</summary>
+
+If a harmful program may have caused the loss, do not connect the drive. Have the computer cleaned first. Otherwise, make a new folder in Documents, such as `from backup`. Plug in the drive and open the newest dated folder that has the file. Copy the file with **Ctrl+C** and paste it with **Ctrl+V** into the new folder. If it is damaged, try an older backup. Leave the copies on the drive.
+
+</details>
+
+## Your turn
+
+Use the practice files only.
+
+- Add a second line to `backup note` on the computer and save it. Then make a second backup in a new folder, such as `backup 2027-01-15 second`. You know it worked if the note on the drive has two lines in the new folder and one line in the old one.
+- Write down where your second and third copies will be, and the day of your next backup. A good plan has one drive that stays unplugged and one copy in another place.
+
+<details>
+<summary>Help</summary>
+
+- Open the note from Documents, type the new line and press **Ctrl+S**. Make the new folder as in "Connect the drive and make a folder for the backup", then follow "Copy the folder to the drive" and paste into the folder that ends in `second`. From the drive, open the note in one dated folder, read it and close it before you open the other. Then remove the drive safely.
+
+</details>
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- Leaving the backup drive plugged in all the time. Unplug it after each backup.
+- Cutting instead of copying. Then there is still only one copy.
+- Never opening the backup until the day you need it. Open a few files each time.
+- Counting a synced folder as your backup. Keep a separate, dated copy too.
+:::
+
+## Check yourself
+
+<Question>
+Your files sync with an online service. You delete a folder by mistake and notice it a year later. What would most likely still have it?
+
+- [ ] Your other computer that syncs with the same service
+  - What happened to the folder on the first computer also travels.
+- [ ] The service's recycle bin
+  - It keeps deleted files for a limited time.
+- [x] A dated backup on a drive, made before you deleted it
+
+A separate copy does not change when the first one does, and it does not expire after a few weeks. Keep some older backups.
+</Question>
+
+<Question>
+You plug in your drive and Windows says it must be formatted. What do you do?
+
+- [x] Click **Cancel**
+- [ ] Format it, so that the backup can go on
+  - What could be on the drive that you cannot see now?
+- [ ] Format it quickly, which keeps the files
+  - A quick format is still a format. Do not count on the files afterwards.
+
+Formatting can delete everything on the drive. Use another drive for the backup.
+</Question>
+
+<Question>
+From earlier material: you want the files on the USB drive and on the computer. What do you use?
+
+- [ ] **Ctrl+X** and then **Ctrl+V**
+  - That moves them.
+- [x] **Ctrl+C** and then **Ctrl+V**
+- [ ] Drag them from one folder to another on the computer
+  - Neither place is the USB drive.
+
+Copy and paste makes a second copy.
+</Question>
+
+## Summary
+
+- A backup is a separate copy. Aim for three copies, on two kinds of storage, with one offline and one in another place.
+- Copy into a new folder with the date, and keep the previous backup.
+- Open files from the drive to check them, then eject it and unplug it.
+- Syncing spreads deletions and damage, so it is not enough on its own.
+
+You have finished "Files and folders". Next, you can practise by writing a document with the guide to [Word](/basics/office/word/), or look after your computer with the guide to [Windows](/basics/windows/).
+
+## Read more
+
+- [Move your files to a new Windows PC using an external storage device](https://support.microsoft.com/en-us/windows/experience/backup-recovery/move-your-files-to-a-new-windows-pc-using-an-external-storage-device) (Microsoft)
+- [Safely remove hardware in Windows](https://support.microsoft.com/en-us/windows/safely-remove-hardware-in-windows-1ee6677d-4e6c-4359-efca-fd44b9cec369) (Microsoft)
+- [Restore deleted files or folders in OneDrive](https://support.microsoft.com/en-us/onedrive/restore-deleted-files-or-folders-in-onedrive) (Microsoft)
