@@ -1,0 +1,320 @@
+---
+title: File types
+description: See what the ending of a file name tells you, choose the program that opens a file, extract a ZIP file, and know which attachments to leave closed.
+sidebar:
+  order: 3
+# Draft until a person has done the steps on a computer. Then replace draft with, for example, reviewed: 2027-01-15 and tested: Windows 11 25H2
+draft: true
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+import Question from '@components/Question.astro';
+import Tested from '@components/Tested.astro';
+
+<Tested />
+
+After this chapter you will be able to:
+
+- show the extension of a file name and say what kind of file it is
+- open a file with the program you choose
+- make a ZIP file and extract it
+- recognise a program or a script in an email, and know when to leave an attachment closed
+
+You need a computer with Windows 11 or Windows 10, and you should know how to find, rename and save files, as in the two chapters before this one. All the practice uses new files that you make for it.
+
+## The problem
+
+An email arrives from a delivery company that you do not remember ordering from. It says a parcel is waiting and that the details are in the attached file, `invoice.zip`. A password is written in the message.
+
+Is it safe to open? To answer, you need to know what kind of file you are looking at.
+
+## How it works
+
+Many file names end in a dot and a few letters, such as `.txt`. This ending is the **extension**. Windows uses it to choose which program opens the file. Windows often hides it, so `letter.txt` looks like `letter`.
+
+| Extension | What it usually is |
+|---|---|
+| `.txt` | Plain text |
+| `.docx`, `.xlsx`, `.pptx` | Word document, Excel workbook, PowerPoint presentation |
+| `.pdf` | A document that keeps its layout |
+| `.jpg`, `.jpeg`, `.png`, `.gif` | Picture |
+| `.mp3`, `.wav`, `.m4a`, `.mp4` | Sound; `.mp4` is video |
+| `.zip` | Compressed file: one or more files packed together |
+| `.exe`, `.msi`, `.scr` | Program, installer of a program, screen saver (also a program) |
+| `.bat`, `.cmd`, `.js`, `.vbs`, `.ps1` | Script: a list of commands that the computer carries out |
+
+The extension is part of the name. Changing it does not convert the file: a text file renamed to end in `.pdf` is still text, and it may no longer open when you double-click it. To get another type, open the file in a program and save it in that type, if the program offers it.
+
+### Files that can harm you
+
+A program or a script can do things on your computer when you open it. Office files can also contain **macros**, which are small programs inside a document, and attackers use them too. {/* source: https://support.microsoft.com/en-us/windows/security/how-malware-can-infect-your-pc */}
+
+A name can have two dots, as in `invoice.pdf.exe`. Only the last ending counts: this is a program. When extensions are hidden, you see `invoice.pdf`, which looks like a document. That is why the first task below is to show extensions. A few stay hidden even then, such as `.lnk`, a shortcut, which can start a program. So a harmless ending does not prove that a file is safe.
+
+For email, keep to these rules:
+
+- Do not open an attachment that you were not expecting, even if it seems to come from someone you trust.
+- If it seems to be from someone you know, contact them another way, such as by phone, before you open it.
+- A ZIP file is a wrapper. What is inside can be a program.
+- Security programs may be unable to look inside a ZIP protected by a password. An unexpected one, with its password in the message, is a reason to delete the message.
+- If a document asks you to enable macros or content, do not. If you were not expecting the document, do not click **Enable Editing** either. Close it.
+- If Windows or a program shows a security warning, stop. Do not click past it. If there is no warning, that does not prove the file is safe.
+
+So `invoice.zip` in the story stays closed. Nobody was expecting it.
+
+## Step by step
+
+### Show the extensions
+
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/common-file-name-extensions-in-windows */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. At the top, click **View**. A menu opens.
+3. Point at **Show**. A second menu opens.
+4. If **File name extensions** has no tick, click it. File names now end with their extensions. If it already has a tick, press **Esc** twice.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: same */}
+
+1. Press **Win+E**. File Explorer opens.
+2. At the top, click **View**. A row of options appears.
+3. In the group **Show/hide**, look at the box **File name extensions**. If you do not see it, make the window larger. If it has no tick, click it. File names now end with their extensions.
+
+</TabItem>
+</Tabs>
+
+Leave this setting on. It helps you every time you look at a file.
+
+### Make a practice file
+
+:::caution[Before you start]
+If Documents already has `types practice.txt`, `types practice.zip` or a folder called `types practice`, use another name, such as `types second`, in all the steps below. If a message asks whether to replace a file, click **No**, or you would lose what was in it.
+:::
+
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. A page to write on opens.
+2. Press **Ctrl+N**. You get an empty page.
+3. Type `Practice for file types`. The words appear on the page.
+4. Click **File → Save as**. A window opens that asks where to save and under what name.
+5. On the left of that window, click **Documents**. If you see no folders there, first click **Browse Folders** at the bottom.
+6. Click in the box **File name**, press **Ctrl+A** and type `types practice`. The new name replaces the old one.
+7. Click **Save**. The window closes, and the file is in Documents.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. An empty page opens.
+2. Type `Practice for file types`. The words appear on the page.
+3. Click **File → Save As**. A window opens that asks where to save and under what name.
+4. On the left of that window, click **Documents**. If you see no folders there, first click **Browse Folders** at the bottom.
+5. Click in the box **File name**, press **Ctrl+A** and type `types practice`. The new name replaces the old one.
+6. Click **Save**. The window closes, and the file is in Documents.
+
+</TabItem>
+</Tabs>
+
+Close Notepad. Press **Win+E** and click **Documents** on the left. You now see `types practice.txt`. Keep this window open for the next tasks.
+
+### Choose the program with Open with
+
+:::caution[Before you start]
+Choosing to always use a program changes what opens **every** file of that type. In the steps below you open the file only once. Use **Open with** only on files that you trust: it does not make a dangerous file safe.
+:::
+
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. In Documents, right-click `types practice.txt`. A menu opens.
+2. Point at **Open with**. A list of programs appears.
+3. Click **Choose another app**. A window with programs opens.
+4. Click **Notepad**. It is highlighted.
+5. Click **Just once**. The file opens in Notepad.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. In Documents, right-click `types practice.txt`. A menu opens.
+2. Click **Open with**. A window or a short list appears.
+3. If you see a short list, click **Choose another app** in it. You now have the window.
+4. In the window, click **Notepad**. It is highlighted. If you do not see it, click **More apps** first.
+5. Look at the box **Always use this app to open .txt files**. If it has a tick, click it to remove the tick.
+6. Click **OK**. The file opens in Notepad.
+
+</TabItem>
+</Tabs>
+
+Close Notepad.
+
+### Make a ZIP file
+
+A ZIP file packs files together, so that you can keep or send them as one. Some files, such as `.jpg` pictures, hardly get smaller.
+
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files */}
+
+1. In Documents, right-click `types practice.txt`. A menu opens.
+2. Click **Show more options**. A longer menu opens.
+3. Point at **Send to**. A second menu opens.
+4. Click **Compressed (zipped) folder**. A new item, `types practice.zip`, appears in Documents.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files */}
+
+1. In Documents, right-click `types practice.txt`. A menu opens.
+2. Point at **Send to**. A second menu opens.
+3. Click **Compressed (zipped) folder**. A new item, `types practice.zip`, appears in Documents.
+
+</TabItem>
+</Tabs>
+
+If the new name is highlighted for changing, press **Enter**. Your first file is still there: the ZIP holds a copy.
+
+### Extract the ZIP file
+
+Double-clicking a ZIP file shows what is inside, but the files are still packed. **Extract** them, which means take out ordinary copies, before you open or change them. Otherwise your changes may not be saved in the ZIP and can be lost.
+
+:::caution[Before you start]
+Extract only a ZIP that you made or were expecting. If Windows asks whether to replace a file, do not replace it: skip it, or you would lose the file that is there.
+:::
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files */}
+{/* source: https://www.microsoft.com/en-us/download/details.aspx?id=44220 */}
+
+1. In Documents, right-click `types practice.zip`. A menu opens.
+2. Click **Extract All**. A window opens that shows where the files will go: a folder called `types practice`.
+3. At the bottom of that window, click **Extract**. When it finishes, a window with the extracted file usually opens.
+4. If no window opened, double-click the folder `types practice` in Documents. You see `types practice.txt` inside.
+
+This file is a separate copy. Changes to it do not change the ZIP or your first file.
+
+## If something goes wrong
+
+<details>
+<summary>Windows asks if I am sure I want to change the file name extension</summary>
+
+Click **No**. You were renaming and changed the letters after the last dot. Rename again and change only the part before the dot. If you already clicked **Yes**, press **Ctrl+Z**, or rename the file and type the old extension back.
+
+</details>
+
+<details>
+<summary>A type of file now always opens in the wrong program</summary>
+
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+Follow "Choose the program with Open with" again, with a file of that type that you trust, and click the program you want. At the end, in Windows 11 click **Always** instead of **Just once**. In Windows 10 put a tick in the box that starts with "Always use this app", then click **OK**.
+
+</details>
+
+<details>
+<summary>The ZIP asks for a password, or Windows cannot open it</summary>
+
+If you were not expecting this file, stop and delete the message it came in. If you were, ask the sender, by a way you already know, what it is. Windows cannot open every protected ZIP.
+
+</details>
+
+<details>
+<summary>I opened an attachment that I should not have</summary>
+
+{/* source: https://support.microsoft.com/en-us/support/protect-yourself-from-online-scams-and-attacks */}
+
+Do not enter any password or enable anything in it. Run a full scan with **Windows Security** and install the security updates that are waiting. If you typed a password, change it, preferably from another device. On a work computer, tell the people who look after it at once.
+
+</details>
+
+## Your turn
+
+Use new practice files only.
+
+- Make a file in Notepad with one line and save it in Documents as `holiday list`. If Documents already has something called `holiday list`, choose another name. Make a ZIP of it, then extract the ZIP. You know it worked if Documents has `holiday list.zip` and a folder `holiday list` with `holiday list.txt` inside.
+- Without opening anything, say what each of these names is: `cake.jpg`, `song.mp3`, `photo.jpg.exe`. Which one is trying to look like something else? Which would you open if all three came by surprise?
+
+<details>
+<summary>Help</summary>
+
+- Follow "Make a practice file", "Make a ZIP file" and "Extract the ZIP file", with `holiday list` in place of `types practice`.
+- Look only at the letters after the last dot. They are a picture, a sound and a program that is trying to look like a picture. If they came by surprise, you would open none of them.
+
+</details>
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- Renaming `.docx` to `.pdf` to convert it. It does not convert. Save or export from the program instead.
+- Changing a file inside a ZIP without extracting it. Extract first.
+- Trusting an attachment because you know the name of the sender. Ask them another way.
+- Judging a file by its little picture or by the middle of its name. Read the last ending, and leave an unexpected file closed whatever its ending is.
+:::
+
+## Check yourself
+
+<Question>
+A friend's address sends you `photos.zip`, which you were not expecting, with a password in the message. What do you do?
+
+- [ ] Open it, because you know your friend
+  - The name of a sender does not show who really wrote the message.
+- [x] Leave it closed and ask your friend by phone
+- [ ] Extract it and then look at the names
+  - You would be taking unknown files out onto your computer before you know if anyone sent them.
+
+Contact the person another way before you touch the file.
+</Question>
+
+<Question>
+An attachment is called `receipt.pdf.scr`. What is it?
+
+- [x] A program, so you do not open it
+- [ ] A PDF document
+  - Which of the two endings counts?
+- [ ] A picture of a receipt
+  - Look again at the last ending.
+
+The last extension decides, and `.scr` is a kind of program.
+</Question>
+
+<Question>
+From earlier material: you renamed a file by mistake a moment ago. What is the quickest way back?
+
+- [ ] Look in the Recycle Bin
+  - Renaming does not delete anything.
+- [x] Press **Ctrl+Z**
+- [ ] Make a new file
+  - The old one is still there, under another name.
+
+**Ctrl+Z** undoes your last action.
+</Question>
+
+## Summary
+
+- The letters after the last dot are the extension. Show extensions so that you can see it.
+- Changing an extension does not convert a file.
+- **Open with** lets you choose a program for one time.
+- Extract a ZIP before you change what is in it.
+- Do not open unexpected attachments, above all programs, scripts and protected ZIP files.
+
+Next, in "Backups", you will keep a second copy of your files safe.
+
+## Read more
+
+- [Common file name extensions in Windows](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/common-file-name-extensions-in-windows) (Microsoft)
+- [Zip and unzip files](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files) (Microsoft)
+- [Protect yourself from online scams and attacks](https://support.microsoft.com/en-us/support/protect-yourself-from-online-scams-and-attacks) (Microsoft)
