@@ -115,3 +115,5 @@ The words we use in the guides, in both languages. Greek terminology for AI is n
 | File | Αρχείο | One piece of saved work with a name, such as a letter or a photo. |
 | Folder | Φάκελος | It holds files and other folders. |
 | File Explorer | Εξερεύνηση αρχείων | The Windows program that shows folders and what is in them. |
+| Drive | Μονάδα | A place that stores files, such as the disk inside your computer or a USB stick. |
+| Recycle Bin | Κάδος Ανακύκλωσης | Where deleted files usually go, until you restore them or the bin is emptied. |

@@ -39,7 +39,7 @@ test('ένα σωστό ζευγάρι σελίδων περνά', () => assert.
 
 test('διαβάζει βήματα, ονόματα και labels', () => {
   assert.deepEqual(stepsOf(EN).map((s) => s.count), [3]);
-  assert.deepEqual(namesOf('**Win+E** **Ctrl + C** **F5** **View → Show** **Copy**'), ['View', 'Show', 'Copy']);
+  assert.deepEqual(namesOf('**Win+E** **Del** **Ctrl + C** **F5** **View → Show** **Copy**'), ['View', 'Show', 'Copy']);
   assert.equal(labelsOf(EL).length, 3);
   assert.equal(labelsOf(EN), undefined);
 });

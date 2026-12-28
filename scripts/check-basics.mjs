@@ -18,7 +18,7 @@ import { withoutCode } from './markup.mjs';
 
 /** Όσοι φτιάχνουν τα προγράμματα. Μια πηγή είναι δεκτή όταν ανήκει σε αυτούς. */
 const OFFICIAL = ['microsoft.com', 'support.google.com', 'mozilla.org', 'libreoffice.org', 'documentfoundation.org', 'ubuntu.com', 'linuxmint.com', 'linuxmint-user-guide.readthedocs.io', 'fedoraproject.org', 'gnome.org', 'videolan.org', 'gimp.org', '7-zip.org', 'cyber.gov.gr', 'europa.eu'];
-const KEY = /^(?:Win|Windows|Ctrl|Alt|Shift|Enter|Esc|Tab|Delete|Backspace|Space|Home|End|PrtScn|F\d{1,2}|[A-Z0-9])(?:\s*\+\s*(?:Ctrl|Alt|Shift|Enter|Esc|Tab|Delete|Space|PrtScn|F\d{1,2}|[A-Z0-9]))*$/;
+const KEY = /^(?:Win|Windows|Ctrl|Alt|Shift|Enter|Esc|Tab|Delete|Del|Backspace|Space|Home|End|PrtScn|F\d{1,2}|[A-Z0-9])(?:\s*\+\s*(?:Ctrl|Alt|Shift|Enter|Esc|Tab|Delete|Space|PrtScn|F\d{1,2}|[A-Z0-9]))*$/;
 /** Ενέργειες που δεν αναιρούνται. */
 const DANGER = /Shift\s*\+\s*Delete|empty (?:the )?recycle bin|permanently delete|\bformat (?:the|your|a) |reset this pc|factory reset/i;
 

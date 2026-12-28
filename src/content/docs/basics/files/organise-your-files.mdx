@@ -1,0 +1,307 @@
+---
+title: Organise your files
+description: Make folders, give files names you will understand later, move and copy them, undo a mistake, and bring back a file from the Recycle Bin.
+sidebar:
+  order: 2
+# Draft until a person has done the steps on a computer. Then replace draft with, for example, reviewed: 2027-01-15 and tested: Windows 11 25H2
+draft: true
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+import Question from '@components/Question.astro';
+import Tested from '@components/Tested.astro';
+
+<Tested />
+
+After this chapter you will be able to:
+
+- make a folder and give files names that you will understand later
+- move and copy a file, and say what the difference is
+- undo your last change
+- delete a file and bring it back from the Recycle Bin
+
+You need a computer with Windows 11 or Windows 10, and you should know how to open your folders in File Explorer and save a file, as in "Find your files". All the practice here uses a new file that you make for it.
+
+## The problem
+
+You take an evening class. After a few months, Documents is full of files called `new`, `scan` and `letter final 2`. The teacher asks for the letter you wrote in January. You open one file after another to find it.
+
+A few folders and better names would let you see it at once.
+
+## How it works
+
+You can put a folder inside another folder. Make one for each subject in your life, not one for each file:
+
+```text
+Documents
+├── evening class
+│   ├── 2027-01 letter to the school
+│   └── 2027-02 timetable
+└── home
+    └── 2027-01 electricity bill
+```
+
+A good name says what is in the file, so that you do not have to open it. Starting with the year and the month, as in `2027-01`, keeps the files in order of date when they are sorted by name. A name cannot contain any of these characters: `\ / : * ? " < > |`
+
+**Moving** and **copying** are not the same:
+
+| You do this | What you have afterwards |
+|---|---|
+| Move (cut, then paste) | One file, in the new place |
+| Copy (copy, then paste) | Two files: the old one and a new one |
+
+A change in one copy does not change the other. Move a file to tidy up. Copy it when you want a second one, for example to change it and still keep the first.
+
+You can also drag a file with the mouse. A **drive** is a place that stores files, such as the disk inside your computer or a USB stick. Within the same drive, such as between two folders in Documents, dragging moves the file. To another drive, dragging copies it.
+
+When you delete a file from the computer's own disk, it usually goes to the **Recycle Bin**, where it waits until you restore it or the bin is emptied. Some deletions do not go there. You will read about them before you delete anything.
+
+## Step by step
+
+### Make a practice file
+
+:::caution[Before you start]
+If Documents already has a file called `draft`, saving could replace it and you would lose what was in it. If a message asks whether to replace a file, click **No** and type another name, such as `draft practice`. Use that name in the steps below.
+:::
+
+<Tabs syncKey="windows">
+<TabItem label="Windows 11">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+{/* source: https://support.microsoft.com/en-us/windows/experience/how-to-reset-the-hosts-file-back-to-the-default */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. A page to write on opens.
+2. Press **Ctrl+N**. You get an empty page.
+3. Type `Dear teacher`. The words appear on the page.
+4. Click **File → Save as**. A window opens that asks where to save and under what name.
+5. On the left of that window, click **Documents**. If you see no folders there, first click **Browse Folders** at the bottom.
+6. Click in the box **File name**, press **Ctrl+A** and type `draft`. The new name replaces the old one.
+7. Click **Save**. The window closes, and the file is in Documents.
+
+</TabItem>
+<TabItem label="Windows 10">
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. An empty page opens.
+2. Type `Dear teacher`. The words appear on the page.
+3. Click **File → Save As**. A window opens that asks where to save and under what name.
+4. On the left of that window, click **Documents**. If you see no folders there, first click **Browse Folders** at the bottom.
+5. Click in the box **File name**, press **Ctrl+A** and type `draft`. The new name replaces the old one.
+6. Click **Save**. The window closes, and the file is in Documents.
+
+</TabItem>
+</Tabs>
+
+Close Notepad. The rest of the steps are the same in Windows 11 and Windows 10.
+
+### Make a folder
+
+{/* source: https://support.microsoft.com/en-us/office/create-a-new-folder-cbbfb6f5-59dd-4e5d-95f6-a12577952e17 */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. On the left, click **Documents**. You see your files, and `draft` among them.
+3. Press **Ctrl+Shift+N**. A new folder appears, with its name ready to be changed.
+4. Type `practice class`. The words replace the name of the folder.
+5. Press **Enter**. The folder now has its name.
+
+### Give the file a better name
+
+{/* source: same */}
+
+1. Click the file `draft` once. It is highlighted.
+2. Press **F2**. The name can now be changed.
+3. Type `2027-01 letter to the school`. It replaces the old name. If you still see `.txt` at the end, leave it there.
+4. Press **Enter**. The file has its new name.
+
+### Move the file into the folder
+
+{/* source: same */}
+
+1. Click the file `2027-01 letter to the school` once. It is highlighted.
+2. Press **Ctrl+X**. This cuts the file: it is ready to be moved.
+3. Double-click the folder `practice class`. It opens, and it is empty.
+4. Press **Ctrl+V**. The file appears in the folder. It is no longer in Documents.
+
+### Undo, then move by dragging
+
+{/* source: same */}
+{/* source: https://devblogs.microsoft.com/oldnewthing/20041112-00/?p=37323 */}
+
+1. Press **Ctrl+Z**. This undoes your last action, the move. The file leaves the folder.
+2. On the left, click **Documents**. The file is there again.
+3. Point at the file, hold down the left mouse button and move the pointer onto the folder `practice class`. The file follows the pointer.
+4. Let go of the button. The file disappears from the list, because it moved into the folder.
+5. Double-click the folder `practice class`. You see the file inside.
+
+**Ctrl+Z** is for a mistake you have noticed at once. Press it once and look at what changed before you press it again.
+
+### Make a copy
+
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+
+1. In the folder `practice class`, click your file once. It is highlighted.
+2. Press **Ctrl+C**. Nothing seems to happen, but the computer now remembers the file.
+3. On the left, click **Documents**. You see your folder, but not the file.
+4. Press **Ctrl+V**. A copy appears here. The first file is still in the folder.
+
+### Delete a file and bring it back
+
+:::caution[Before you start]
+Delete only the practice copy that you have just made.
+
+Not every deletion goes to the Recycle Bin:
+
+- **Shift+Delete** deletes a file for good, without the Recycle Bin.
+- Microsoft says that a file deleted from a CD or a network location is destroyed. A network location is a folder on another computer, for example at work.
+- Treat a file deleted from a USB drive or a memory card as gone for good.
+- When a file is too big for the Recycle Bin, Windows asks whether to delete it permanently. A work computer may be set not to use the Recycle Bin at all.
+- Emptying the Recycle Bin, or deleting a file inside it, removes the file for good. In the steps below, click only **Restore**.
+
+If a message asks whether to delete a file permanently, click **No**. The file stays where it is. If this happens with the practice copy, leave out the rest of this task: on this computer, that folder does not use the Recycle Bin.
+
+OneDrive is Microsoft's service that keeps a copy of your files on the internet. If the folder you delete from is kept in step with OneDrive, the file is also deleted from your other devices. You can restore it from the recycle bin on the OneDrive website, for 30 days with a personal account (checked on 28 December 2026). If the file was stored on this computer, it is in this computer's Recycle Bin too.
+:::
+
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows */}
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense */}
+{/* source: https://support.microsoft.com/en-us/office/collab-files/delete-a-file */}
+{/* source: https://support.microsoft.com/en-us/sharepoint/sync/work-with-synced-files-in-file-explorer */}
+{/* source: https://learn.microsoft.com/en-us/sharepoint/use-group-policy */}
+{/* source: https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsexplorer */}
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/find-the-recycle-bin-in-windows */}
+{/* source: https://support.microsoft.com/en-us/onedrive/restore-deleted-files-or-folders-in-onedrive */}
+
+1. In Documents, click the copy `2027-01 letter to the school` once. It is highlighted. Do not click the folder.
+2. Press **Delete** (on some keyboards, **Del**). The file disappears from Documents. If OneDrive tells you that deleted files are removed everywhere, that is about this practice copy, and you can accept it.
+3. Press **Win+D**. The windows are hidden and you see the Desktop.
+4. Double-click **Recycle Bin**. A window opens with the files you have deleted.
+5. Right-click your file `2027-01 letter to the school`. A menu opens.
+6. Click **Restore**. The file leaves the Recycle Bin and goes back to the folder it came from.
+
+To check, press **Win+E** and click **Documents**. The file is there again.
+
+Do not use the Recycle Bin as a place to keep files. Windows may delete what has been in it for some time, without asking you.
+
+## If something goes wrong
+
+<details>
+<summary>Pressing F2 does something else, such as changing the volume</summary>
+
+On some keyboards, hold down the **Fn** key while you press **F2**. You can also right-click the file and click **Rename**.
+
+</details>
+
+<details>
+<summary>Windows says there is already a file with this name</summary>
+
+Do not replace the file that is there: you would lose it. If you were moving or copying, choose to skip the file. If you were saving or renaming, click **No**. Then give your file another name and try again.
+
+</details>
+
+<details>
+<summary>I dragged a file and now I cannot see it</summary>
+
+You probably let go over another folder on the same drive. Press **Ctrl+Z** straight away. If you have done other things since, search for the file by name, as in "Find your files".
+
+</details>
+
+<details>
+<summary>There is no Recycle Bin on my Desktop</summary>
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/find-the-recycle-bin-in-windows */}
+
+- If there are no icons at all, right-click the Desktop, point to **View** and tick **Show desktop icons**.
+- If other icons are there, open **Start → Settings → Personalization → Themes**, then **Desktop icon settings**. Tick **Recycle Bin** and click **OK**.
+
+</details>
+
+## Your turn
+
+Use new practice files only.
+
+- Make a file in Notepad with one line and save it in Documents as `shopping`. If a message asks whether to replace a file, click **No** and choose another name. Make a folder called `practice home`. Rename the file to `2027-01 shopping list` and move it into the folder. You know it worked if the file is in the folder and not in Documents.
+- Delete that file and bring it back. You know it worked if it is in `practice home` again.
+
+<details>
+<summary>Help</summary>
+
+- For the first task, follow "Make a practice file", then "Make a folder", "Give the file a better name" and "Move the file into the folder".
+- For the second, open `practice home`, click the file once and press **Delete**. Then do steps 3 to 6 of "Delete a file and bring it back", but look for `2027-01 shopping list`. Restore sends the file to the folder it came from.
+
+</details>
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- Copying when you meant to move. You end up with two files and later change the wrong one. After tidying, look at the old place.
+- Names such as `final`, `final 2` and `really final`. Put the date and the subject in the name.
+- Pressing **Delete** without looking at what is highlighted. Read the name first.
+- Deleting from a USB drive or a network folder and expecting to find the file in the Recycle Bin.
+:::
+
+## Check yourself
+
+<Question>
+You want to change a letter but keep the old version too. What do you do first?
+
+- [ ] Move it to another folder
+  - After a move there is still only one file.
+- [x] Make a copy and give the copy another name
+- [ ] Rename it
+  - A new name does not give you a second file.
+
+With two files, you can change one and the other stays as it was.
+</Question>
+
+<Question>
+You drag a photo from Documents to a USB drive and let go. Where is the photo now?
+
+- [ ] Only on the USB drive
+  - That is what happens between two folders on the same drive. A USB drive is a different one.
+- [x] In Documents and on the USB drive
+- [ ] In the Recycle Bin
+  - Dragging to a drive does not delete anything.
+
+To another drive, dragging copies.
+</Question>
+
+<Question>
+You want to delete a file on a USB drive, but you may need it later. What do you do?
+
+- [ ] Delete it and count on the Recycle Bin
+  - The Recycle Bin is for files on the computer's own disk.
+- [ ] Press **Shift+Delete**
+  - That deletes a file for good, wherever it is.
+- [x] Copy it to your computer first, and check that the copy opens
+
+Then you still have the file, whatever happens on the USB drive.
+</Question>
+
+<Question>
+From earlier material: you cannot remember where you saved a letter, but its name contains the word `school`. What do you try?
+
+- [x] Search for `school` in File Explorer
+- [ ] Look only on the Desktop
+  - It could be in any folder.
+- [ ] Look in the Recycle Bin first
+  - Nothing says that you deleted it.
+
+The search finds files by words in their names.
+</Question>
+
+## Summary
+
+- Put files in folders by subject, and give them names that say what is inside.
+- Cut and paste moves a file; copy and paste makes a second one.
+- **Ctrl+Z** undoes your last action.
+- A deleted file usually goes to the Recycle Bin, where **Restore** brings it back. **Shift+Delete** and some places, such as network folders, skip it.
+
+Next, in "File types", you will see what the endings such as `.txt` mean.
+
+## Read more
+
+- [Keyboard shortcuts in Windows](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows) (Microsoft)
+- [Find the Recycle Bin in Windows](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/find-the-recycle-bin-in-windows) (Microsoft)
+- [Restore deleted files or folders in OneDrive](https://support.microsoft.com/en-us/onedrive/restore-deleted-files-or-folders-in-onedrive) (Microsoft)
