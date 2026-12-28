@@ -1,0 +1,22 @@
+---
+// Πού και πότε έκανε άνθρωπος τα βήματα ενός οδηγού, από το `tested` και το `reviewed` της σελίδας.
+// Χρήση, στην αρχή της σελίδας: <Tested />
+import { langOf } from '../data/pages';
+
+const greek = langOf(Astro.url.pathname) === 'el';
+const { tested, reviewed } = Astro.locals.starlightRoute.entry.data;
+const date = reviewed?.toLocaleDateString(greek ? 'el-GR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<p class="gn-tested">
+  {tested && date
+    ? greek ? `Τα βήματα δοκιμάστηκαν σε ${tested}, ${date}.` : `The steps were tested on ${tested}, ${date}.`
+    : greek ? 'Πρόχειρο: κανείς δεν έχει δοκιμάσει ακόμη τα βήματα.' : 'Draft: nobody has tested the steps yet.'}
+</p>
+
+<style>
+  .gn-tested {
+    font-size: 0.875rem;
+    color: var(--gn-muted);
+  }
+</style>

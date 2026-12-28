@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: Terms of AI and mathematics in English and Greek.
+description: Terms of AI, mathematics and computer basics in English and Greek.
 ---
 
 The words we use in the guides, in both languages. Greek terminology for AI is not settled yet, so the [Greek version of this page](/el/glossary/) also lists alternatives. Suggestions are welcome.
@@ -107,3 +107,11 @@ The words we use in the guides, in both languages. Greek terminology for AI is n
 | Radius of convergence | Ακτίνα σύγκλισης | The distance from the centre within which a power series converges and beyond which it diverges. |
 | Interval of convergence | Διάστημα σύγκλισης | All the x for which a power series converges. |
 | Taylor series | Σειρά Taylor | The power series whose coefficients come from the derivatives of a function at a point. |
+
+## Computer basics
+
+| English | Greek | Short definition |
+|---|---|---|
+| File | Αρχείο | One piece of saved work with a name, such as a letter or a photo. |
+| Folder | Φάκελος | It holds files and other folders. |
+| File Explorer | Εξερεύνηση αρχείων | The Windows program that shows folders and what is in them. |

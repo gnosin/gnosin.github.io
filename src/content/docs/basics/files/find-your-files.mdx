@@ -1,0 +1,218 @@
+---
+title: Find your files
+description: What files and folders are, where downloads and saved work go, and how to find a file again by its date or by searching.
+sidebar:
+  order: 1
+# Draft until a person has done the steps on a computer. Then replace draft with, for example, reviewed: 2027-01-15 and tested: Windows 11 25H2
+draft: true
+---
+
+import Question from '@components/Question.astro';
+import Tested from '@components/Tested.astro';
+
+<Tested />
+
+After this chapter you will be able to:
+
+- say what a file and a folder are
+- open File Explorer and go to your Desktop, Documents, Downloads and Pictures
+- choose the folder when you save your work
+- find a file by its date or by searching
+
+You need a computer with Windows 11. The steps also say where Windows 10 is different. For one task you need an internet connection and the browser Microsoft Edge.
+
+## The problem
+
+You are signing up for an evening class. Yesterday you downloaded the application form from the school's website. You also typed a list of the papers to bring. Today the class office is open, and you cannot find the form or the list.
+
+Both are most likely still on the computer. You need to know where to look.
+
+## How it works
+
+A **file** is one piece of saved work: a letter, a photo, a form. It has a name, and the computer remembers the date it was last changed.
+
+A **folder** holds files and other folders. Every file is in some folder. Windows already has folders for you:
+
+```text
+Desktop      what you see behind your open windows
+Documents    letters, lists and other things you write
+Downloads    what you get from the internet
+Pictures     photos and other images
+```
+
+**File Explorer** is the program that shows you these folders and what is in them.
+
+Two things decide where a file is:
+
+- A download usually goes to Downloads, unless you or someone else chose another folder.
+- Work that you save goes to the folder that is chosen at that moment. Look at it before you save.
+
+## Step by step
+
+### Look inside your folders
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows */}
+
+1. Press **Win+E**. File Explorer opens. In Windows 11 it starts on a page called **Home**; in Windows 10, on **Quick access**.
+2. On the left, click **Downloads**. You see what is in that folder, or nothing if it is empty.
+3. On the left, click **Documents**. Now you see another folder.
+4. Click **Pictures**. You see what is in that folder.
+5. Click **Desktop**. You see what is in this one. Each click shows one folder.
+
+**Win** is the key with the Windows logo, near the bottom left of the keyboard.
+
+### See where your downloads go
+
+{/* source: https://support.microsoft.com/en-us/microsoft-edge/find-where-your-browser-is-saving-downloads-d3e83af6-68bb-aa90-3167-eeb657013902 */}
+
+1. Click **Start**, type `Edge` and click **Microsoft Edge**. The browser opens.
+2. Click **Settings and more**, the three dots at the top right. A menu opens.
+3. Click **Settings**. A page of settings opens.
+4. Click **Downloads**. Under **Location** you see the folder where Edge puts your downloads. It usually ends in `Downloads`. Only look; change nothing. Other browsers have their own settings.
+
+### Save your work in a folder you choose
+
+:::caution[Before you start]
+If you save with the name of a file that is already in that folder, you can replace the old file and lose what was in it. If a message asks whether to replace a file, say no and type another name.
+:::
+
+{/* source: https://support.microsoft.com/en-us/windows/apps/help-in-notepad */}
+{/* source: https://support.microsoft.com/en-us/windows/experience/how-to-reset-the-hosts-file-back-to-the-default */}
+
+1. Click **Start**, type `Notepad` and click **Notepad** in the results. A page to write on opens.
+2. If the page already has text, press **Ctrl+N**. An empty page appears.
+3. Type `Bring my ID and two photos`. The words appear on the page.
+4. Click **File → Save as**. A window opens that asks where to save and under what name.
+5. Look at the left of that window. If you see no folders there, first click **Browse Folders** at the bottom. Then click **Documents** on the left. The window now shows the Documents folder.
+6. Click in the box **File name** and press **Ctrl+A** to select the name that is there. Type `class list`. It replaces the old name.
+7. Click **Save**. The window closes, and the name of your file appears at the top of Notepad, perhaps with `.txt` after it.
+
+**Save as** asks for a folder and a name. The next time you save the same file, **Ctrl+S** keeps your changes in the same place without asking.
+
+### Find a file by its date
+
+Use this when you remember when you saved it, but not its name.
+
+{/* source: https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows */}
+{/* source: https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-explore-and-navigate-file-explorer-in-windows */}
+
+1. Press **Win+E**. File Explorer opens.
+2. On the left, click **Documents**. You see its files.
+3. At the top, click **View → Details**. Each file is now on one line, with columns. In Windows 10, click the **View** tab and then **Details**.
+4. Click the column heading **Date modified**. The files are put in order of date. If the oldest are at the top, click it once more.
+
+`class list` is now near the top. For the form, do the same in Downloads.
+
+### Search for a file
+
+Use this when you remember a word from its name.
+
+{/* source: https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/find-your-files-and-apps-in-windows */}
+
+1. Press **Win+E**. File Explorer opens on **Home**. In Windows 10, click **This PC** on the left.
+2. Click the search box, at the top right of the window. A cursor blinks in it.
+3. Type `class` and press **Enter**. Files that match appear; look for `class list` among them. The search may take a while.
+4. Double-click the file you want. It opens.
+
+To look in one folder only, click that folder on the left before you search.
+
+## If something goes wrong
+
+<details>
+<summary>I do not see Downloads or Documents on the left</summary>
+
+- There is no list on the left at all: in Windows 11, click **View → Show → Navigation pane**. In Windows 10, click the **View** tab, then **Navigation pane**, and in the menu that opens click **Navigation pane** again.
+- The list is there, but the folder is missing from it (Windows 11): click **Home** on the left, then the **Up** arrow to the left of the address bar. You see your folders. Right-click the one you want and choose **Pin to Quick access**.
+
+</details>
+
+<details>
+<summary>The form is not in Downloads</summary>
+
+It may have been saved in another folder. In File Explorer, click **This PC** on the left and search there for a word from its name. This search is slower but looks in more places. If you find nothing, download the form again and watch which folder is used.
+
+</details>
+
+<details>
+<summary>The search finds nothing</summary>
+
+- Type less: one short word, or only the first letters.
+- Check which folder is open. Click **This PC** on the left and search again. It is slower but looks in more places.
+- The file may have a name you did not expect. Look by date instead.
+
+</details>
+
+## Your turn
+
+Use new practice files only.
+
+- Write one line in Notepad and save it on the Desktop with the name `practice desktop`. You know it worked if you see the file when you click **Desktop** in File Explorer.
+- Now find your file `class list` with the search box, without clicking Documents. You know it worked if it opens and shows your line.
+
+<details>
+<summary>Help</summary>
+
+- For the first task, follow "Save your work in a folder you choose" and click **Desktop** on the left instead of **Documents**.
+- For the second, follow "Search for a file" and type `class`.
+
+</details>
+
+## Common mistakes
+
+:::caution[Watch out for these]
+- Clicking **Save** without looking at the folder. Read where the file is going first.
+- Using a name such as `new` or `text`. Use words you will remember, such as `class list`.
+- Downloading the same file again and again because you did not look in Downloads first.
+:::
+
+## Check yourself
+
+<Question>
+You download a photo from a website in Edge. You do not choose a folder. Where do you look first?
+
+- [ ] In Pictures
+  - It is a photo, but the computer does not sort downloads by what they show.
+- [x] In Downloads
+- [ ] On the Desktop
+  - The Desktop is one folder among several. Think about how the file got to your computer.
+
+What comes from the internet usually goes to Downloads.
+</Question>
+
+<Question>
+You are about to save a letter. What do you check before you click **Save**?
+
+- [x] The folder and the name
+- [ ] Only the name
+  - A good name helps, but the file can still land in a folder you did not expect.
+- [ ] Nothing, because Windows always uses Documents
+  - The window may open in the folder that was used last, or another one.
+
+If you know the folder and the name, you know where to find the letter.
+</Question>
+
+<Question>
+You wrote something on Monday. You remember the day but not the name. What helps most?
+
+- [ ] Writing it again
+  - The file is most likely still there.
+- [ ] Searching for a name you guess
+  - That works only if the guess matches. You know something more certain.
+- [x] Opening the folder and putting the files in order of date
+
+The column **Date modified** shows when each file was last changed.
+</Question>
+
+## Summary
+
+- A file is one piece of saved work; a folder holds files and other folders.
+- File Explorer opens with **Win+E**.
+- Downloads usually go to Downloads. With **Save as**, you choose the folder and the name.
+- To find a file, sort by **Date modified** or search for a word from its name.
+
+Next, in "Organise your files", you will put your files in order.
+
+## Read more
+
+- [File Explorer in Windows](https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows) (Microsoft)
+- [Find your files and apps in Windows](https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/find-your-files-and-apps-in-windows) (Microsoft)

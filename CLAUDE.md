@@ -23,13 +23,15 @@ A bilingual learning site for people who learn on their own, from beginners to u
 - `src/videos/`: the videos, one file each: what the voice says in both languages and what changes in the picture. `README.md` explains the two marks in the text, `[a](ay)` and `|`.
 - `src/markdown/`: turns `$…$` and `$$…$$` into formulas during the build.
 - `lean/`: the statements of the chapters, proved in Lean 4 with Mathlib, one file for each chapter. Above each statement, lines with `>` quote the English page. `lean/README.md` explains the rest.
-- `.claude/`: the chapter writer, reviewer and translator. To write a chapter, use the `write-chapter` skill.
+- `.claude/`: the chapter writer, reviewer and translator. To write a mathematics chapter, use the `write-chapter` skill. Computer basics has its own four, `basics-*`, and the `write-basics` skill.
 
 ## Rules
 
 - English first, then Greek. A page and its translation have the same path and the same structure.
 - Every mathematics chapter has an interactive picture.
 - A mathematics chapter keeps `draft: true` until a person has checked it. Only a person replaces that line with `reviewed: <date>`.
+- A computer basics chapter keeps `draft: true` until a person has done its steps on a real computer. Only a person replaces that line with `reviewed: <date>` and `tested: <version>`.
+- In computer basics, every list of steps names its official page and every Greek menu name has a line in `labels`. `scripts/check-basics.mjs` explains the comments.
 - Published pages do not link to drafts. `CourseList` and `ChapterList` take care of this on their own.
 - The content is CC BY-SA 4.0. Text, pictures and exercises are our own. Link to other material; do not copy or translate it.
 - A sentence that is quoted in `lean/` and the statement below it say the same thing. When one changes, change the other.

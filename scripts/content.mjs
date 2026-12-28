@@ -49,6 +49,7 @@ export const pages = new Map(
         order: Number(value(head, 'order')) || undefined,
         draft: value(head, 'draft') === 'true',
         reviewed: value(head, 'reviewed'),
+        tested: value(head, 'tested'),
       }];
     }),
 );

@@ -10,6 +10,7 @@ const state = (path, lang) => {
   return !page ? 'not written' : page.draft ? 'draft' : `reviewed ${page.reviewed ?? '(no date)'}`;
 };
 const chapter = chapters.get(slug);
+const isBasics = slug?.startsWith('basics/');
 
 if (!chapter) {
   console.log(slug ? `No chapter "${slug}" in src/data/curriculum.ts. Chapters:` : 'Chapters (English / Greek):');
@@ -20,20 +21,21 @@ if (!chapter) {
   console.log(`Chapter ${chapter.order} of ${siblings.length} in ${chapter.course.title.en}
 Title: ${chapter.title.en} | Greek title: ${chapter.title.el}
 Covers: ${chapter.covers}
-Interactive picture: ${chapter.interactive ?? 'your choice'}
+${isBasics ? `Written for: ${chapter.system}` : `Interactive picture: ${chapter.interactive ?? 'your choice'}`}
 Earlier chapters: ${names(siblings.slice(0, chapter.order - 1))}
 Next chapter: ${names(siblings.slice(chapter.order, chapter.order + 1))}
-Courses needed first: ${chapter.course.needs?.join(', ') ?? 'none, only school algebra'}
+Courses needed first: ${chapter.course.needs?.join(', ') ?? (isBasics ? 'none, the reader may be new to computers' : 'none, only school algebra')}
 English file: ${fileOf(slug, 'en')} (${state(slug, 'en')})
 Greek file: ${fileOf(slug, 'el')} (${state(slug, 'el')})
-Lean file: ${leanFileOf(slug)} (${readFile(leanFileOf(slug)) ? 'written' : 'not written'})
-Frontmatter:
+${isBasics ? '' : `Lean file: ${leanFileOf(slug)} (${readFile(leanFileOf(slug)) ? 'written' : 'not written'})\n`}Frontmatter:
 ---
 title: ${chapter.title.en}
 description: (one or two sentences, at most 160 characters)
 sidebar:
   order: ${chapter.order}
-# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15
+${isBasics
+    ? '# Draft until a person has done the steps on a computer. Then replace draft with, for example, reviewed: 2027-01-15 and tested: Windows 11 25H2'
+    : '# Draft until a person has checked the mathematics. Then replace this line with, for example, reviewed: 2027-01-15'}
 draft: true
 ---`);
 }

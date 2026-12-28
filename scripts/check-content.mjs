@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { linesOf, survey, written as asWritten } from '../src/lib/video.ts';
 import { formulaWidth, renderFormula } from '../src/markdown/formula.mjs';
+import { checkBasics } from './check-basics.mjs';
 import { chapters, pages, root } from './content.mjs';
 import { compare, leanFileOf, leanFiles, readFile } from './lean.mjs';
 import { blank, componentsOf, formulasOf, withoutCode, withoutTags } from './markup.mjs';
@@ -135,6 +136,8 @@ for (const [slug, chapter] of chapters) {
       for (const m of prose.matchAll(/\d+\.\d+/g)) warn(page, m.index, `«${m[0]}»: στα ελληνικά η υποδιαστολή είναι κόμμα.`);
     }
   }
+  if (slug.startsWith('basics/'))
+    for (const { sign, lang, index, text } of checkBasics({ english, greek })) add(sign, lang === 'el' ? greek : english, index, text);
   if (greek && !english) error(greek, undefined, 'Το κεφάλαιο γράφεται πρώτα στα αγγλικά.');
   if (!english || !greek) continue;
 
@@ -177,7 +180,8 @@ for (const name of fs.readdirSync(path.join(root, 'src/videos'))) {
 
 // ---------- Μαθηματικά ----------
 const math = [];
-const written = [...chapters.keys()].map((slug) => pages.get(slug)).filter((page) => page && isWanted(page));
+// Στη χρήση υπολογιστή δεν υπάρχουν μαθηματικά, και το `$A$1` του Excel δεν είναι τύπος.
+const written = [...chapters.keys()].filter((slug) => !slug.startsWith('basics/')).map((slug) => pages.get(slug)).filter((page) => page && isWanted(page));
 if (written.length) {
   const { checkMath } = await import('./check-math.mjs').catch((e) => {
     if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
